@@ -5091,10 +5091,51 @@ section('Open Your Forge: a Smith works one piece at a time');
       C.smithBonusQuality(e, { cat: 'swords', material: 'silver' }) === 10;
   })());
 
-  ok('Heavy-Handed takes 5 off every finished piece', (() => {
-    const s = forge(seq(0.1, 0.0));
-    const r = C.runSmith(s, hand('S', { flaw: 'heavy' }), sword);
-    return r.roll === 80 && r.quality === 75;
+  ok('Heavy-Handed takes 15% to 30% off a finished piece, rolled for each one', (() => {
+    const lo = C.runSmith(forge(seq(0.1, 0.0, 0.0)), hand('S', { flaw: 'heavy' }), sword);
+    const hi = C.runSmith(forge(seq(0.1, 0.0, 0.999)), hand('S', { flaw: 'heavy' }), sword);
+    // 80 less 15% is 68; less 30% is 56
+    return lo.roll === 80 && lo.heavy === 15 && lo.quality === 68 && hi.heavy === 30 && hi.quality === 56;
+  })());
+
+  ok('every Heavy-Handed roll is a whole number from 15 to 30, both ends seen', (() => {
+    const s = forge(C.mulberry32(1590));
+    s.materials.bronze = 1e6;
+    const e = hand('S', { flaw: 'heavy' });
+    const seen = new Set();
+    for (let i = 0; i < 3000; i++) {
+      const r = C.runSmith(s, e, sword);
+      if (r.made) seen.add(r.heavy);
+    }
+    const all = [...seen];
+    return all.every(Number.isInteger) && Math.min(...all) === 15 && Math.max(...all) === 30 &&
+      seen.size === 16;
+  })());
+
+  ok('Heavy-Handed comes after every bonus, and only the end result is held to 100', (() => {
+    // 90, +10 Quality III, +10 Metallurgy III = 110; less 15% = 93.5, so 94
+    const s = forge(seq(0.1, 0.999, 0.0));
+    const e = hand('S', { flaw: 'heavy',
+      specs: [spec('item:swords', { quality: 3 }), spec('material:bronze', { metallurgy: 3 })] });
+    const r = C.runSmith(s, e, sword);
+    return r.roll === 90 && r.bonus === 20 && r.heavy === 15 && r.quality === 94 &&
+      C.smithFinalQuality(90, 20, 0) === 100 && C.smithFinalQuality(10, 0, 30) === 7;
+  })());
+
+  ok('no Heavy-Handed, no roll for it', (() => {
+    let calls = 0;
+    const s = forge(() => { calls++; return 0.1; });
+    const r = C.runSmith(s, hand('S'), sword);
+    return r.heavy === 0 && calls === 2;
+  })());
+
+  ok('a flaw is a hired hand’s: the player’s own forging is untouched by any', (() => {
+    const s = forge();
+    s.staff.push(hand('S', { id: 901, flaw: 'heavy' }), hand('S', { id: 902, flaw: 'careless' }),
+      hand('S', { id: 903, flaw: 'shoddy' }));
+    const res = C.shopFinishForge(s, 'shortsword', 'bronze', 1, 100, 'you');
+    const o = s.orders[0];
+    return res.ok && o.quality === 100 && !o.value;
   })());
 
   ok('Careless takes 5 points off the chance of success', (() =>
@@ -5126,11 +5167,45 @@ section('Open Your Forge: a Smith works one piece at a time');
     return plain.made === 1 && failed.made === 0 && s.orders.length === 0;
   })());
 
-  ok('Production totals: 1% on accepting, 7% at Production III', (() => {
+  ok('Production totals: 1% on accepting, then 6%, 11% and 16%', (() => {
     const ctx = { cat: 'swords', material: 'bronze' };
-    return C.specialtyStat(hand('C', { specs: [spec('item:swords')] }), 'extra', ctx) === 1 &&
-      C.specialtyStat(hand('C', { specs: [spec('item:swords', { production: 1 })] }), 'extra', ctx) === 3 &&
-      C.specialtyStat(hand('C', { specs: [spec('item:swords', { production: 3 })] }), 'extra', ctx) === 7;
+    const at = (n) => C.specialtyStat(hand('C', { specs: [spec('item:swords', n ? { production: n } : {})] }),
+      'extra', ctx);
+    return [at(0), at(1), at(2), at(3)].join(',') === '1,6,11,16';
+  })());
+
+  ok('Quality totals +1, +4, +7, +10, and Value 1%, 6%, 11%, 16%', (() => {
+    const ctx = { cat: 'swords', material: 'bronze' };
+    const at = (path, n) => C.specialtyStat(hand('C', { specs: [spec('item:swords', n ? { [path]: n } : {})] }),
+      path, ctx);
+    return [0, 1, 2, 3].map((n) => at('quality', n)).join(',') === '1,4,7,10' &&
+      [0, 1, 2, 3].map((n) => at('value', n)).join(',') === '1,6,11,16';
+  })());
+
+  ok('the extra piece is an exact copy: quality, value and Masterwork, from no more metal', (() => {
+    const s = forge(seq(0.1, 0.999, 0.0));
+    const e = hand('S', { specs: [spec('item:swords', { production: 2, value: 1 }),
+      spec('material:bronze', { metallurgy: 3 })] });
+    const r = C.runSmith(s, e, sword);
+    const o = s.orders[0];
+    C.shopEndDay(s);
+    const lot = s.storage[C.lineKey('shortsword', 'bronze')];
+    return r.made === 2 && r.extra === 1 && s.orders.length === 0 && o.qty === 2 &&
+      o.quality === 100 && o.value === 6 && lot.qty >= 2 && lot.value === 6 &&
+      C.qualityBandName(o.quality) === 'Masterwork' && s.materials.bronze === 999;
+  })());
+
+  ok('the extra piece earns nothing: no rank, craft or specialisation XP of its own', (() => {
+    const run = (extraRoll) => {
+      const s = forge(seq(0.1, 0.5, extraRoll));
+      const e = hand('C', { specs: [{ id: 'item:swords', xp: 0, picks: 0, paths: { production: 3 } }] });
+      const r = C.runSmith(s, e, sword);
+      return { r: r, e: e, craft: C.craftXp(s, 'swords') };
+    };
+    const two = run(0.0), one = run(0.99);
+    return two.r.made === 2 && one.r.made === 1 &&
+      C.xpFromReport(two.r) === C.xpFromReport(one.r) && two.craft === one.craft &&
+      two.e.specs[0].xp === 2 && one.e.specs[0].xp === 2;
   })());
 
   ok('Conservation gives the ingot back on a failure, and only on a failure', (() => {
@@ -5150,6 +5225,29 @@ section('Open Your Forge: a Smith works one piece at a time');
     const r = C.runSmith(s, e, sword);
     // one roll for the attempt, one for Conservation: nothing per ingot
     return calls === 2 && r.saved === 1 && s.materials.bronze === 1000;
+  })());
+
+  ok('Conservation saves at 5%, 30%, 55% and 80%, and not a point over', (() => {
+    for (const [level, total] of [[0, 5], [1, 30], [2, 55], [3, 80]]) {
+      const e = hand('E', { specs: [spec('material:bronze', level ? { conservation: level } : {})] });
+      const under = forge(seq(0.99, (total - 0.5) / 100));
+      const at = forge(seq(0.99, total / 100));
+      if (C.runSmith(under, e, sword).saved !== 1 || under.materials.bronze !== 1000) return false;
+      if (C.runSmith(at, e, sword).saved !== 0 || at.materials.bronze !== 999) return false;
+    }
+    return true;
+  })());
+
+  ok('each metal in a failed piece rolls its own Conservation, stock or none', (() => {
+    const e = hand('E', { specs: [spec('material:bronze', { conservation: 3 }), spec('material:silver')] });
+    const a = forge(seq(0.5, 0.5));            // bronze 50 < 80 saved; silver 50 >= 5 not
+    a.materials.silver = 0;
+    const ra = C.smithFailedMetals(a, e, ['bronze', 'silver']);
+    const b = forge(seq(0.9, 0.01));           // bronze not; silver 1 < 5 saved
+    b.materials.silver = 0;
+    const rb = C.smithFailedMetals(b, e, ['bronze', 'silver']);
+    return ra.saved === 1 && ra.back.join() === 'bronze' && a.materials.bronze === 1001 &&
+      rb.saved === 1 && rb.back.join() === 'silver' && b.materials.silver === 1 && b.materials.bronze === 1000;
   })());
 
   ok('Conservation totals: 5% on accepting, 80% at Conservation III', (() => {
@@ -5172,11 +5270,73 @@ section('Open Your Forge: a Smith works one piece at a time');
       bare.materials.bronze === 0 && good.materials.bronze === 999;
   })());
 
-  ok('a failure is charged, then the flaw, then Conservation may hand one back', (() => {
-    const s = forge(seq(0.99, 0.0, 0.0));
+  ok('Wasteful rolls first; when it loses an ingot nothing is saved, whatever the Conservation', (() => {
     const e = hand('E', { flaw: 'wasteful', specs: [spec('material:bronze', { conservation: 3 })] });
+    let calls = 0;
+    const s = forge(() => { calls++; return calls === 1 ? 0.99 : 0.0; });
     const r = C.runSmith(s, e, sword);
-    return r.wasted === 1 && r.saved === 1 && s.materials.bronze === 999;
+    return calls === 2 && r.wasted === 1 && r.saved === 0 && s.materials.bronze === 998;
+  })());
+
+  ok('when Wasteful does not fire, Conservation still rolls', (() => {
+    const e = hand('E', { flaw: 'wasteful', specs: [spec('material:bronze', { conservation: 3 })] });
+    const s = forge(seq(0.99, 0.5, 0.0));      // 50 >= 20: no waste; then saved
+    const r = C.runSmith(s, e, sword);
+    return r.wasted === 0 && r.saved === 1 && s.materials.bronze === 1000;
+  })());
+
+  ok('with nothing left to lose Wasteful cannot fire, and Conservation still rolls', (() => {
+    const e = hand('E', { flaw: 'wasteful', specs: [spec('material:bronze', { conservation: 3 })] });
+    let calls = 0;
+    const s = forge(() => { calls++; return calls === 1 ? 0.99 : 0.0; });
+    s.materials.bronze = 1;                    // the attempt takes the last one
+    const r = C.runSmith(s, e, sword);
+    return calls === 2 && r.wasted === 0 && r.saved === 1 && s.materials.bronze === 1;
+  })());
+
+  ok('Wasteful takes one ingot of a stocked metal from the recipe, picked at random', (() => {
+    const e = hand('E', { flaw: 'wasteful' });
+    const both = forge(seq(0.0, 0.99));        // fires; the pick lands on the second
+    both.materials.silver = 4;
+    const rb = C.smithFailedMetals(both, e, ['bronze', 'silver']);
+    const one = forge(seq(0.0));               // only bronze is stocked: no pick to roll
+    one.materials.silver = 0;
+    const ro = C.smithFailedMetals(one, e, ['bronze', 'silver']);
+    const none = forge(seq(0.0));
+    none.materials.bronze = 0;
+    const rn = C.smithFailedMetals(none, e, ['bronze']);
+    return rb.lost.join() === 'silver' && both.materials.silver === 3 && both.materials.bronze === 1000 &&
+      ro.lost.join() === 'bronze' && one.materials.bronze === 999 && one.materials.silver === 0 &&
+      rn.wasted === 0 && none.materials.bronze === 0;
+  })());
+
+  ok('Shoddy Workmanship adds to Value: Value III less 5 is +11%', (() => {
+    const s = forge(seq(0.1, 0.5));
+    const e = hand('C', { flaw: 'shoddy', specs: [spec('item:swords', { value: 3 })] });
+    const r = C.runSmith(s, e, sword);
+    return r.value === 11 && s.orders[0].value === 11 &&
+      C.specialtyStat(hand('C', { flaw: 'shoddy' }), 'value', { cat: 'swords' }) === -5;
+  })());
+
+  ok('Careless only takes from a Smith’s chance: Careless C makes 80%', (() =>
+    C.smithChance(hand('C', { flaw: 'careless' }), { cat: 'swords', material: 'bronze' }) === 80 &&
+    C.SHOP.ranks.map((r) => C.smithChance(hand(r.id), { cat: 'swords', material: 'bronze' })).join(',') ===
+      '75,80,85,90,95,98'));
+
+  ok('Metallurgy stacks across the metals in a piece, and with the craft’s Quality', (() => {
+    const e = hand('S', { specs: [spec('item:swords', { quality: 1 }), spec('material:bronze', { metallurgy: 2 }),
+      spec('material:silver', { metallurgy: 1 })] });
+    // 4 + 7 + 4
+    return C.smithBonusQuality(e, { cat: 'swords', materials: ['bronze', 'silver'] }) === 15 &&
+      C.smithBonusQuality(e, { cat: 'swords', materials: C.craftMaterials('shortsword', 'bronze') }) === 11 &&
+      C.craftMaterials('shortsword', 'bronze').join() === 'bronze';
+  })());
+
+  ok('branching: perks can be spread across paths, and each path counts only its own level', (() => {
+    const e = hand('S', { specs: [spec('item:swords', { quality: 2, production: 1 })] });
+    const ctx = { cat: 'swords', material: 'bronze' };
+    return C.specialtyStat(e, 'quality', ctx) === 7 && C.specialtyStat(e, 'extra', ctx) === 6 &&
+      C.specialtyStat(e, 'value', ctx) === 1;
   })());
 
   ok('Value is written on the pieces that hand made, and follows them out to the floor', (() => {
@@ -5266,14 +5426,43 @@ section('Open Your Forge: smelting with a specialisation');
       C.specialtyStat(three, 'smelt', { material: 'gold' }) === 0;
   })());
 
-  ok('a Poor Smelter may waste one more ore, once a phase, if there is any', (() => {
+  ok('a Poor Smelter rolls for every ingot, and wastes one more ore each time it lands', (() => {
+    const rate = C.smeltRate(3);
     const s = C.createShop({ rnd: () => 0 });
     C.addOre(s, 'bronze', 40);
     const r = C.runSmith(s, hand({ flaw: 'poorsmelter' }), { kind: 'smelt', material: 'bronze' });
+    // every other ingot: 0, 0.5, 0, 0.5 ...
+    let i = 0;
+    const alt = C.createShop({ rnd: () => 0 });
+    alt.rnd = () => (i++ % 2 ? 0.5 : 0);       // the town is drawn first
+    C.addOre(alt, 'bronze', 40);
+    const a = C.runSmith(alt, hand({ flaw: 'poorsmelter' }), { kind: 'smelt', material: 'bronze' });
+    return r.wasted === rate && s.ore.bronze === 40 - 2 * rate && r.made === rate &&
+      a.wasted === Math.ceil(rate / 2) && i === rate;
+  })());
+
+  ok('a Poor Smelter wastes only ore that is there', (() => {
+    const rate = C.smeltRate(3);
     const bare = C.createShop({ rnd: () => 0 });
-    C.addOre(bare, 'bronze', C.smeltRate(3));
+    C.addOre(bare, 'bronze', rate);
     const b = C.runSmith(bare, hand({ flaw: 'poorsmelter' }), { kind: 'smelt', material: 'bronze' });
-    return r.wasted === 1 && s.ore.bronze === 40 - C.smeltRate(3) - 1 && b.wasted === 0;
+    const one = C.createShop({ rnd: () => 0 });
+    C.addOre(one, 'bronze', rate + 1);
+    const o = C.runSmith(one, hand({ flaw: 'poorsmelter' }), { kind: 'smelt', material: 'bronze' });
+    return b.wasted === 0 && !bare.ore.bronze && o.wasted === 1 && !one.ore.bronze;
+  })());
+
+  ok('a bonus ingot costs no ore and earns no XP: rank XP and uses are the plain phase’s', (() => {
+    const rate = C.smeltRate(3);
+    const lucky = C.createShop({ rnd: () => 0 });
+    C.addOre(lucky, 'bronze', 40);
+    const e = hand({ specs: [{ id: 'material:bronze', xp: 0, picks: 3, paths: { smelting: 3 } }] });
+    const r = C.runSmith(lucky, e, { kind: 'smelt', material: 'bronze' });
+    const plain = C.createShop({ rnd: () => 0 });
+    C.addOre(plain, 'bronze', 40);
+    const p = C.runSmith(plain, hand(), { kind: 'smelt', material: 'bronze' });
+    return r.bonus === rate && lucky.ore.bronze === 40 - rate &&
+      C.xpFromReport(r) === C.xpFromReport(p) && p.bonus === 0 && p.spec[0].uses === 1;
   })());
 
   ok('the player’s own smelting rolls nothing and gains nothing', (() => {
@@ -5313,28 +5502,88 @@ section('Open Your Forge: specialisations');
   ok('every craft specialisation shares one tree, every metal one another', (() => {
     const item = C.specialtyKind('item'), metal = C.specialtyKind('material');
     return item.paths.map((p) => p.name + p.levels.join('/')).join(',') ===
-        'Value5/10/15,Quality3/6/9,Production2/4/6' &&
+        'Value5/10/15,Quality3/6/9,Production5/10/15' &&
       metal.paths.map((p) => p.name + p.levels.join('/')).join(',') ===
         'Conservation25/50/75,Smelting2/4/6,Metallurgy3/6/9';
   })());
 
-  ok('a made piece earns 2 towards its craft and its metal, a failed one 1', (() => {
+  ok('a made piece earns its craft 2, a failed one 1; either is one use of its metal', (() => {
     const made = hand('E');
     const m = forge(1540); m.rnd = () => 0.1;  // it comes off
     C.runSmith(m, made, sword);
     const failed = hand('E');
     const s = forge(1541); s.rnd = () => 0.99;
     C.runSmith(s, failed, sword);
-    return made.found['item:swords'] === 2 && made.found['material:bronze'] === 2 &&
-      failed.found['item:swords'] === 1 && failed.found['material:bronze'] === 1;
+    return made.found['item:swords'] === 2 && !made.found['material:bronze'] &&
+      made.uses['material:bronze'] === 1 &&
+      failed.found['item:swords'] === 1 && failed.uses['material:bronze'] === 1;
   })());
 
-  ok('a phase at the furnace earns 1 towards that metal only', (() => {
+  ok('every 3 uses of a metal are 1 XP, and what is over is kept', (() => {
+    const s = forge(1563); s.rnd = () => 0.99;
+    const e = hand('E');
+    work(s, e, sword, 2);
+    const two = [e.found['material:bronze'] || 0, e.uses['material:bronze']].join();
+    work(s, e, sword, 1);
+    const three = [e.found['material:bronze'], e.uses['material:bronze']].join();
+    work(s, e, sword, 4);
+    return two === '0,2' && three === '1,0' && e.found['material:bronze'] === 2 &&
+      e.uses['material:bronze'] === 1;
+  })());
+
+  ok('a phase at the furnace is one use of that metal only', (() => {
     const s = C.createShop({ rnd: C.mulberry32(1542) });
     C.addOre(s, 'silver', 40);
     const e = hand('E');
+    const r = C.runSmith(s, e, { kind: 'smelt', material: 'silver' });
+    const one = e.uses['material:silver'] === 1 && Object.keys(e.found).length === 0;
     C.runSmith(s, e, { kind: 'smelt', material: 'silver' });
-    return e.found['material:silver'] === 1 && Object.keys(e.found).length === 1;
+    C.runSmith(s, e, { kind: 'smelt', material: 'silver' });
+    return one && r.spec.length === 1 && r.spec[0].use && e.found['material:silver'] === 1 &&
+      e.uses['material:silver'] === 0 && Object.keys(e.found).length === 1;
+  })());
+
+  ok('a piece of several metals is one use of each', (() => {
+    const e = hand('E');
+    const out = C.smithSpecialtyXp(e, { cat: 'swords', materials: ['bronze', 'silver'] }, true);
+    return out.length === 3 && e.found['item:swords'] === 2 &&
+      e.uses['material:bronze'] === 1 && e.uses['material:silver'] === 1;
+  })());
+
+  ok('a metal’s uses count for an accepted line too, towards its next perk', (() => {
+    const s = forge(1564); s.rnd = () => 0.99;
+    const e = hand('E', { specs: [{ id: 'material:bronze', xp: 0, picks: 0, paths: {} }] });
+    s.staff.push(e);
+    work(s, e, sword, 29);
+    const short = C.specialtyPerkReady(e, e.specs[0]);
+    work(s, e, sword, 1);
+    return !short && e.specs[0].xp === 10 && C.specialtyPerkReady(e, e.specs[0]) &&
+      e.uses['material:bronze'] === 0;
+  })());
+
+  ok('uses are not banked while the next step is closed, nor past a full step', (() => {
+    const s = forge(1565); s.rnd = () => 0.99;
+    const e = hand('D', { specs: [{ id: 'material:bronze', xp: 0, picks: 1, paths: { metallurgy: 1 } }] });
+    s.staff.push(e);
+    work(s, e, sword, 20);
+    const atD = [e.specs[0].xp, (e.uses || {})['material:bronze'] || 0].join();
+    e.rank = 'C'; e.power = 3;
+    work(s, e, sword, 3);
+    const full = hand('E', { specs: [{ id: 'material:bronze', xp: 10, picks: 0, paths: {} }] });
+    const f = forge(1566); f.rnd = () => 0.99;
+    work(f, full, sword, 5);
+    return atD === '0,0' && e.specs[0].xp === 1 && full.specs[0].xp === 10 &&
+      !((full.uses || {})['material:bronze']);
+  })());
+
+  ok('choosing a perk or accepting a line starts its uses afresh', (() => {
+    const s = forge(1567);
+    const e = hand('S', { found: { 'material:silver': 5 }, uses: { 'material:silver': 2, 'material:bronze': 2 },
+      specs: [{ id: 'material:bronze', xp: 10, picks: 0, paths: {} }] });
+    s.staff.push(e);
+    const a = C.acceptSpecialty(s, e.id, 'material:silver');
+    const p = C.chooseSpecialtyPerk(s, e.id, 'material:bronze', 'smelting');
+    return a.ok && p.ok && !('material:silver' in e.uses) && !('material:bronze' in e.uses);
   })());
 
   ok('nobody arrives specialised', (() => {
@@ -5344,20 +5593,25 @@ section('Open Your Forge: specialisations');
   })());
 
   ok('a line of work is discovered at 5 XP, and not before', (() => {
-    const s = forge(1544); s.rnd = () => 0.99;     // failures, 1 XP each
+    const s = forge(1544); s.rnd = () => 0.99;     // failures: 1 XP to the craft, 1 use of the metal
     const e = hand('E');
     work(s, e, sword, 4);
     const early = C.specialtiesFound(e).length;
     work(s, e, sword, 1);
-    return early === 0 && C.specialtiesFound(e).map((d) => d.id).sort().join(',') ===
-      'item:swords,material:bronze';
+    const craft = C.specialtiesFound(e).map((d) => d.id).join(',');
+    work(s, e, sword, 9);
+    const metalEarly = C.specialtiesFound(e).length;
+    work(s, e, sword, 1);                          // the 15th use: 5 XP
+    return early === 0 && craft === 'item:swords' && metalEarly === 1 &&
+      C.specialtiesFound(e).map((d) => d.id).sort().join(',') === 'item:swords,material:bronze';
   })());
 
   ok('an unanswered discovery waits at 5, and declining it loses nothing', (() => {
     const s = forge(1545); s.rnd = () => 0.99;
     const e = hand('E');
     work(s, e, sword, 30);
-    return e.found['item:swords'] === 5 && C.specialtiesFound(e).length === 2;
+    return e.found['item:swords'] === 5 && e.found['material:bronze'] === 5 &&
+      !e.uses['material:bronze'] && C.specialtiesFound(e).length === 2;
   })());
 
   ok('accepting is the player’s choice, and only of what has been discovered', (() => {
@@ -5517,6 +5771,33 @@ section('Open Your Forge: specialisations');
     return e.flaw === 'shoddy' && e.found['material:silver'] === 3 && e.specs.length === 1 &&
       e.specs[0].paths.value === 1 && e.specs[0].paths.quality === 1 && e.specs[0].picks === 2 &&
       e.specs[0].xp === 4;
+  })());
+
+  ok('a save keeps a metal’s uses, and an edited one cannot bank a whole XP in them', (() => {
+    const s = forge(1568);
+    s.staff.push(hand('C', { id: 85, found: { 'material:silver': 3 },
+      uses: { 'material:silver': 2, 'material:bronze': 1 },
+      specs: [{ id: 'material:bronze', xp: 4, picks: 0, paths: {} }] }));
+    const data = JSON.parse(JSON.stringify(C.serializeShop(s)));
+    const e = C.restoreShop(data, C.mulberry32(1)).staff[0];
+    data.staff[0].uses = { 'material:silver': 9, 'item:swords': 2, 'material:nonsense': 2, 'material:gold': -3 };
+    const bad = C.restoreShop(data, C.mulberry32(1)).staff[0];
+    return e.uses['material:silver'] === 2 && e.uses['material:bronze'] === 1 && e.specs[0].xp === 4 &&
+      e.found['material:silver'] === 3 &&
+      bad.uses['material:silver'] === 2 && Object.keys(bad.uses).length === 1;
+  })());
+
+  ok('a save from 1.49 loads: its lines keep their levels and take on the new numbers', (() => {
+    const s = forge(1569);
+    const data = JSON.parse(JSON.stringify(C.serializeShop(s)));
+    data.staff = [{ id: 86, name: 'Old Smith', role: 'smith', rank: 'B', wage: 30, xp: 5, flaw: 'heavy',
+      found: { 'material:silver': 4 },
+      specs: [{ id: 'item:swords', xp: 3, picks: 2, paths: { production: 2 } }] }];
+    const e = C.restoreShop(data, C.mulberry32(1)).staff[0];
+    const ctx = { cat: 'swords', material: 'bronze' };
+    return e.flaw === 'heavy' && e.specs[0].paths.production === 2 && e.specs[0].xp === 3 &&
+      C.specialtyStat(e, 'extra', ctx) === 11 && C.specialtyStat(e, 'quality', ctx) === 1 &&
+      Object.keys(e.uses).length === 0 && e.found['material:silver'] === 4;
   })());
 
   ok('a hand from an older save gets no flaw and no specialisation', (() => {

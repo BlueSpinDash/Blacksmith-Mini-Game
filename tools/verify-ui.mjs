@@ -4825,6 +4825,67 @@ async function run() {
     });
     ok('and the order it books is for one piece, whatever the draft said', booked === 1, String(booked));
 
+    // a metal line shows its uses towards the next XP; Heavy-Handed is in the range
+    const metal = await page.evaluate(async () => {
+      const F = window.CHECKSMITH, sh = F.app.shop;
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const text = () => document.getElementById('shopSheetBody').innerText.replace(/\s+/g, ' ');
+      const hob = sh.staff[1];
+      hob.rank = 'C'; hob.power = 3; hob.uses = { 'material:bronze': 2 }; hob.flaw = 'heavy';
+      window.shopOpenHand(7002);
+      await wait(150);
+      const card = text();
+      window.shopOpenSpecialty(7002, 'material:bronze');
+      await wait(150);
+      const tree = text();
+      sh.materials.bronze = Math.max(5, sh.materials.bronze);
+      F.shopUi.draft = { item: 'shortsword', material: 'bronze', qty: 1 };
+      window.shopOpenForge(hob);
+      await wait(150);
+      const forge = text();
+      const look = window.smithOutlook(hob, 'shortsword', 'bronze');
+      const fits = Array.from(document.querySelectorAll('#shopSheetBody .dlg-sum dd'))
+        .every((dd) => dd.scrollWidth <= dd.clientWidth + 1);
+      window.CHECKSMITH.shopSheetClose();
+      return { card: card, tree: tree, forge: forge, from: look.from, to: look.to, fits: fits };
+    });
+    ok('a metal specialization shows its uses towards the next XP, on the card and the tree',
+      /Bronze Smith/.test(metal.card) && /0 \/ 20 XP to perk 2 · uses 2\/3/.test(metal.card) &&
+      /Uses of bronze: 2 \/ 3 towards the next XP/.test(metal.tree), metal.card.slice(0, 300) + ' | ' +
+      metal.tree.slice(0, 300));
+    ok('a Heavy-Handed Smith’s order shows the range after the flaw, and says why',
+      metal.from === 46 && metal.to === 65 && /Quality 46–65/.test(metal.forge) &&
+      /\u221215–30% Heavy-Handed/.test(metal.forge) && metal.fits, metal.forge.slice(0, 400));
+
+    // the report: Heavy-Handed's roll, the value, a metal use, and what a failure cost
+    const reported = await page.evaluate(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const text = () => document.getElementById('shopSheetBody').innerText.replace(/\s+/g, ' ');
+      const base = { ok: true, kind: 'smith', who: 'Hob Fenn', rank: 'C', item: 'shortsword', material: 'bronze',
+        ordered: 1, attempted: true, chance: 85, level: 1 };
+      window.shopShowReport(Object.assign({}, base, { made: 2, extra: 1, quality: 46, roll: 65, bonus: 1,
+        heavy: 30, value: -5, spec: [{ id: 'material:bronze', name: 'Bronze Smith', use: true, uses: 0, per: 3,
+          gained: 1, xp: 1, need: 20 }] }));
+      await wait(150);
+      const made = text();
+      window.CHECKSMITH.shopSheetClose();
+      window.shopShowReport(Object.assign({}, base, { made: 0, failed: true, quality: null, wasted: 1, saved: 0,
+        lost: ['bronze'], back: [], spec: [{ id: 'material:bronze', name: 'Bronze Smith', use: true, uses: 1,
+          per: 3, gained: 0, xp: 1, need: 20 }] }));
+      await wait(150);
+      const failed = text();
+      window.CHECKSMITH.shopSheetClose();
+      return { made: made, failed: failed };
+    });
+    ok('a Smith’s report shows the Heavy-Handed roll, the value and the copy',
+      /\(65 \+1 \u221230%\)/.test(reported.made) && /Heavy-Handed \u221230% quality/.test(reported.made) &&
+      /Value \u22125%/.test(reported.made) &&
+      /one extra, Production/.test(reported.made) && /Bronze Smith \+1 XP \(1\/20\) · uses 0\/3/.test(reported.made),
+      reported.made.slice(0, 400));
+    ok('a failed one counts the use, and the extra ingot Wasteful lost',
+      /Ingots lost 2 \(one more lost, Wasteful\)/.test(reported.failed) &&
+      /Bronze Smith \(1\/20 XP\) · uses 1\/3/.test(reported.failed), reported.failed.slice(0, 400));
+
     // hiring: a flaw is in plain sight before anyone is taken on
     const hire = await page.evaluate(async () => {
       const F = window.CHECKSMITH, sh = F.app.shop;

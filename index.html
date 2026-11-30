@@ -1334,6 +1334,7 @@ input[type=range]{
 .report dt{font-size:12.5px;color:var(--muted);}
 .report dd{margin:0;font-size:13px;color:var(--text);text-align:right;font-variant-numeric:tabular-nums;}
 .report dd.good{color:var(--brass);}
+.report dd.bad{color:var(--danger);}
 
 .applicant{
   display:grid;grid-template-columns:auto 1fr auto;gap:2px 9px;align-items:center;
@@ -2610,6 +2611,7 @@ body{min-height:0;overscroll-behavior:none;}
 .br-text span{font-size:10.5px;color:var(--muted);}
 .buy-row .step input{width:44px;}
 .dlg-sum .up{color:var(--ember);font-size:11.5px;}
+.dlg-sum .down{display:block;color:var(--danger);font-size:11.5px;}
 /* how far something has been built up, and what the next step costs */
 .dlg-grow{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 10px;margin:0 0 8px;padding:7px 10px;
   border-radius:11px;background:#15130f;border:1px dashed var(--bronze-d);}
@@ -6469,7 +6471,12 @@ const SHOP = {
     // the three perk choices: XP after the last choice, and the rank needed
     // before any of it can be earned
     milestones: [{ xp: 10, rank: 'E' }, { xp: 20, rank: 'C' }, { xp: 30, rank: 'A' }],
-    xp: { made: 2, failed: 1, smelted: 1 },
+    /* A craft specialisation earns XP by the attempt: 2 for a piece made, 1
+       for one that failed. A metal one earns by the use: an attempt in that
+       metal, made or failed, or a phase smelting its ore is one use, and
+       every `uses` uses is 1 XP. A Production piece or a bonus ingot is
+       never an attempt or a use of its own. */
+    xp: { made: 2, failed: 1, uses: 3 },
     kinds: {
       item: {
         role: 'smith', label: 'Item',
@@ -6480,8 +6487,8 @@ const SHOP = {
             unit: '% sale value', blurb: 'Pieces sell for more.' },
           { id: 'quality', name: 'Quality', stat: 'quality', levels: [3, 6, 9],
             unit: ' quality', blurb: 'Finer work in this craft.' },
-          { id: 'production', name: 'Production', stat: 'extra', levels: [2, 4, 6],
-            unit: '% extra-item chance', blurb: 'Sometimes a second piece from the same metal.' }
+          { id: 'production', name: 'Production', stat: 'extra', levels: [5, 10, 15],
+            unit: '% extra-item chance', blurb: 'Sometimes one more identical piece, from no more metal.' }
         ]
       },
       material: {
@@ -6490,9 +6497,9 @@ const SHOP = {
         passive: { conserve: 5, smelt: 1, metal: 1 },
         paths: [
           { id: 'conservation', name: 'Conservation', stat: 'conserve', levels: [25, 50, 75],
-            unit: '% to save the ingot', blurb: 'A failed piece sometimes gives its ingot back.' },
+            unit: '% to save the ingot', blurb: 'A failed piece sometimes gives one ingot back.' },
           { id: 'smelting', name: 'Smelting', stat: 'smelt', levels: [2, 4, 6],
-            unit: '% bonus-ingot chance', blurb: 'Smelting the ore sometimes yields an extra ingot.' },
+            unit: '% bonus-ingot chance', blurb: 'Each ingot smelted may bring one more, from no more ore.' },
           { id: 'metallurgy', name: 'Metallurgy', stat: 'metal', levels: [3, 6, 9],
             unit: ' quality', blurb: 'Finer work in this metal.' }
         ]
@@ -6501,14 +6508,16 @@ const SHOP = {
     flaws: [
       { id: 'careless', name: 'Careless', role: 'smith', stat: 'success', amount: -5,
         blurb: '\u22125 percentage points to crafting success.' },
-      { id: 'heavy', name: 'Heavy-Handed', role: 'smith', stat: 'quality', amount: -5,
-        blurb: '\u22125 to the quality of every finished item.' },
+      /* a share of the finished piece's quality, rolled afresh for every
+         piece, taken after every bonus */
+      { id: 'heavy', name: 'Heavy-Handed', role: 'smith', stat: 'heavy', amount: [15, 30],
+        blurb: '\u221215% to \u221230% quality on each item made, rolled each time.' },
       { id: 'wasteful', name: 'Wasteful', role: 'smith', stat: 'waste', amount: 20,
-        blurb: '20% chance a failed attempt spoils one more ingot.' },
+        blurb: 'Failed attempt: 20% chance to lose one more ingot, and then none is saved.' },
       { id: 'poorsmelter', name: 'Poor Smelter', role: 'smith', stat: 'oreWaste', amount: 10,
-        blurb: '10% chance to waste one more ore while smelting.' },
+        blurb: 'Each ingot smelted: 10% chance to waste one more ore.' },
       { id: 'shoddy', name: 'Shoddy Workmanship', role: 'smith', stat: 'value', amount: -5,
-        blurb: '\u22125% sale price on everything they make.' }
+        blurb: '\u22125% value on every item they make.' }
     ]
   },
 
@@ -7606,7 +7615,8 @@ function serializeShop(shop) {
     staff: shop.staff.map(function (e) {
       return Object.assign({}, e, { face: staffFace(e),
         specs: JSON.parse(JSON.stringify(specialtiesOf(e))),
-        found: Object.assign({}, e.found || {}), flaw: e.flaw || null });
+        found: Object.assign({}, e.found || {}), uses: Object.assign({}, e.uses || {}),
+        flaw: e.flaw || null });
     }),
     orders: shop.orders.map(function (o) { return Object.assign({}, o); }),
     assignments: JSON.parse(JSON.stringify(shop.assignments)),
@@ -9550,9 +9560,10 @@ function shopPromote(shop, id) {
 }
 
 /* ---------- specialisations -----------------------------------------------
-   Work turns a hand towards a line of it. Every attempt at the anvil, made
-   or failed, and every phase at the furnace counts towards the craft and the
-   metal it was in. Five of that and the line is DISCOVERED: offered to the
+   Work turns a hand towards a line of it. Every attempt at the anvil counts
+   towards its craft (2 XP made, 1 failed), and every use of a metal - an
+   attempt in it, or a phase smelting it - towards that metal (3 uses, 1 XP).
+   Five of that and the line is DISCOVERED: offered to the
    player, who may accept it or leave it for later - leaving it loses
    nothing. Accepting is for good, takes one of three slots, and gives its
    small passive at once. From then on its own XP buys three perk choices,
@@ -9637,10 +9648,11 @@ function specialtyNews(e) {
   return specialtiesOf(e).some(function (rec) { return specialtyPerkReady(e, rec); });
 }
 
-/* What one hand's specialisations and flaw come to for one stat on one piece
-   of work. `ctx` names its craft and metal: a specialisation about neither
-   adds nothing, while a flaw belongs to the hand and always applies. */
-function specialtyStat(e, stat, ctx) {
+/* What one hand's specialisations come to for one stat on one piece of
+   work. `ctx` names its craft and metal: a specialisation about neither adds
+   nothing. Each counts once - its passive plus the level its path is at,
+   which replaces the level below rather than adding to it. */
+function specialtyBonus(e, stat, ctx) {
   const c = ctx || {};
   let total = 0;
   for (const rec of specialtiesOf(e)) {
@@ -9653,9 +9665,23 @@ function specialtyStat(e, stat, ctx) {
       if (path.stat === stat) total += specialtyPathValue(path, specialtyPathLevel(rec, path.id));
     }
   }
-  const flaw = flawDef(e && e.flaw);
-  if (flaw && flaw.stat === stat) total += flaw.amount;
   return total;
+}
+/* A flaw belongs to the hand, whatever the work. */
+function flawAmount(e, stat) {
+  const flaw = flawDef(e && e.flaw);
+  return flaw && flaw.stat === stat && typeof flaw.amount === 'number' ? flaw.amount : 0;
+}
+/* Both together, added: Value III's +16% and Shoddy Workmanship's -5% are
+   +11%, never one taken off the other. */
+function specialtyStat(e, stat, ctx) {
+  return specialtyBonus(e, stat, ctx) + flawAmount(e, stat);
+}
+/* The metals one piece of work uses. Every recipe is one metal today; the
+   rules that are per metal (Metallurgy, Conservation, Wasteful, a metal's
+   uses) are written for a list, so a recipe of two would need nothing new. */
+function craftMaterials(itemId, materialId) {
+  return shopMaterial(materialId) ? [materialId] : [];
 }
 
 /* One line of work's XP, from one action. An accepted specialisation earns
@@ -9685,12 +9711,51 @@ function gainSpecialtyXp(e, specId, amount) {
   return { id: specId, name: def.name, gained: e.found[specId] - was, xp: e.found[specId],
     need: need, found: e.found[specId] >= need };
 }
-/* A Smith's attempt counts towards both its craft and its metal. */
-function smithSpecialtyXp(e, ctx, amount) {
+/* Whether one line can earn anything now: the same gates gainSpecialtyXp
+   keeps, asked before the work is counted, so nothing is banked towards a
+   step that is closed. */
+function specialtyCanGain(e, specId) {
+  const def = specialtyDef(specId);
+  if (!e || !def || def.role !== e.role) return false;
+  const rec = handSpecialty(e, specId);
+  if (rec) {
+    const ms = specialtyMilestone(rec);
+    return !!ms && specialtyRankOk(e, ms) && (rec.xp || 0) < ms.xp;
+  }
+  return slotsFree(e) > 0 && ((e.found || {})[specId] || 0) < SHOP.specialties.discover;
+}
+/* Uses of a metal, counted towards its line: every SHOP.specialties.xp.uses
+   is one XP, and what is over is kept for the next. A use is only counted
+   while the line can earn - a closed step banks nothing. */
+function specialtyUse(e, specId, n) {
+  const def = specialtyDef(specId);
+  const add = Math.max(0, Math.floor(Number(n) || 0));
+  if (!add || !specialtyCanGain(e, specId)) return null;
+  if (!e.uses || typeof e.uses !== 'object') e.uses = {};
+  const per = SHOP.specialties.xp.uses;
+  const total = (e.uses[specId] || 0) + add;
+  const xp = Math.floor(total / per);
+  e.uses[specId] = total % per;
+  const gained = xp ? gainSpecialtyXp(e, specId, xp) : null;
+  const rec = handSpecialty(e, specId);
+  const out = { id: specId, name: def.name, use: true, uses: e.uses[specId], per: per,
+    gained: gained ? gained.gained : 0 };
+  if (gained) return Object.assign(gained, out, { gained: gained.gained });
+  const ms = rec ? specialtyMilestone(rec) : null;
+  return Object.assign(out, rec ? { xp: rec.xp || 0, need: ms ? ms.xp : 0 }
+    : { xp: (e.found || {})[specId] || 0, need: SHOP.specialties.discover });
+}
+/* A Smith's attempt: 2 XP to its craft if it came off, 1 if not, and one
+   use of each metal in it. A Production piece is no attempt of its own. */
+function smithSpecialtyXp(e, ctx, made) {
   const out = [];
   const c = ctx || {};
-  if (c.cat) { const r = gainSpecialtyXp(e, 'item:' + c.cat, amount); if (r) out.push(r); }
-  if (c.material) { const r = gainSpecialtyXp(e, 'material:' + c.material, amount); if (r) out.push(r); }
+  const X = SHOP.specialties.xp;
+  if (c.cat) { const r = gainSpecialtyXp(e, 'item:' + c.cat, made ? X.made : X.failed); if (r) out.push(r); }
+  for (const m of c.materials || (c.material ? [c.material] : [])) {
+    const r = specialtyUse(e, 'material:' + m, 1);
+    if (r) out.push(r);
+  }
   return out;
 }
 
@@ -9709,6 +9774,7 @@ function acceptSpecialty(shop, employeeId, specId) {
   const rec = { id: specId, xp: 0, picks: 0, paths: {} };
   e.specs.push(rec);
   delete e.found[specId];
+  if (e.uses) delete e.uses[specId];             // the first perk is earned afresh
   return { ok: true, who: e.name, name: def.name, spec: rec };
 }
 /* A perk choice: Level I of a path not yet taken, or the next level of one
@@ -9730,6 +9796,7 @@ function chooseSpecialtyPerk(shop, employeeId, specId, pathId) {
   rec.paths[pathId] = level + 1;
   rec.picks = (rec.picks || 0) + 1;
   rec.xp = 0;                                  // the next choice starts from nothing
+  if (e.uses) delete e.uses[specId];
   return { ok: true, who: e.name, name: def.name, path: path.name, level: level + 1,
     picks: rec.picks };
 }
@@ -9769,6 +9836,16 @@ function readSpecialties(raw, roleId) {
     const xp = Math.max(0, Math.min(need, Math.round(Number(src.found[id]) || 0)));
     if (xp > 0) out.found[id] = xp;
   }
+  // uses of a metal towards its line, short of the next XP (a save from
+  // before uses were counted has none, and loses nothing it had earned)
+  out.uses = {};
+  const per = SHOP.specialties.xp.uses;
+  for (const id in (src.uses && typeof src.uses === 'object') ? src.uses : {}) {
+    const def = specialtyDef(id);
+    if (!def || def.role !== roleId || def.kind !== 'material') continue;
+    const n = Math.max(0, Math.min(per - 1, Math.floor(Number(src.uses[id]) || 0)));
+    if (n > 0) out.uses[id] = n;
+  }
   return out;
 }
 
@@ -9783,7 +9860,7 @@ function makeApplicant(shop, roleId) {
     rank: rank.id, power: rank.power, wage: wage, xp: 0,
     face: SHOP.customers[Math.floor(shop.rnd() * SHOP.customers.length)].id,
     // nobody arrives specialised; some arrive with a flaw, plain to see
-    specs: [], found: {}, flaw: null };
+    specs: [], found: {}, uses: {}, flaw: null };
   const flaws = flawsFor(role.id);
   if (flaws.length && shop.rnd() < SHOP.specialties.flawChance) {
     hand.flaw = flaws[Math.floor(shop.rnd() * flaws.length)].id;
@@ -10361,27 +10438,49 @@ function smithChance(employee, ctx) {
   const rank = shopRank(employee.rank) || SHOP.ranks[0];
   return Math.max(0, Math.min(100, rank.craft + specialtyStat(employee, 'success', ctx)));
 }
+/* The positive part: the craft's Quality, and the Metallurgy of every metal
+   in the piece, each once however many ingots of it go in. */
 function smithBonusQuality(employee, ctx) {
-  return specialtyStat(employee, 'quality', ctx) + specialtyStat(employee, 'metal', ctx);
+  const c = ctx || {};
+  let q = specialtyBonus(employee, 'quality', { cat: c.cat });
+  for (const m of c.materials || (c.material ? [c.material] : [])) {
+    q += specialtyBonus(employee, 'metal', { material: m });
+  }
+  return q;
+}
+/* Heavy-Handed's share of the piece, rolled for each piece: 15 to 30. */
+function smithHeavyRoll(shop, employee) {
+  const flaw = flawDef(employee && employee.flaw);
+  if (!flaw || flaw.stat !== 'heavy') return 0;
+  const lo = flaw.amount[0], hi = flaw.amount[1];
+  return lo + Math.floor(shop.rnd() * (hi - lo + 1));
+}
+/* Base, plus every bonus, less the penalties, and only then held to 0-100:
+   a piece over 100 before Heavy-Handed is not cut back to 100 first. */
+function smithFinalQuality(roll, bonus, heavy) {
+  const q = (roll + bonus) * (1 - (heavy || 0) / 100);
+  return Math.max(0, Math.min(100, Math.round(q)));
 }
 function runSmith(shop, employee, order) {
   /* Standing over the furnace instead of the anvil. A phase is one job: a
      smith who is smelting is not also making anything. */
   if (order && order.kind === 'smelt') {
     const rate = smeltRate(employee.power);
-    const ctx = { material: order.material };
     const res = shopSmelt(shop, order.material, rate, {
-      bonus: specialtyStat(employee, 'smelt', ctx), waste: specialtyStat(employee, 'oreWaste', ctx) });
+      bonus: specialtyBonus(employee, 'smelt', { material: order.material }),
+      waste: flawAmount(employee, 'oreWaste') });
     if (!res.ok) return { ok: false, why: res.why };
+    // a phase at the furnace is one use of the metal, however many ingots
+    const use = specialtyUse(employee, 'material:' + res.material, 1);
     return { ok: true, kind: 'smelt', who: employee.name, rank: employee.rank,
       material: res.material, made: res.made, smelted: res.smelted, bonus: res.bonus,
-      wasted: res.wasted, rate: rate, left: res.left,
-      spec: smithSpecialtyXp(employee, ctx, SHOP.specialties.xp.smelted) };
+      wasted: res.wasted, rate: rate, left: res.left, spec: use ? [use] : [] };
   }
   const check = forgeCheck(shop, order.item, order.material, 1);
   if (!check.ok) return { ok: false, why: check.why };
   const it = check.item;
-  const ctx = { cat: it.cat, material: order.material };
+  const metals = craftMaterials(order.item, order.material);
+  const ctx = { cat: it.cat, material: order.material, materials: metals };
   const chance = smithChance(employee, ctx);
   const level = Math.max(1, blueprintLevel(shop, order.item));
   shop.materials[order.material] -= 1;               // the ingot is spent either way
@@ -10390,14 +10489,18 @@ function runSmith(shop, employee, order) {
     chance: chance, commission: order.commission || null, level: level };
 
   if (shop.rnd() * 100 < chance) {
+    // quality: the rank's roll, every bonus, then Heavy-Handed, then 0-100
     const roll = smithQualityRoll(shop, employee);
     const bonus = smithBonusQuality(employee, ctx);
-    const quality = Math.max(0, Math.min(100, roll + bonus));
-    // Production: one roll for the piece that came off, never for the extra
-    const extraChance = specialtyStat(employee, 'extra', ctx);
+    const heavy = smithHeavyRoll(shop, employee);
+    const quality = smithFinalQuality(roll, bonus, heavy);
+    // value: the craft's Value and any Shoddy Workmanship, added, written on the piece
+    const value = specialtyStat(employee, 'value', { cat: it.cat });
+    // Production, once the piece is finished: one roll, one exact copy at
+    // most, from no more metal; the copy never rolls again
+    const extraChance = specialtyBonus(employee, 'extra', { cat: it.cat });
     const extra = extraChance > 0 && shop.rnd() * 100 < extraChance ? 1 : 0;
     const made = 1 + extra;
-    const value = specialtyStat(employee, 'value', ctx);
     const batch = { id: shop.nextId++, key: lineKey(order.item, order.material),
       item: order.item, material: order.material, qty: made, quality: quality,
       maker: employee.name, readyTick: coolingTick(shop), dueDay: tickDay(coolingTick(shop)),
@@ -10406,28 +10509,45 @@ function runSmith(shop, employee, order) {
     // it goes into the crate rather than onto a stand.
     if (order.commission) batch.commission = order.commission;
     shop.orders.push(batch);
-    // work is work, whoever swung the hammer: the forge learns from it either way
-    const xp = recordCraft(shop, order.item, order.material, made, quality);
+    // both pieces are counted as made, but the forge learns from the work
+    // done - the attempt - and a Production piece is no work of its own
+    recordForged(shop, order.item, order.material, made, quality);
+    const xp = awardCraftXp(shop, order.item, order.material, 1, quality);
     return Object.assign(report, { made: made, extra: extra, quality: quality, roll: roll,
-      bonus: bonus, value: value, xp: xp,
-      spec: smithSpecialtyXp(employee, ctx, SHOP.specialties.xp.made) });
+      bonus: bonus, heavy: heavy, value: value, xp: xp,
+      spec: smithSpecialtyXp(employee, ctx, true) });
   }
 
-  // it did not come off: the ingot is gone, a careless hand may lose another,
-  // and a hand who knows the metal may save one from the scrap
+  // it did not come off, and the ingot is gone
+  return Object.assign(report, { made: 0, failed: true, quality: null },
+    smithFailedMetals(shop, employee, metals),
+    { spec: smithSpecialtyXp(employee, ctx, false) });
+}
+/* After a failed piece, in this order: a Wasteful hand may lose one more
+   ingot of a metal the piece used, if there is one in stock to lose - and if
+   it does, nothing is saved; if it does not, each metal's Conservation rolls
+   on its own and may give back one ingot of that metal, stock or no stock. */
+function smithFailedMetals(shop, employee, metals) {
   let wasted = 0, saved = 0;
-  const waste = specialtyStat(employee, 'waste', ctx);
-  if (waste > 0 && (shop.materials[order.material] || 0) > 0 && shop.rnd() * 100 < waste) {
-    shop.materials[order.material] -= 1;
+  const lost = [], back = [];
+  const waste = flawAmount(employee, 'waste');
+  const spare = metals.filter(function (m) { return (shop.materials[m] || 0) > 0; });
+  if (waste > 0 && spare.length && shop.rnd() * 100 < waste) {
+    const m = spare.length > 1 ? spare[Math.floor(shop.rnd() * spare.length)] : spare[0];
+    shop.materials[m] -= 1;
     wasted = 1;
+    lost.push(m);
+  } else {
+    for (const m of metals) {
+      const conserve = specialtyBonus(employee, 'conserve', { material: m });
+      if (conserve > 0 && shop.rnd() * 100 < conserve) {
+        shop.materials[m] = (shop.materials[m] || 0) + 1;
+        saved++;
+        back.push(m);
+      }
+    }
   }
-  const conserve = specialtyStat(employee, 'conserve', ctx);
-  if (conserve > 0 && shop.rnd() * 100 < conserve) {
-    shop.materials[order.material] += 1;
-    saved = 1;
-  }
-  return Object.assign(report, { made: 0, failed: true, quality: null, wasted: wasted, saved: saved,
-    spec: smithSpecialtyXp(employee, ctx, SHOP.specialties.xp.failed) });
+  return { wasted: wasted, saved: saved, lost: lost, back: back };
 }
 
 /* A store hand carries out whatever the player told them to prioritise, then
@@ -10499,11 +10619,14 @@ function xpFromReport(report) {
   if (r.kind === 'smith') {
     // an attempt that failed was still a phase at the anvil
     if (!r.attempted) return 0;
-    return rate.smith.attempt + (r.made || 0) * rate.smith.piece;
+    // a Production piece is no work of its own
+    return rate.smith.attempt + Math.max(0, (r.made || 0) - (r.extra || 0)) * rate.smith.piece;
   }
   if (r.kind === 'smelt') {
-    if (!(r.made > 0)) return 0;
-    return r.made * rate.smith.smelted;
+    // nor is a bonus ingot
+    const smelted = r.smelted != null ? r.smelted : r.made;
+    if (!(smelted > 0)) return 0;
+    return smelted * rate.smith.smelted;
   }
   if (r.kind === 'storehand') {
     // nothing left storage, so nothing was learned about stocking it
@@ -11511,7 +11634,7 @@ function smeltRate(power) {
 }
 /* `opts` is a Smith's hand at the furnace: `bonus` is the chance in a
    hundred, rolled for each ingot, of one more from the same ore; `waste` the
-   chance, once a phase, of spoiling one more ore than was smelted. Bonus
+   chance, rolled for each ingot, of spoiling one more ore. Bonus
    ingots are not rolled for again. The player's own smelting passes nothing
    and rolls nothing. */
 function shopSmelt(shop, materialId, qty, opts) {
@@ -11523,13 +11646,16 @@ function shopSmelt(shop, materialId, qty, opts) {
     return { ok: false, why: 'no ' + shopMaterial(materialId).name + ' ore to smelt' };
   }
   shop.ore[materialId] = have - made;
+  /* Each ingot smelted the ordinary way may bring one more (Smelting) and
+     may waste one more ore, if there is any left (Poor Smelter). A bonus
+     ingot is neither: it rolls nothing and costs nothing. */
   let bonus = 0, wasted = 0;
-  if (o.bonus > 0) {
-    for (let i = 0; i < made; i++) if (shop.rnd() * 100 < o.bonus) bonus++;
-  }
-  if (o.waste > 0 && shop.ore[materialId] > 0 && shop.rnd() * 100 < o.waste) {
-    shop.ore[materialId] -= 1;
-    wasted = 1;
+  for (let i = 0; i < made; i++) {
+    if (o.bonus > 0 && shop.rnd() * 100 < o.bonus) bonus++;
+    if (o.waste > 0 && shop.ore[materialId] > 0 && shop.rnd() * 100 < o.waste) {
+      shop.ore[materialId] -= 1;
+      wasted++;
+    }
   }
   if (shop.ore[materialId] <= 0) delete shop.ore[materialId];
   shop.materials[materialId] += made + bonus;      // one ore, one ingot, and any luck
@@ -11724,6 +11850,10 @@ const CHECKSMITH_CORE = {
   phaseIndexOf: phaseIndexOf,
   assignedThisDay: assignedThisDay, runnerScale: runnerScale, runRunner: runRunner,
   smithQualityRoll: smithQualityRoll, smithChance: smithChance, smithBonusQuality: smithBonusQuality,
+  smithHeavyRoll: smithHeavyRoll, smithFinalQuality: smithFinalQuality,
+  smithFailedMetals: smithFailedMetals, craftMaterials: craftMaterials,
+  specialtyBonus: specialtyBonus, flawAmount: flawAmount, specialtyUse: specialtyUse,
+  specialtyCanGain: specialtyCanGain,
   runSmith: runSmith, runStoreHand: runStoreHand,
   specialtyKind: specialtyKind, specialtyDefs: specialtyDefs, specialtyDef: specialtyDef,
   flawDef: flawDef, flawsFor: flawsFor, specialtiesOf: specialtiesOf, handSpecialty: handSpecialty,
@@ -17143,7 +17273,13 @@ function specProgressText(e, rec) {
   if (!ms) return 'All three perks chosen';
   if (!specialtyRankOk(e, ms)) return 'Next perk needs ' + ms.rank + '-rank';
   if (specialtyPerkReady(e, rec)) return 'Perk ' + (rec.picks + 1) + ' ready to choose';
-  return (rec.xp || 0) + ' / ' + ms.xp + ' XP to perk ' + (rec.picks + 1);
+  return (rec.xp || 0) + ' / ' + ms.xp + ' XP to perk ' + (rec.picks + 1) + specUsesText(e, rec.id);
+}
+/* A metal line's uses towards its next XP, e.g. " · uses 2/3". */
+function specUsesText(e, specId) {
+  const def = specialtyDef(specId);
+  if (!def || def.kind !== 'material') return '';
+  return ' · uses ' + ((e.uses || {})[specId] || 0) + '/' + SHOP.specialties.xp.uses;
 }
 function specSectionHtml(e) {
   if (!specialtyDefs(e.role).length) return '';
@@ -17183,15 +17319,16 @@ function specSectionHtml(e) {
   // what the work is still turning up, short of a discovery
   const near = slotsFree(e) ? specialtyDefs(e.role).filter(function (d) {
     const xp = (e.found || {})[d.id] || 0;
-    return xp > 0 && xp < S.discover;
+    return !handSpecialty(e, d.id) && (xp > 0 || ((e.uses || {})[d.id] || 0) > 0) && xp < S.discover;
   }) : [];
   if (near.length) {
     html += dlgNote('Working towards: ' + near.map(function (d) {
-      return esc(d.name) + ' ' + e.found[d.id] + '/' + S.discover;
+      return esc(d.name) + ' ' + ((e.found || {})[d.id] || 0) + '/' + S.discover + ' XP' + specUsesText(e, d.id);
     }).join(', ') + '.');
   } else if (!specialtiesOf(e).length && !found.length && !flaw) {
-    html += dlgNote('A Smith discovers a specialization by working: each attempt counts towards its craft ' +
-      'and its metal, and each phase at the furnace towards that ore.');
+    html += dlgNote('A Smith discovers specializations by working. Each attempt gives its craft ' +
+      S.xp.made + ' XP if it comes off, ' + S.xp.failed + ' if not. Every ' + S.xp.uses + ' uses of a metal ' +
+      '(an attempt in it, or a phase smelting it) give that metal 1 XP.');
   }
   return html;
 }
@@ -17266,6 +17403,10 @@ function shopOpenSpecialty(employeeId, specId) {
         Math.round(100 * xp / m.xp) + '%"></i></i>' : '') + '</span>';
   });
   html += '</div>';
+  if (def.kind === 'material' && specialtyCanGain(e, specId)) {
+    html += dlgNote('Uses of ' + esc(def.target.toLowerCase()) + ': ' + ((e.uses || {})[specId] || 0) + ' / ' +
+      S.xp.uses + ' towards the next XP. An attempt in it or a phase smelting it is one use.');
+  }
 
   const acts = [];
   if (!rec) {
@@ -18260,13 +18401,19 @@ function dlgStep(key, label, value, min, max) {
    would land in and what their specialisations and flaw add to it. */
 function smithOutlook(e, itemId, materialId) {
   const it = shopItem(itemId);
-  const ctx = { cat: it ? it.cat : null, material: materialId };
+  const metals = craftMaterials(itemId, materialId);
+  const ctx = { cat: it ? it.cat : null, material: materialId, materials: metals };
   const range = (shopRank(e.rank) || SHOP.ranks[0]).quality;
   const bonus = smithBonusQuality(e, ctx);
-  return { chance: smithChance(e, ctx), lo: range[0], hi: range[1], bonus: bonus,
-    from: Math.max(0, Math.min(100, range[0] + bonus)), to: Math.max(0, Math.min(100, range[1] + bonus)),
-    extra: specialtyStat(e, 'extra', ctx), conserve: specialtyStat(e, 'conserve', ctx),
-    waste: specialtyStat(e, 'waste', ctx), value: specialtyStat(e, 'value', ctx) };
+  const flaw = flawDef(e.flaw);
+  const heavy = flaw && flaw.stat === 'heavy' ? flaw.amount : [0, 0];
+  return { chance: smithChance(e, ctx), lo: range[0], hi: range[1], bonus: bonus, heavy: heavy,
+    from: smithFinalQuality(range[0], bonus, heavy[1]), to: smithFinalQuality(range[1], bonus, heavy[0]),
+    extra: specialtyBonus(e, 'extra', { cat: ctx.cat }),
+    conserve: Math.max.apply(null, [0].concat(metals.map(function (m) {
+      return specialtyBonus(e, 'conserve', { material: m });
+    }))),
+    waste: flawAmount(e, 'waste'), value: specialtyStat(e, 'value', { cat: ctx.cat }) };
 }
 function shopForgeBody(smith) {
   const sh = shop();
@@ -18335,11 +18482,11 @@ function shopForgeBody(smith) {
     const look = smithOutlook(smith, d.item, d.material);
     rows.push({ k: 'Comes off', v: look.chance + '% of the time' });
     rows.push({ k: 'Quality', v: look.from + '–' + look.to + (look.bonus
-      ? ' <span class="up">' + (look.bonus > 0 ? '+' : '') + look.bonus + ' from ' +
-        (look.bonus > 0 ? 'specializations' : 'a flaw') + '</span>' : ''),
+      ? ' <span class="up">+' + look.bonus + ' from specializations</span>' : '') + (look.heavy[1]
+      ? ' <span class="down">\u2212' + look.heavy[0] + '–' + look.heavy[1] + '% Heavy-Handed</span>' : ''),
       tone: look.to >= 100 ? 'gold' : '' });
     if (look.extra > 0) rows.push({ k: 'Extra piece', v: look.extra + '% chance' });
-    if (look.value) rows.push({ k: 'Sale value', v: (look.value > 0 ? '+' : '') + look.value + '%',
+    if (look.value) rows.push({ k: 'Value', v: (look.value > 0 ? '+' : '\u2212') + Math.abs(look.value) + '%',
       tone: look.value > 0 ? 'good' : 'short' });
   }
   if (itNow && mtNow) {
@@ -18352,8 +18499,9 @@ function shopForgeBody(smith) {
   if (smith && check.ok) {
     const look = smithOutlook(smith, d.item, d.material);
     html += dlgNote('One piece this phase. If it does not come off, the ingot is lost' +
-      (look.conserve > 0 ? ', though there is a ' + look.conserve + '% chance it is saved' : '') +
-      (look.waste > 0 ? ', and there is a ' + look.waste + '% chance another is spoiled' : '') +
+      (look.waste > 0 ? '; there is a ' + look.waste + '% chance one more is lost (Wasteful)' +
+        (look.conserve > 0 ? ', and if not, a ' + look.conserve + '% chance one is saved' : '')
+        : look.conserve > 0 ? ', though there is a ' + look.conserve + '% chance one is saved' : '') +
       '. A finished piece cools for one phase, then goes into storage.');
   } else {
     html += check.ok
@@ -20097,11 +20245,14 @@ function reportBody(r) {
       (r.made
         ? '<dt>Made</dt><dd class="good">' + r.made + (r.extra ? ' (one extra, Production)' : '') + '</dd>' +
           '<dt>Quality</dt><dd>' + r.quality + ' · ' + esc(qualityBandName(r.quality)) +
-            (r.bonus ? ' (' + r.roll + (r.bonus > 0 ? ' +' : ' ') + r.bonus + ')' : '') + '</dd>' +
-          (r.value ? '<dt>Sale value</dt><dd>' + (r.value > 0 ? '+' : '') + r.value + '%</dd>' : '')
+            (r.bonus || r.heavy ? ' (' + r.roll + (r.bonus ? ' +' + r.bonus : '') +
+              (r.heavy ? ' \u2212' + r.heavy + '%' : '') + ')' : '') + '</dd>' +
+          (r.heavy ? '<dt>Heavy-Handed</dt><dd class="bad">\u2212' + r.heavy + '% quality</dd>' : '') +
+          (r.value ? '<dt>Value</dt><dd>' + (r.value > 0 ? '+' : '\u2212') + Math.abs(r.value) + '%</dd>' : '')
         : '<dt>Made</dt><dd>Nothing: it did not come off</dd>' +
           '<dt>Ingots lost</dt><dd>' + (1 + (r.wasted || 0) - (r.saved || 0)) +
-            (r.saved ? ' (one saved, Conservation)' : '') + (r.wasted ? ' (one spoiled, Wasteful)' : '') + '</dd>') +
+            (r.saved ? ' (' + (r.saved === 1 ? 'one' : r.saved) + ' saved, Conservation)' : '') +
+            (r.wasted ? ' (one more lost, Wasteful)' : '') + '</dd>') +
       '</dl>' + specReportHtml(r) + '<p style="margin:9px 0 0;font-size:12px;color:var(--muted)">' +
       (r.made ? 'The items cool for one phase, then go into storage.' : 'A failed attempt still counts as work.') +
       '</p></div>';
@@ -20169,7 +20320,8 @@ function specReportHtml(r) {
   const list = r.spec || [];
   if (!list.length) return '';
   return '<div class="learned"><b>Specialization XP</b>' + list.map(function (g) {
-    return '<span>' + esc(g.name) + ' +' + g.gained + ' (' + g.xp + '/' + g.need + ')' +
+    const xp = g.gained ? ' +' + g.gained + ' XP (' + g.xp + '/' + g.need + ')' : ' (' + g.xp + '/' + g.need + ' XP)';
+    return '<span>' + esc(g.name) + xp + (g.use ? ' · uses ' + g.uses + '/' + g.per : '') +
       (g.found ? ' · discovered' : g.ready ? ' · perk ready' : '') + '</span>';
   }).join('') + '</div>';
 }
@@ -23586,8 +23738,9 @@ function helpHtml() {
     'rolled in its rank’s range (' + SHOP.ranks.map(function (r) {
       return r.id + ' ' + r.quality.join('–');
     }).join(', ') + '), plus specializations, less flaws. Exactly 100 is a Masterwork.');
-  html += P('<b>Specializations</b>: every attempt counts towards its craft and its metal, and each ' +
-    'phase at the furnace towards that ore. At ' + sp.discover + ' XP a specialization is discovered; ' +
+  html += P('<b>Specializations</b>: each attempt gives its craft ' + sp.xp.made + ' XP if it comes off and ' +
+    sp.xp.failed + ' if not; every ' + sp.xp.uses + ' uses of a metal (an attempt in it, or a phase smelting ' +
+    'it) give that metal 1 XP. At ' + sp.discover + ' XP a specialization is discovered; ' +
     'accepting it is your choice, permanent, and takes one of ' + sp.slots + ' slots (a flaw takes one ' +
     'too). Its own XP then buys three perk choices: ' + sp.milestones.map(function (m, i) {
       return (i ? '+' : '') + m.xp + ' XP' + (m.rank !== 'E' ? ' at ' + m.rank + '-rank' : '');

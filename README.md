@@ -2140,7 +2140,7 @@ attempts. An attempt uses one ingot and either comes off or does not:
 | S | 98% | 80–90 |
 
 The two rolls are independent. Final quality is the roll, plus specialization
-bonuses, less flaw penalties, clamped to 0–100. **Masterwork is exactly 100**,
+bonuses, less Heavy-Handed's share (1.50), clamped to 0–100 only at the end. **Masterwork is exactly 100**,
 whoever made it: a Smith who reaches 100 through their specializations makes
 the same Masterwork as a perfect puzzle (an S-rank's 90, +1 passive and +9
 from Quality III is 100). The old 85–99 "Masterwork" band is now **Superb**;
@@ -2153,9 +2153,10 @@ for every attempt (6) and more for each piece made (10 each).
 
 ### Specializations
 
-A Smith grows into lines of work by doing them. Every attempt counts towards
-its **craft** and its **metal** (+2 made, +1 failed), and each phase at the
-furnace counts towards that ore (+1). The list is built from the game's own
+A Smith grows into lines of work by doing them. Every attempt gives its
+**craft** +2 XP if it comes off and +1 if not. Every attempt in a **metal**,
+made or failed, and every phase smelting it is one *use* of that metal; every
+3 uses give it +1 XP, and the remainder is kept (1.50). The list is built from the game's own
 tables: one craft specialization per category (Sword Smith, Shield Smith,
 Arrowsmith, …) and one metal specialization per metal (Bronze Smith to
 Adamantine Smith).
@@ -2176,20 +2177,24 @@ Adamantine Smith).
 
 | Kind | Passive | Path I / II / III (current bonus, plus the passive) |
 |------|---------|------------------------------------------------------|
-| Craft | +1% sale value, +1 quality, +1% extra-item chance | **Value** +5/10/15% · **Quality** +3/6/9 · **Production** +2/4/6% |
+| Craft | +1% sale value, +1 quality, +1% extra-item chance | **Value** +5/10/15% · **Quality** +3/6/9 · **Production** +5/10/15% |
 | Metal | +5% Conservation, +1% bonus ingot, +1 quality | **Conservation** +25/50/75% · **Smelting** +2/4/6% · **Metallurgy** +3/6/9 |
 
-So a focused tree tops out at +16% value, +10 quality, 7% extra item, 80%
-Conservation, 7% bonus ingot or +10 Metallurgy. Craft Quality and metal
-Metallurgy stack, and nothing passes 100.
+So a focused tree tops out at +16% value, +10 quality, 16% extra item, 80%
+Conservation, 7% bonus ingot or +10 Metallurgy. Craft Quality and the
+Metallurgy of each metal in a piece stack, and nothing passes 100.
 
-- **Production** rolls once per piece made in that craft. A success adds one
-  more piece from the same ingot, with the same quality and blueprint level.
-  The extra piece never rolls again.
-- **Conservation** rolls once per *failed* piece in that metal, after the ingot
-  is spent and after any flaw, and gives exactly one ingot back.
-- **Smelting** rolls for a bonus ingot on each ingot smelted. Throughput is
-  still the rank's.
+- **Production** rolls once, after a piece in that craft is finished. A
+  success adds one exact copy (same quality, value and blueprint level, so a
+  Masterwork's copy is a Masterwork) from no more metal. The copy never rolls
+  again and earns no XP of any kind.
+- **Conservation** rolls once per *failed* piece, for each metal in it on its
+  own, after the ingot is spent, and gives exactly one ingot of that metal
+  back, even with none left in stock. It does not roll if Wasteful has just
+  lost an ingot.
+- **Smelting** rolls for a bonus ingot on each ingot smelted. A bonus ingot
+  costs no ore, earns no XP and rolls nothing. Throughput is still the
+  rank's.
 - **Value** is written on the pieces that Smith made and travels with them
   through storage, stands, commission crates and back. It blends by the piece
   exactly as quality and blueprint level already do, so a lot of one
@@ -2200,10 +2205,12 @@ Metallurgy stack, and nothing passes 100.
 
 About 30% of Smith applicants (`SHOP.specialties.flawChance`) come with one
 permanent flaw, shown on the hiring board before they are taken on:
-**Careless** −5 points crafting success, **Heavy-Handed** −5 quality,
-**Wasteful** 20% chance a failure spoils one more ingot, **Poor Smelter** 10%
-chance to waste one more ore a smelting phase, **Shoddy Workmanship** −5% sale
-value on everything they make. Each applies at most once per action. Hands
+**Careless** −5 points crafting success, **Heavy-Handed** −15% to −30%
+quality, rolled for each piece, **Wasteful** 20% chance a failure loses one
+more ingot (and then nothing is saved), **Poor Smelter** 10% chance per ingot
+smelted to waste one more ore, **Shoddy Workmanship** −5% value on everything
+they make, added to any Value perk. Each applies at most once per action (1.50
+for the numbers). Hands
 from older saves keep no flaw. The data is written per role, so other trades
 can be given specializations and flaws later; only Smiths have any now.
 
@@ -2402,6 +2409,68 @@ inside the screen, the Schedule's headings on a 320×568 phone, the bottom
 bar, and the Forge's buttons under the longest instruction. Core checks and the
 board fingerprint are unchanged.
 
+## The Smith's traits, finished (1.50)
+
+The Smith's specializations and flaws now follow one agreed set of rules.
+Nothing else in the game moved: the puzzle, ranks, slots, cooling, menus,
+recipes and the save format are as they were, and the player's own forging
+is untouched by any flaw or specialization.
+
+| | Before | Now |
+|---|---|---|
+| Production | +2/4/6% (3/5/7% in all) | +5/10/15% (**6/11/16%** in all); the copy is exact, value included |
+| Metal XP | +2 made, +1 failed, +1 a smelting phase | **1 XP per 3 uses**: an attempt in the metal (made or failed) or a phase smelting it; the remainder is kept |
+| Heavy-Handed | −5 quality | **−15% to −30% quality**, a whole number rolled for each piece, applied after every bonus |
+| Wasteful | a failure may spoil one more ingot; Conservation could then hand one back | rolls **first**; it takes an ingot only from a metal of the piece that is in stock (picked at random if several), and when it does, **no Conservation rolls** |
+| Poor Smelter | once a phase | **once per ingot** smelted, while ore is left |
+| Shoddy Workmanship | −5% value | the same, **added** to Value: Value III with it is +11% |
+
+**Order of a piece.** Quality: the rank's roll, plus the craft's Quality,
+plus the Metallurgy of each metal in it (each once), then Heavy-Handed, and
+only then held to 0–100. Masterwork is a final 100. Value: the craft's Value
+and any Shoddy Workmanship added, written on the piece. Production then rolls
+once and copies the finished piece. A failure: the ingot is spent, Wasteful
+rolls, and only if it did not take an ingot does each metal's Conservation
+roll.
+
+**XP.** A craft gets +2 for a piece that comes off and +1 for one that
+does not. A Production copy earns no rank, craft or specialization XP (the
+Smith's rank XP is the attempt's 6 and the one piece's 10), and a bonus
+ingot no rank XP or use.
+A metal counts uses as above; uses are only counted while the line can earn,
+so none are banked behind a rank gate or a perk waiting to be chosen, and
+accepting a line or choosing a perk starts its uses afresh.
+
+**On screen.** A metal specialization shows its uses towards the next XP
+(`uses 2/3`) on the Smith's card, in "Working towards" and on its tree. The
+order sheet's quality range is the range after Heavy-Handed, with the flaw
+named under it, and its note says that when Wasteful loses an ingot none is
+saved. Reports show Heavy-Handed's roll beside the quality, the value, the
+copy, the extra ingot Wasteful lost and each metal use. The help and the
+flaw descriptions on the hiring board say the new numbers.
+
+**Saves.** Every specialization keeps its levels and XP, and simply takes on
+the new numbers (a Production II from 1.49 is 11% now). A Heavy-Handed hand
+keeps the flaw with its new rule. Uses are saved per metal; a save from
+before has none. A save edited to hold a whole XP's worth of uses, or uses
+on a craft or an unknown metal, is read back as at most 2 of a real metal.
+
+**Checks.** 25 more core checks (1143 in all) cover every number above
+with scripted rolls: each path's totals at every level, the exact copy and
+its lack of XP, Conservation at 5/30/55/80% either side of the line, two
+metals rolling Conservation and Wasteful's pick on their own, Smelting and
+Poor Smelter per ingot, Metallurgy stacking, the 100 cap after Heavy-Handed,
+uses and their rank gates, and saves with and without uses. Nine older checks
+were rewritten for the new numbers. Four browser checks cover the uses on the
+card and the tree, the order sheet's Heavy-Handed range and the two reports.
+The board fingerprint is unchanged.
+
+**Limits.** Every recipe in the game is one metal, so the per-metal rules
+(Conservation, Wasteful's pick, Metallurgy, uses) are written for a list of
+metals and tested on two through the same helper, but no two-metal recipe
+exists to use them in play. Smiths do not play the puzzle, so Heavy-Handed is
+a flat percentage rather than anything to do with worked squares.
+
 ## Fair boards
 
 Symbols are never scattered at random. Generation is solution-first: a bounded
@@ -2544,8 +2613,8 @@ terms, with the numbers the code actually uses (1.37 audit). The conventions:
 ## Tests
 
 ```sh
-node tools/verify-core.mjs                                  # 1118 rule/generation checks
-node tools/verify-ui.mjs                                    # 1093 browser checks (Playwright)
+node tools/verify-core.mjs                                  # 1143 rule/generation checks
+node tools/verify-ui.mjs                                    # 1097 browser checks (Playwright)
 node tools/design-specials.mjs <id> [seeds]                 # lay out a special commission's puzzle
 PW_PATH=/path/to/playwright node tools/verify-ui.mjs        # if Playwright is installed globally
 ```
