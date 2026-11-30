@@ -9358,16 +9358,27 @@ async function run() {
           const at = (id) => document.querySelector('#shThings .loc-stage[data-loc="front"] [data-station="' + id + '"]');
           const board = paint(at('board')), comm = paint(at('commissions')), sign = paint(at('sign'));
           const badge = document.querySelector('#shMarks .loc-stage[data-loc="front"] .st-board .sc-badge').getBoundingClientRect();
-          out.level = Math.abs(board.top - comm.top);
+          // each board's own frame, not the commission board's header plaque
+          const frameA = at('board').querySelector('svg rect').getBoundingClientRect();
+          const frameB = at('commissions').querySelector('svg rect').getBoundingClientRect();
+          out.level = Math.max(Math.abs(frameA.top - frameB.top), Math.abs(frameA.bottom - frameB.bottom));
           out.clear = !meets(board, sign) && !meets(badge, sign);
+          // two rows of staff under the board stay clear of its name, and
+          // the two boards' names hang level too
+          const label = document.querySelector('#shMarks .loc-stage[data-loc="front"] .st-board .sc-label').getBoundingClientRect();
+          const other = document.querySelector('#shMarks .loc-stage[data-loc="front"] .st-commissions .sc-label').getBoundingClientRect();
+          out.names = Math.abs(label.top - other.top);
+          out.staff = Array.from(at('board').querySelectorAll('svg path')).filter((p) => meets(p.getBoundingClientRect(), label)).length;
         }
       }
       sh.staff = kept.staff; sh.upgrades.hands = kept.hands; sh.commissionOffers = kept.offers;
       F.shopRender();
       return out;
     });
-    ok('the hiring board stands level with the commission board, clear of the shop’s sign and its count too',
+    ok('the hiring board’s frame stands level with the commission board’s, top and bottom, clear of the shop’s sign',
       front.level <= 1 && front.clear, JSON.stringify(front));
+    ok('the two boards’ names hang level, and two rows of staff stay clear of the hiring board’s',
+      front.names <= 1 && front.staff === 0, JSON.stringify(front));
     ok('no fixture’s name or count runs off the edge of a phone as wide as the place',
       front.outside.length === 0, JSON.stringify(front.outside));
     await ctx.close();

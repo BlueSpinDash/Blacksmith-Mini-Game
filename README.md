@@ -2381,6 +2381,7 @@ silhouette around the tiles. These are what it found and what changed:
 | The bottom bar in the shop | Arrange was 44px tall beside a 46px End Phase (52px when it wraps on a phone on its side) | Arrange takes the height of the bar |
 | The front of the shop (1.49.1) | The hiring board stood 22px higher than the commission board across the door, so its top corner ran under the shop's sign, and its count sat over the sign's edge | The hiring board stands level with the commission board (both at y 284 of the place), clear of the sign; its count sits on its own corner |
 | The commission board's count (1.49.1) | Hung 7px past the board, which is already at the place's right-hand edge, so a phone as wide as the place cut it off | Kept inside the board's edge; every name and count on every place is inside the screen |
+| The front of the shop (1.50.1) | The hiring board's top was level with the top of the commission board's gold header, not with the board under it, so the hiring board still stood 14px higher and was 8px shorter | Its frame is drawn as tall as the commission board's and stands level with it, top and bottom (a browser check compares the two frames). Its name hangs under it, level with "Commissions" across the door, and the staff marks stand under the name, two rows of them clear of it |
 
 **Checked and found right.** Every board, at every size, has tiles of one
 size on an even grid, every tile is reached by a tap at its centre, and every
@@ -2614,7 +2615,7 @@ terms, with the numbers the code actually uses (1.37 audit). The conventions:
 
 ```sh
 node tools/verify-core.mjs                                  # 1143 rule/generation checks
-node tools/verify-ui.mjs                                    # 1097 browser checks (Playwright)
+node tools/verify-ui.mjs                                    # 1098 browser checks (Playwright)
 node tools/design-specials.mjs <id> [seeds]                 # lay out a special commission's puzzle
 PW_PATH=/path/to/playwright node tools/verify-ui.mjs        # if Playwright is installed globally
 ```

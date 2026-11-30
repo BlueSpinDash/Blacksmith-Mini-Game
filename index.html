@@ -2270,7 +2270,7 @@ body{min-height:0;overscroll-behavior:none;}
   box-shadow:0 1px 3px rgba(0,0,0,.5);
 }
 .st-forge .sc-label,.st-door .sc-label{bottom:4px;}
-.st-board .sc-label{top:auto;bottom:-6px;}
+.st-board .sc-label{top:118px;bottom:auto;}   /* level with the commission board's name */
 .st-plans .sc-label{bottom:18px;}
 .sc-badge{
   position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;
@@ -14704,14 +14704,18 @@ function sceneCounterArt() {
 }
 /* The noticeboard, and under it a peg for every place on the books: an
    apron on each one that is filled, a bare peg for each that is not. */
+/* The board is drawn as tall as the commission board's, and its station
+   placed so the two frames stand level across the door, top and bottom.
+   Its name hangs under it, level with the commission board's, and the
+   staff stand in a row or two under the name. */
 function sceneBoardArt(sh) {
-  let s = '<rect x="2" y="2" width="54" height="64" rx="2" fill="#8a6a45" stroke="' + SCENE.out + '" stroke-width="1.5"/>' +
-    '<rect x="6" y="6" width="46" height="56" fill="#a07a4c"/>';
+  let s = '<rect x="2" y="1.94" width="54" height="69.18" rx="2" fill="#8a6a45" stroke="' + SCENE.out + '" stroke-width="1.5"/>' +
+    '<rect x="6" y="5.94" width="46" height="61.18" fill="#a07a4c"/>';
   const due = readyToRank(sh).length + (sh.commissionOffers || []).length +
     (sh.specialOffers || []).length;
   const notes = Math.max(1, Math.min(4, due + 1));
   for (let n = 0; n < notes; n++) {
-    const x = 10 + (n % 2) * 21, y = 10 + Math.floor(n / 2) * 24;
+    const x = 10 + (n % 2) * 21, y = 11 + Math.floor(n / 2) * 27;
     s += '<rect x="' + x + '" y="' + y + '" width="17" height="19" fill="' +
       (n === 0 ? '#e8dcc0' : '#f0e6c8') + '" stroke="' + SCENE.out + '" stroke-width=".7"/>' +
       '<circle cx="' + (x + 8.5) + '" cy="' + (y + 2.5) + '" r="1.6" fill="#a8442e"/>';
@@ -14719,7 +14723,7 @@ function sceneBoardArt(sh) {
   const cap = staffCapacity(sh), hired = sh.staff.length;
   const shown = Math.min(cap, 12);
   for (let n = 0; n < shown; n++) {
-    const x = 5 + (n % 6) * 9, y = 74 + Math.floor(n / 6) * 18;
+    const x = 5 + (n % 6) * 9, y = 87 + Math.floor(n / 6) * 13;
     s += '<circle cx="' + (x + 3) + '" cy="' + y + '" r="1.6" fill="' + SCENE.metal + '"/>';
     if (n < hired) {
       const e = sh.staff[n];
@@ -15069,8 +15073,9 @@ function sceneStationsHtml(sh, L, loc) {
     const posted = (sh.commissionOffers || []).length + (sh.specialOffers || []).length;
     html += sceneStation('sign', 85, 230, 190, 58, 14, sceneSignArt(sh, L.stage), '',
       'Shop sign: ' + sh.name + '. Tap for the shop’s name and settings.');
-    // level with the commission board across the door, and clear of the sign
-    html += sceneStation('board', 14, 284, 94, 182, 14, sceneBoardArt(sh), 'Hiring',
+    // its frame level with the commission board's across the door, top and
+    // bottom, and clear of the sign
+    html += sceneStation('board', 14, 298, 94, 182, 14, sceneBoardArt(sh), 'Hiring',
       'Hiring board: ' + sh.staff.length + ' of ' + staffCapacity(sh) +
       ' staff places filled. Tap to hire and manage staff.', '', B.board);
     html += sceneStation('commissions', 262, 284, 92, 144, 14, sceneCommissionArt(sh), 'Commissions',
