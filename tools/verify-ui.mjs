@@ -9336,7 +9336,7 @@ async function run() {
       F.shopRender();
       const paint = (el) => {
         let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-        for (const e of el.querySelectorAll('svg *')) {
+        for (const e of el.querySelectorAll('img.px, svg *')) {
           const r = e.getBoundingClientRect(); if (!r.width && !r.height) continue;
           x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom);
         }
@@ -9358,9 +9358,15 @@ async function run() {
           const at = (id) => document.querySelector('#shThings .loc-stage[data-loc="front"] [data-station="' + id + '"]');
           const board = paint(at('board')), comm = paint(at('commissions')), sign = paint(at('sign'));
           const badge = document.querySelector('#shMarks .loc-stage[data-loc="front"] .st-board .sc-badge').getBoundingClientRect();
-          // each board's own frame, not the commission board's header plaque
-          const frameA = at('board').querySelector('svg rect').getBoundingClientRect();
-          const frameB = at('commissions').querySelector('svg rect').getBoundingClientRect();
+          // each board's own frame, not the commission board's header plaque:
+          // the pixel art says which of its rows the frame is drawn on
+          const rows = (el, attr) => {
+            const img = el.querySelector('img.px'), r = img.getBoundingClientRect();
+            const k = r.height / img.naturalHeight, v = img.dataset[attr].split(' ').map(Number);
+            return attr === 'frame' ? { top: r.top + v[1] * k, bottom: r.top + (v[1] + v[3]) * k }
+              : { top: r.top + v[0] * k, bottom: r.top + v[1] * k };
+          };
+          const frameA = rows(at('board'), 'frame'), frameB = rows(at('commissions'), 'frame');
           out.level = Math.max(Math.abs(frameA.top - frameB.top), Math.abs(frameA.bottom - frameB.bottom));
           out.clear = !meets(board, sign) && !meets(badge, sign);
           // two rows of staff under the board stay clear of its name, and
@@ -9368,7 +9374,8 @@ async function run() {
           const label = document.querySelector('#shMarks .loc-stage[data-loc="front"] .st-board .sc-label').getBoundingClientRect();
           const other = document.querySelector('#shMarks .loc-stage[data-loc="front"] .st-commissions .sc-label').getBoundingClientRect();
           out.names = Math.abs(label.top - other.top);
-          out.staff = Array.from(at('board').querySelectorAll('svg path')).filter((p) => meets(p.getBoundingClientRect(), label)).length;
+          const marks = rows(at('board'), 'marks');
+          out.staff = marks.top < label.bottom - 0.5 && label.top < marks.bottom - 0.5 ? 1 : 0;
         }
       }
       sh.staff = kept.staff; sh.upgrades.hands = kept.hands; sh.commissionOffers = kept.offers;

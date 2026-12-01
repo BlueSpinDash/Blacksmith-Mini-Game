@@ -2472,6 +2472,70 @@ metals and tested on two through the same helper, but no two-metal recipe
 exists to use them in play. Smiths do not play the puzzle, so Heavy-Handed is
 a flat percentage rather than anything to do with worked squares.
 
+## Pixel art (1.51)
+
+The shop's three places, everything in them and everyone who walks through
+them are now pixel art. Nothing about the game moved: every fixture, display,
+person, touch area, path, camera move, layer and timing is where and what it
+was, and the puzzle boards, the menus, the icons and the portraits in the
+menus are as they were.
+
+**How it is drawn.** One art pixel is 2 of a place's units, so a place is
+180 by 300 pixels. Every asset is put down a pixel at a time in code
+(`PxBuf` in `index.html`), from one palette of hue-shifted ramps: light leans
+warm, shadow leans cool blue-violet, and every material (oak, dark wood,
+floorboards, brick, three stones, plaster, iron, brass, clay, cloth, paper,
+fire, coal) takes its shades from its own ramp. Textures - wood grain,
+coursed brick, laid stone, cobbles, plaster, roof tiles - grow from a hash of
+each pixel's place in the world, so a wall is the same wall at every screen
+size and on every visit. Light and soot are ordered-dithered bands rather than
+smooth gradients. The small things are hand-made bitmaps: goods (16 crafts,
+12 by 12, coloured by each metal's own ramp), heads, hats and the plaque
+lettering. Each finished asset becomes a PNG once and is kept; it is shown
+with nearest-neighbour scaling (`image-rendering: pixelated`), and only the
+room's own art is - the menus, the puzzle and their effects are untouched.
+
+**On the grid.** Every image is placed on the same 2-unit grid as the walls
+behind it: a fixture, figure or display that stands on an odd unit is drawn
+from one unit before it rather than moved, so no touch area changes. A
+display is scaled to the floor it stands on, so it is drawn at the size it is
+shown at, and its goods are laid on it at the same density as everything
+else. People walk a whole pixel at a time, on the same eased path and in the
+same time as before; a runner leaves in 2-unit steps.
+
+| Replaced | Now |
+|---|---|
+| The workshop | Sooted brick and a ceiling beam, a stone-framed window, a rack of tongs, hammer, chisel, pincers and a shoe, worn flagstones scorched in front of the forge, a staved quench tub, a coal scuttle, a hanging lantern; the forge's warmth banded onto wall and floor |
+| The forge | A brick chimney breast, a riveted sheet-iron hood sooted black and lit red at its foot, a dressed-stone hearth, a fire-brick arch round the mouth, a bed of dead coals and an iron lip, a shovel. Bellows at level 2, an iron band hung with poker, hammer, tongs and shovel at 5, brass trim at 8 |
+| The shop floor | Plaster over a warm stone footing with a rail, a beam, glazed windows (one, two or three by the building's stage), two lanterns, a framed charter over the ledger, a shelf of jugs and a lucky shoe over the counter, floorboards with grain, knots and nails and a path worn to the counter |
+| The front | Clay roof tiles, a timber frame with braces on plaster weathered at the foot, two upstairs windows with green shutters and flower boxes, a stone footing, a voussoir arch with a barred fanlight, wall lanterns on brackets, cobbles with moss in the joints. The upstairs rooms light up with the lamps in the evening |
+| Every fixture | Anvil on a hooped stump with a hammer; storeroom shelves showing the metals in hand as stacked bars and any ore; supply crates and a chalked price slate; the Almanac table with plans, books, inkpot and a basket of rolls; the counter with panelled front, till and scales; the ledger lectern; the plans board; the hiring board (cork, notes, an apron on a peg for each hand); the commission board (sealed notes, gold seals for Special Commissions); the oak door with strap hinges, studs, a ring and a pixel-lettered OPEN / CLOSED plaque, open showing the lit shop; the sign by stage (plank, framed, brass-edged, green and gold) |
+| Displays | A low weapon rack, an armour form, a slatted shield board, three helmet posts, a pegboard tool cabinet and a trestle table, each drawn to its size on the floor, the goods on it in their craft's shape and their metal's colour at the real fill. A cloth runner from the second upgrade, brass trim at the third, gold trim and a finial at the fourth. Floor not yet bought is a rope between brass posts |
+| Vehicles | A handcart, a covered wagon and a saddled horse |
+| Customers and staff | Full-body figures 20 by 29 pixels, about three and a half heads tall, for all 19 customer types, each keeping its portrait's colours and mark - the knight's plumed helm and tabard, the rogue's hood and glinting eyes, the cook's white hat and apron, the farmer's straw hat and overalls, the scout's goggles, the noble's crown, the collector's spectacles and beard, and the rest. A hired hand is the same person in their trade's apron |
+
+**Animations.** All stepped, frame by frame, and on the same triggers and
+timings as before. People: standing (two frames, breathing), walking (four)
+and working (two); a busy hand hops a pixel four times in the same 1.28
+seconds the old bounce took, so the playback's waits are unchanged. The forge:
+four frames of fire and three of glowing coals; sparks rise a pixel at a time.
+The Almanac's candle and the lanterns flicker. The light of the lamps, the
+windows and the forge is banded and flickers between two frames.
+
+**Checks.** The front's level check now reads the board frames' pixel rows
+from the art itself. Every place was looked at in the morning, afternoon and
+evening, at 320 by 568, 384 by 824 and 800 by 1280, in a new shop and in a
+fully grown one (four anvils, the most displays, every display kind in every
+metal, a horse), and through a phase played back.
+
+**Limits.** A place is drawn as large as the screen allows, which is rarely a
+whole number of device pixels per art pixel, so neighbouring art pixels can
+differ by one device pixel; making them exact would mean changing how the
+camera fits the place, which this left alone. People face the front while
+they walk. Goods on a display show their craft, not the exact item. The
+shop's name on the sign is still lettered in the game's type over the pixel
+board, so that any name fits.
+
 ## Fair boards
 
 Symbols are never scattered at random. Generation is solution-first: a bounded
