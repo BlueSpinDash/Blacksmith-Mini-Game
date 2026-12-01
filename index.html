@@ -472,6 +472,79 @@ input[type=range]{
   outline-offset:2px;
   animation:none;
 }
+/* ---------- the board in pixels (1.52) -------------------------------
+   The squares are panels of one bar of hot metal, each face drawn for its
+   state at the size it is shown (pxForgeSkin), the bar itself showing in
+   the seams between them. These rules only choose the picture: every
+   number, notch, pip, ring and outline the puzzle uses is still drawn over
+   it, so no state is told by colour or texture alone. */
+.board{image-rendering:-moz-crisp-edges;image-rendering:crisp-edges;image-rendering:pixelated;}
+.board .tile{
+  background:var(--px-s0) 0 0/100% 100% no-repeat,#7a3a18;
+  border-radius:2px;border-color:var(--px-rim,#1a0f0a);color:#2a1206;
+}
+.board .tile[data-i]::before{background-image:none;}
+.board .tile .glyph{text-shadow:0 1px 0 rgba(255,232,196,.6),0 -1px 0 rgba(40,12,4,.35);}
+.board .tile[data-s="1"]{background:var(--px-s1) 0 0/100% 100% no-repeat,#5a2c10;color:#1e0c04;}
+.board .tile[data-s="2"]{background:var(--px-s2) 0 0/100% 100% no-repeat,#9aa1ad;color:#1d1812;}
+.board .tile[data-s="2"] .glyph,.board .tile[data-metal] .glyph{text-shadow:0 1px 0 rgba(255,255,255,.6);}
+.board .tile[data-s="3"]{background:var(--px-s3) 0 0/100% 100% no-repeat,#331c1b;color:#ffdccf;}
+.board .tile[data-s="3"] .glyph,.board .tile[data-crust] .glyph,.board .tile[data-void="1"] .glyph{text-shadow:0 1px 1px #000,0 0 2px #000;}
+.board[data-shape] .tile[data-rough="1"][data-s="0"]:not([data-crust]){background:var(--px-rough) 0 0/100% 100% no-repeat,#3b3631;color:#e8dccb;}
+.board[data-shape] .tile[data-rough="1"][data-s="0"]:not([data-crust]) .glyph{text-shadow:0 1px 1px #000;}
+.board .tile[data-crust]{background:var(--px-crust) 0 0/100% 100% no-repeat,#1e1b17;color:#ecd8b4;}
+.board .tile[data-metal="0"]{background:var(--px-m0) 0 0/100% 100% no-repeat,#a8703c;color:#1d1812;}
+.board .tile[data-metal="1"]{background:var(--px-m1) 0 0/100% 100% no-repeat,#aab3bf;color:#1d1812;}
+.board .tile[data-metal="2"]{background:var(--px-m2) 0 0/100% 100% no-repeat,#cfa53b;color:#1d1812;}
+.board .tile[data-metal="3"]{background:var(--px-m3) 0 0/100% 100% no-repeat,#c3cdd9;color:#1d1812;}
+.board .tile[data-metal="4"]{background:var(--px-m4) 0 0/100% 100% no-repeat,#5fbfab;color:#1d1812;}
+.board .tile[data-metal="5"]{background:var(--px-m5) 0 0/100% 100% no-repeat,#9b78e0;color:#1d1812;}
+.board .tile[data-vs="cracked"],.board .tile[data-vs="armed"]{background:var(--px-s3) 0 0/100% 100% no-repeat,#331c1b;color:#ffdccf;}
+.board .tile[data-void="1"]{background:var(--px-void) 0 0/100% 100% no-repeat,#08070a;}
+.board .tile[data-void="1"]::after{border-radius:0;border-color:rgba(255,120,80,.6);}
+/* the notches: square ticks, white-hot on hot metal, dark on finished */
+.board .marks i{border-radius:0;transform:none;background:#fff0c4;box-shadow:0 0 0 1px #2a1206;}
+.board .tile[data-s="2"] .marks i,.board .tile[data-metal] .marks i{background:#3a2a10;box-shadow:0 0 0 1px rgba(255,255,255,.45);}
+.board .tile[data-s="3"] .marks i{background:#ff6a4a;box-shadow:0 0 0 1px #1a0606;}
+.board .tile .crust i{border-radius:0;background:#e8c27a;box-shadow:0 0 0 1px #1a1210;}
+/* the bar of metal the squares are panels of, and its hot edge */
+.board:not([data-shape]){background:var(--px-seam,#3a1c0e);border-radius:4px;
+  box-shadow:0 0 0 4px var(--px-rim,#1a0f0a),0 0 0 6px rgba(255,138,61,.16);}
+.board[data-shape] .blank .blank-metal{fill:var(--px-seam,#3a1c0e);}
+.board[data-shape] .blank .blank-edge{stroke:var(--px-rim,#1a0f0a);stroke-width:.12;}
+.board[data-shape] .blank .blank-glow{stroke:rgba(255,138,61,.24);}
+.board[data-shape] .blank .blank-rough{fill:#2c2622;}
+/* the anvil it lies on: a face of worn steel, and its side below */
+.board-wrap,.board-wrap[data-shape]{
+  background:var(--px-anvil,none) 0 0/88px 88px repeat,#2a2d35;
+  image-rendering:-moz-crisp-edges;image-rendering:crisp-edges;image-rendering:pixelated;
+  border:2px solid #0d0e12;border-radius:6px;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.45),0 6px 22px rgba(0,0,0,.5);
+}
+.board-wrap::after{content:"";position:absolute;left:5%;right:5%;top:100%;height:6px;pointer-events:none;
+  background:linear-gradient(180deg,#1c1e25 0 2px,#101116 2px);border-radius:0 0 3px 3px;}
+.board-wrap[hidden]::after{display:none;}
+/* when the work is done or lost, the heat goes out of it */
+.board[data-frozen="1"] .tile{filter:saturate(.82) brightness(.94);transition:filter .9s steps(3,end);}
+/* the hammer: frames, with a hard shadow under it */
+.hammer{background-repeat:no-repeat;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.45));}
+/* the smithy round the anvil: behind everything, never over it */
+#pxAmbient{position:fixed;inset:0;z-index:-1;display:none;pointer-events:none;overflow:hidden;
+  background:var(--px-smithy,none) center/cover no-repeat,#120d0b;
+  image-rendering:-moz-crisp-edges;image-rendering:crisp-edges;image-rendering:pixelated;}
+body.at-anvil #pxAmbient{display:block;}
+.pxa-glow{position:absolute;bottom:-12vh;width:70vw;height:46vh;opacity:.5;
+  background:radial-gradient(closest-side,rgba(255,138,61,.34),rgba(255,138,61,.16) 55%,rgba(255,138,61,0));
+  animation:pxaFlick 3.1s steps(1,end) infinite;}
+.pxa-glow.l{left:-30vw;}
+.pxa-glow.r{right:-36vw;animation-duration:4.3s;}
+@keyframes pxaFlick{0%{opacity:.5}23%{opacity:.4}31%{opacity:.55}62%{opacity:.44}71%{opacity:.52}}
+.pxa-ember{position:absolute;bottom:-4px;width:3px;height:3px;background:#ffb04a;opacity:0;
+  animation:pxaEmber 7s steps(28,end) infinite;}
+@keyframes pxaEmber{0%{opacity:0;transform:translate(0,0)}10%{opacity:.9}60%{opacity:.6}
+  100%{opacity:0;transform:translate(12px,-62vh)}}
+@media (prefers-reduced-motion: reduce){.pxa-glow,.pxa-ember{animation:none;}.pxa-ember{display:none;}}
+
 /* current square + legal destinations: shape cues, not colour alone */
 /* The outer ring is kept to 2px so it cannot cross the grid gap and collide
    with the neighbouring square's ring; the inset ring carries the weight. */
@@ -532,14 +605,14 @@ input[type=range]{
 .board[data-frozen="1"] .tile{cursor:default;}
 
 /* impact reaction */
-.tile.impact{animation:tile-squash .26s ease-out;}
+.tile.impact{animation:tile-squash .26s steps(1,end);}
 @keyframes tile-squash{
-  0%{transform:scale(1);}
-  22%{transform:scale(.90) translateY(2px);}
-  55%{transform:scale(1.035) translateY(-1px);}
-  100%{transform:scale(1);}
+  0%{transform:translateY(0);}
+  22%{transform:translateY(2px);}
+  55%{transform:translateY(-1px);}
+  100%{transform:translateY(0);}
 }
-.tile.shake{animation:tile-shake .22s ease-out;}
+.tile.shake{animation:tile-shake .22s steps(1,end);}
 @keyframes tile-shake{
   0%,100%{transform:translateX(0);}
   25%{transform:translateX(-3px);}
@@ -12310,20 +12383,26 @@ const FX = {
     el.style.width = el.style.height = size + 'px';
     el.style.left = (b.cx - HAMMER_ANCHOR.x * size) + 'px';
     el.style.top = (b.cy - HAMMER_ANCHOR.y * size) + 'px';
-    el.style.transformOrigin = HAMMER_PIVOT;
-    el.innerHTML = HAMMER_SVG;
+    // pixel art in four frames - raised, coming down, on the metal, rebound -
+    // stepped through on the same beats the rotating hammer used
+    const n = Math.max(20, Math.min(64, Math.round(size / PXF.P)));
+    el.style.backgroundImage = 'url(' + pxHammerStrip(n) + ')';
+    el.style.backgroundSize = '400% 100%';
     this.layer.appendChild(el);
 
-    const lift = CONFIG.animation.liftDeg;
+    const at = CONFIG.animation.impactAt;
+    const fr = function (k) { return (k * 100 / 3).toFixed(3) + '% 0'; };
     const frames = this.reduced
-      ? [{ transform: 'rotate(-16deg)', opacity: 0 },
-         { transform: 'rotate(0deg)', opacity: 1, offset: 0.5 },
-         { transform: 'rotate(-10deg)', opacity: 0 }]
-      : [{ transform: 'rotate(' + lift + 'deg) scale(.94)', opacity: 0, easing: 'ease-out' },
-         { transform: 'rotate(' + (lift - 6) + 'deg) scale(1)', opacity: 1, offset: 0.2, easing: 'cubic-bezier(.5,0,.85,.35)' },
-         { transform: 'rotate(0deg)', opacity: 1, offset: CONFIG.animation.impactAt, easing: 'ease-out' },
-         { transform: 'rotate(5deg)', opacity: 1, offset: CONFIG.animation.impactAt + 0.08, easing: 'ease-in-out' },
-         { transform: 'rotate(' + (lift * 0.7) + 'deg) scale(.97)', opacity: 0 }];
+      ? [{ backgroundPosition: fr(1), opacity: 0, easing: 'steps(1, end)' },
+         { backgroundPosition: fr(2), opacity: 1, offset: 0.5, easing: 'steps(1, end)' },
+         { backgroundPosition: fr(3), opacity: 0 }]
+      : [{ backgroundPosition: fr(0), opacity: 0, easing: 'steps(1, end)' },
+         { backgroundPosition: fr(0), opacity: 1, offset: 0.2, easing: 'steps(1, end)' },
+         { backgroundPosition: fr(1), opacity: 1, offset: Math.max(0.21, at - 0.14), easing: 'steps(1, end)' },
+         { backgroundPosition: fr(2), opacity: 1, offset: at, easing: 'steps(1, end)' },
+         { backgroundPosition: fr(3), opacity: 1, offset: at + 0.08, easing: 'steps(1, end)' },
+         { backgroundPosition: fr(0), opacity: 1, offset: Math.min(0.95, at + 0.3), easing: 'steps(1, end)' },
+         { backgroundPosition: fr(0), opacity: 0 }];
     let anim = null;
     try {
       anim = el.animate(frames, { duration: durationMs, fill: 'forwards' });
@@ -12371,9 +12450,9 @@ const FX = {
       this.track(tile.animate(
         this.reduced
           ? [{ opacity: 0.4 }, { opacity: 1 }]
-          : [{ transform: 'scale(1)', filter: 'brightness(1)' },
-             { transform: 'scale(.86)', filter: 'brightness(.45)', offset: 0.55 },
-             { transform: 'scale(1)', filter: 'brightness(1)' }],
+          : [{ transform: 'translateY(0)', filter: 'brightness(1)', easing: 'steps(1, end)' },
+             { transform: 'translateY(2px)', filter: 'brightness(.45)', offset: 0.55, easing: 'steps(1, end)' },
+             { transform: 'translateY(0)', filter: 'brightness(1)' }],
         { duration: this.reduced ? 180 : 360, easing: 'ease-in' }), null);
     } catch (err) { /* ignore */ }
   },
@@ -12382,44 +12461,62 @@ const FX = {
     if (!this.layer) return;
     const b = this.box(tile);
     const glow = document.createElement('div');
-    const gs = b.w * 2.1;
-    glow.className = 'glow';
+    const gs = b.w * 1.5;
+    glow.className = 'glow px-flash';
     glow.style.width = glow.style.height = gs + 'px';
     glow.style.left = (b.cx - gs / 2) + 'px';
     glow.style.top = (b.cy - gs / 2) + 'px';
-    if (level >= 3) glow.style.background =
-      'radial-gradient(circle, rgba(255,140,110,.7) 0%, rgba(170,40,20,.45) 40%, rgba(120,20,10,0) 72%)';
-    else if (level === 2) glow.style.background =
-      'radial-gradient(circle, rgba(255,250,235,.95) 0%, rgba(243,215,145,.6) 38%, rgba(243,215,145,0) 72%)';
+    // a banded flash in three shrinking frames: white-gold on a finished
+    // square, red on a ruined one, the fire's own colour otherwise
+    glow.style.background = 'url(' + pxFlashStrip(level >= 3 ? 3 : level === 2 ? 2 : 1, Math.round(gs / PXF.P)) +
+      ') 0 0/300% 100% no-repeat';
     this.layer.appendChild(glow);
     let g = null;
     try {
       g = glow.animate(
-        [{ transform: 'scale(.35)', opacity: 0.95 }, { transform: 'scale(1)', opacity: 0 }],
-        { duration: this.reduced ? 180 : 300, easing: 'ease-out' });
+        [{ backgroundPosition: '0% 0', opacity: 0.95, easing: 'steps(1, end)' },
+         { backgroundPosition: '50% 0', opacity: 0.8, offset: 0.34, easing: 'steps(1, end)' },
+         { backgroundPosition: '100% 0', opacity: 0.6, offset: 0.67, easing: 'steps(1, end)' },
+         { backgroundPosition: '100% 0', opacity: 0 }],
+        { duration: this.reduced ? 180 : 300 });
     } catch (err) { glow.remove(); }
     this.track(g, glow);
 
     if (this.reduced) return;
     const count = CONFIG.animation.sparks;
-    for (let i = 0; i < count; i++) {
+    const px = Math.max(2, Math.round(PXF.P));
+    const fly = (cls, color, ang, dist, drop, ms) => {
       const s = document.createElement('div');
-      s.className = 'spark' + (level >= 3 ? ' dull' : '');
+      s.className = cls;
       s.style.left = b.cx + 'px';
       s.style.top = b.cy + 'px';
+      s.style.width = s.style.height = px + 'px';
+      s.style.borderRadius = '0';
+      s.style.boxShadow = 'none';
+      s.style.background = color;
       this.layer.appendChild(s);
+      // the path is the old one, walked in whole pixels a step at a time
+      const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist * 0.8 + drop;
+      const frames = [];
+      for (let k = 0; k <= 6; k++) {
+        const t = k / 6, e = 1 - (1 - t) * (1 - t);
+        frames.push({ transform: 'translate(' + (Math.round(dx * e / px) * px) + 'px,' + (Math.round(dy * e / px) * px) + 'px)',
+          opacity: k === 6 ? 0 : 1 - t * 0.55, offset: t, easing: 'steps(1, end)' });
+      }
+      let a = null;
+      try { a = s.animate(frames, { duration: ms }); } catch (err) { s.remove(); }
+      this.track(a, s);
+    };
+    const hot = level >= 3 ? ['#c98a7a', '#a8503a'] : ['#fff2b8', '#ffd770', '#ffae3c'];
+    for (let i = 0; i < count; i++) {
       const ang = (-Math.PI * 0.95) + Math.random() * Math.PI * 0.9;
       const dist = b.w * (level >= 3 ? 0.35 : 0.55) * (0.45 + Math.random());
-      const dx = Math.cos(ang) * dist;
-      const dy = Math.sin(ang) * dist * 0.8 + b.w * 0.18;
-      let a = null;
-      try {
-        a = s.animate(
-          [{ transform: 'translate(0,0) scale(1)', opacity: 1 },
-           { transform: 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(.2)', opacity: 0 }],
-          { duration: 260 + Math.random() * 220, easing: 'cubic-bezier(.2,.7,.5,1)' });
-      } catch (err) { s.remove(); }
-      this.track(a, s);
+      fly('spark' + (level >= 3 ? ' dull' : ''), hot[i % hot.length], ang, dist, b.w * 0.18, 260 + Math.random() * 220);
+    }
+    // and a couple of flakes of black scale knocked off the work
+    for (let i = 0; i < 2; i++) {
+      const ang = (-Math.PI * 0.8) + Math.random() * Math.PI * 0.6;
+      fly('spark flake', i ? '#2a2422' : '#3a3230', ang, b.w * 0.3 * (0.6 + Math.random() * 0.5), b.w * 0.32, 300 + Math.random() * 140);
     }
   }
 };
@@ -13032,6 +13129,8 @@ function render() {
   const st = gameStats(g);
   const board = $('board');
   board.dataset.frozen = isOver(g) ? '1' : '0';
+  pxForgeSkin(board);
+  pxForgeScene();
   board.dataset.mode = g.mode;
   if (endless) board.dataset.tier = String(tier); else board.removeAttribute('data-tier');
   const wrap = document.querySelector('.board-wrap');
@@ -13576,6 +13675,7 @@ function vsRenderBoard(who) {
   $(who + 'Piece').textContent = side.current < 0
     ? 'no square struck yet'
     : PIECES[side.pieces[side.current]].name + ' — ' + PIECES[side.pieces[side.current]].move;
+  pxForgeSkin(host);
 }
 
 function vsRenderShop() {
@@ -16586,6 +16686,286 @@ function sceneStaffHtml(sh, L, loc) {
       '<span class="fig-name">' + esc(e.name.split(' ')[0]) + '</span></button>';
   }
   return html;
+}
+
+/* =======================================================================
+   THE ANVIL IN PIXELS (1.52)
+   The puzzle's look, and nothing else. The board is a bar of hot metal on
+   an anvil: every square a panel of it, struck into its state, the gaps
+   between them the same metal's seams. The squares' art is drawn here for
+   the size they are on screen - an art pixel is about PXF.P CSS pixels on
+   every board - and handed to the stylesheet as custom properties on the
+   board, so the rules that say which square is in which state are the same
+   rules as ever: only the pictures they point at are new. Every number,
+   notch, pip and ring the puzzle shows is still drawn over the metal.
+   ======================================================================= */
+const PXF = { P: 2.2 };
+/* The six metals of the ladder, from the colours the puzzle always gave them. */
+const PXF_TIERS = ['#a8703c', '#aab3bf', '#cfa53b', '#c3cdd9', '#5fbfab', '#9b78e0'];
+function pxTierRamp(t) {
+  const key = 'tier:' + t;
+  return PX.rgb[key] || (PX.rgb[key] = pxRamp(PXF_TIERS[t] || PXF_TIERS[0], 6, 0.12));
+}
+/* The metal on the anvil: the shop's order or commission in its own metal,
+   an Endless round in the round's, plain bar iron otherwise. */
+function pxForgeMetal() {
+  if (App.mode === 'shop' && typeof SHOPUI !== 'undefined') {
+    const m = SHOPUI.order ? SHOPUI.order.material
+      : SHOPUI.special ? (specialDef(SHOPUI.special) || {}).material : null;
+    if (m && shopMaterial(m)) return { key: m, ramp: pxMetal(m) };
+  }
+  if (App.game && isEndless(App.game)) {
+    const t = materialFor(App.game.round).tier;
+    return { key: 't' + t, ramp: pxTierRamp(t) };
+  }
+  return { key: 'iron', ramp: ['#2a2d36', '#3c404b', '#565b67', '#727885', '#9298a3', '#b8bdc5'] };
+}
+/* Hot metal: the fire's colours, leaning towards the metal's own. */
+function pxHot(ramp, k, heat) {
+  const F = PXP.fire;
+  const f = F[Math.max(0, Math.min(6, k))];
+  return pxMix(f, ramp[Math.max(0, Math.min(5, k - 1))], 0.28 + (1 - heat) * 0.5);
+}
+/* A dent from the hammer: dark on the side the light comes from, bright on
+   the far rim, as a hollow is. */
+function pxDent(b, cx, cy, r, dark, light) {
+  for (let y = Math.floor(cy - r - 1); y <= Math.ceil(cy + r + 1); y++) {
+    for (let x = Math.floor(cx - r - 1); x <= Math.ceil(cx + r + 1); x++) {
+      const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.sqrt(dx * dx + dy * dy);
+      if (d > r + 0.5) continue;
+      if (d > r - 1) b.tint(x, y, dx + dy < 0 ? dark : light, 0.55);
+      else if (d < r - 1.5) b.tint(x, y, dx + dy < 0 ? light : dark, 0.12);
+    }
+  }
+}
+/* One square's face, n pixels across, in one state. */
+function pxSquare(b, n, state, ramp, s) {
+  const F = PXP.fire, edge = function (light, dark) {
+    b.hl(0, n - 1, 0, light); b.vl(0, 0, n - 1, light);
+    b.hl(0, n - 1, n - 1, dark); b.vl(n - 1, 0, n - 1, dark);
+  };
+  const noise = function (x, y) { return pxNoise(x * 0.3, y * 0.3, s); };
+  if (state === 'void') {
+    // punched through: a dark pit with a torn, still-warm rim
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const dx = (x + 0.5 - n / 2) / (n / 2), dy = (y + 0.5 - n / 2) / (n / 2), d = Math.sqrt(dx * dx + dy * dy);
+      const rag = 0.74 + pxHash(Math.round(Math.atan2(dy, dx) * 6), 0, s) * 0.1;
+      if (d < rag) b.px(x, y, d < rag - 0.18 ? '#060507' : '#0e0b0c');
+      else b.px(x, y, pxMix(ramp[1], '#1a1210', 0.5));
+      if (d >= rag && d < rag + 0.08 && pxHash(x, y, s) > 0.6) b.px(x, y, F[2]);
+    }
+    edge(pxMix(ramp[2], '#000000', 0.3), '#060507');
+    return;
+  }
+  if (state === 'crust') {
+    // a scab of black scale, cracked, the heat showing dull in the cracks
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const cell = pxNoise(x * 0.16, y * 0.16, s + 5);
+      const crack = Math.abs(cell - 0.5) < 0.022;
+      const v = pxNoise(x * 0.22, y * 0.22, s);
+      b.px(x, y, crack ? pxMix(F[1], '#1c1817', 0.35) : v > 0.66 ? '#3a3230' : v > 0.34 ? '#2c2624' : '#221d1b');
+      if (!crack && pxHash(x, y, s + 6) > 0.985) b.px(x, y, '#4a403a');
+    }
+    edge('#4a403a', '#0c0a0a');
+    return;
+  }
+  const finished = state === 'done' || state === 'metal';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const dx = (x + 0.5 - n / 2) / (n / 2), dy = (y + 0.5 - n * 0.55) / (n / 2);
+    const r = Math.sqrt(dx * dx + dy * dy);
+    const v = noise(x, y);
+    let c;
+    if (finished) {
+      // planished: smooth, a sheen across it, the faintest warmth at the rim
+      const sheen = Math.abs((x - y) - n * 0.15) < n * 0.12;
+      let k = 3 + (sheen ? 1 : 0) + (v > 0.82 ? 1 : 0) - (v < 0.12 ? 1 : 0);
+      if (x + y > n * 1.55) k--;
+      c = ramp[Math.max(0, Math.min(5, k))];
+      if (state === 'done' && r > 0.95) c = pxMix(c, F[3], 0.25);
+    } else if (state === 'rough') {
+      const k = 2 + (v > 0.6 ? 1 : 0) - (v < 0.3 ? 1 : 0) + (pxHash(x, y, s) > 0.9 ? 1 : 0);
+      c = pxMix(ramp[Math.max(0, k)], F[2], 0.18 * Math.max(0, 1 - r));
+    } else {
+      // hot: brightest at the heart, darker at the edge, rough with scale
+      const heat = state === 'hot' ? 1 : state === 'worked' ? 0.62 : 0.4;
+      const band = Math.floor((1 - Math.min(1, r)) * 3 + (pxBayer(x, y) - 0.5) * 0.45 + 0.5);
+      let k = (state === 'hot' ? 2 : 1) + Math.min(3, band);
+      if (v < 0.14) k--;
+      if (pxHash(x, y, s + 1) > 0.985) k--;
+      c = pxHot(ramp, k, heat);
+      if (state === 'over') c = pxMix(c, '#2a1210', 0.45);
+    }
+    b.px(x, y, c);
+  }
+  if (state === 'worked' || state === 'over') {
+    // the hammer's marks: two or three dents, more and deeper when ruined
+    const dents = state === 'over' ? 5 : 2;
+    for (let k = 0; k < dents; k++) {
+      const cx = n * (0.25 + pxHash(k, 1, s) * 0.5), cy = n * (0.25 + pxHash(k, 2, s) * 0.5);
+      pxDent(b, cx, cy, Math.max(2, n * (state === 'over' ? 0.14 : 0.12)), '#1a0c08', F[5]);
+    }
+  }
+  if (state === 'over') {
+    // split: a crack across the square, red-hot in its depth
+    let x = Math.round(n * 0.15), y = Math.round(n * 0.3);
+    while (x < n - 2 && y < n - 1 && y > 0) {
+      b.px(x, y, '#0d0606'); b.px(x, y + 1, F[3]);
+      x++; if (pxHash(x, y, s + 9) > 0.55) y += pxHash(x, y, s + 10) > 0.4 ? 1 : -1;
+    }
+    for (const c of [[0, 0], [n - 1, 0], [0, n - 1], [n - 1, n - 1], [1, 0], [0, 1]]) b.px(c[0], c[1], '#0d0606');
+  }
+  // a bevel: the seam catches the light on top and left
+  if (finished) edge(ramp[5], ramp[0]);
+  else if (state === 'rough') edge(ramp[3], ramp[0]);
+  else edge(pxHot(ramp, 5, 0.5), pxMix(ramp[0], '#1a0806', 0.5));
+}
+/* The square's faces for one board, at its own size, as custom properties
+   the stylesheet's state rules point at. Only redrawn when the squares'
+   size or the metal changes. */
+function pxForgeSkin(board) {
+  if (!board || typeof PxBuf === 'undefined') return;
+  const tile = Array.prototype.find.call(board.querySelectorAll('.tile'), function (t) { return !t.hidden; });
+  if (!tile) return;
+  const w = tile.getBoundingClientRect().width;
+  if (!(w > 4)) return;
+  const n = Math.max(10, Math.min(48, Math.round(w / PXF.P)));
+  const metal = pxForgeMetal();
+  const key = n + '|' + metal.key;
+  if (board.dataset.pxSkin === key) return;
+  board.dataset.pxSkin = key;
+  const face = function (state, ramp, seed) {
+    return 'url(' + pxDraw('sq|' + state + '|' + n + '|' + (ramp === metal.ramp ? metal.key : ramp[3]), n, n,
+      function (b) { pxSquare(b, n, state, ramp, seed); }) + ')';
+  };
+  const css = board.style;
+  css.setProperty('--px-s0', face('hot', metal.ramp, 11));
+  css.setProperty('--px-s1', face('worked', metal.ramp, 12));
+  css.setProperty('--px-s2', face('done', metal.ramp, 13));
+  css.setProperty('--px-s3', face('over', metal.ramp, 14));
+  css.setProperty('--px-crust', face('crust', metal.ramp, 15));
+  css.setProperty('--px-void', face('void', metal.ramp, 16));
+  css.setProperty('--px-rough', face('rough', PXP.iron, 17));
+  for (let t = 0; t < 6; t++) css.setProperty('--px-m' + t, face('metal', pxTierRamp(t), 20 + t));
+  // the seams between the squares: the same bar's metal, darker and hot
+  css.setProperty('--px-seam', pxHexOf(pxMix(pxHot(metal.ramp, 1, 0.8), '#100806', 0.35)));
+  css.setProperty('--px-rim', pxHexOf(pxMix(metal.ramp[0], '#0b0605', 0.4)));
+}
+/* The anvil the board lies on, and the smithy round it: a face of worn
+   steel that tiles, and a backdrop for the whole screen. */
+function pxAnvilFace() {
+  return pxDraw('anvilface', 40, 40, function (b) {
+    // worn steel: close tones, so the face is felt rather than seen
+    const I = ['#1f2129', '#262932', '#2c2f39', '#333742', '#3d414d', '#4a4f5c'];
+    for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) {
+      const v = pxNoise(x * 0.1, y * 0.1, 71) * 0.8 + pxHash(x, y, 72) * 0.2;
+      let k = 2 + (v > 0.7 ? 1 : 0) - (v < 0.26 ? 1 : 0);
+      if (pxHash(x, y, 73) > 0.996) k += 2;            // a bright scratch
+      b.px(x, y, I[Math.max(0, Math.min(5, k))]);
+    }
+    // a few long scratches where work has been dragged across
+    for (let k = 0; k < 4; k++) {
+      const y0 = Math.floor(pxHash(k, 1, 74) * 40), x0 = Math.floor(pxHash(k, 2, 74) * 40), len = 6 + (k * 3);
+      for (let i = 0; i < len; i++) b.px((x0 + i) % 40, (y0 + (i >> 2)) % 40, I[3]);
+    }
+  });
+}
+function pxSmithy(w, h) {
+  return pxDraw('smithy|' + w + 'x' + h, w, h, function (b) {
+    pxBrickWall(b, 0, 0, w, h, PXP.brick, 91, { bw: 9, bh: 4, base: 2 });
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) b.tint(x, y, '#0c0809', 0.45);
+    b.fade(0, 0, w, Math.round(h * 0.45), '#0b0809', 0.8, 'down', 5);
+    b.fade(0, Math.round(h * 0.55), w, Math.round(h * 0.45), '#0d0909', 0.45, 'up', 4);
+    // the forge's light, low on either side, and soot over it
+    b.pool(-6, h * 0.82, w * 0.55, h * 0.35, '#ff8a3a', 0.28, 4, true);
+    b.pool(w + 6, h * 0.9, w * 0.4, h * 0.25, '#ff8a3a', 0.16, 3, true);
+    // tools hung high on the wall: tongs and a hammer in silhouette
+    const I = PXP.iron;
+    const x1 = Math.round(w * 0.08), x2 = Math.round(w * 0.86), y = Math.round(h * 0.12);
+    b.hl(x1 - 3, x1 + 14, y, PXP.wood[2]);
+    b.vl(x1, y + 1, y + 16, I[2]); b.vl(x1 + 2, y + 1, y + 16, I[1]);
+    b.vl(x1 + 8, y + 1, y + 12, PXP.wood[2]); b.rect(x1 + 6, y + 12, 5, 3, I[2]);
+    b.hl(x2 - 4, x2 + 8, y + 4, PXP.wood[2]);
+    b.vl(x2, y + 5, y + 14, I[2]); b.rect(x2 - 2, y + 14, 5, 4, I[1]);
+    b.vl(x2 + 5, y + 5, y + 18, I[2]); b.px(x2 + 4, y + 19, I[2]); b.px(x2 + 6, y + 19, I[2]);
+  });
+}
+/* The screen is the smithy while a board is on it. */
+function pxForgeScene() {
+  const wrap = document.querySelector('.board-wrap');
+  const on = $('titleScreen').hidden && ((wrap && !wrap.hidden && wrap.offsetParent !== null && !!App.game) ||
+    !$('versusView').hidden);
+  document.body.classList.toggle('at-anvil', on);
+  if (!on) return;
+  const w = Math.ceil(window.innerWidth / 3), h = Math.ceil(window.innerHeight / 3);
+  const key = w + 'x' + h;
+  if (document.body.dataset.pxBack !== key) {
+    document.body.dataset.pxBack = key;
+    document.body.style.setProperty('--px-smithy', 'url(' + pxSmithy(w, h) + ')');
+    document.body.style.setProperty('--px-anvil', 'url(' + pxAnvilFace() + ')');
+  }
+  let amb = $('pxAmbient');
+  if (!amb) {
+    amb = document.createElement('div');
+    amb.id = 'pxAmbient';
+    amb.setAttribute('aria-hidden', 'true');
+    let html = '<i class="pxa-glow l"></i><i class="pxa-glow r"></i>';
+    for (let k = 0; k < 7; k++) {
+      html += '<i class="pxa-ember" style="left:' + (k % 2 ? 4 + k * 3 : 82 + k * 2) + '%;animation-delay:' +
+        (k * 1.3).toFixed(1) + 's;animation-duration:' + (6 + (k % 3) * 1.7).toFixed(1) + 's"></i>';
+    }
+    amb.innerHTML = html;
+    document.body.insertBefore(amb, document.body.firstChild);
+  }
+}
+
+/* ---------- the hammer, the sparks, the flash: in frames ---------- */
+/* A smith's hammer at four angles - raised, coming down, on the metal,
+   rebounding - in one strip, so a swing is frames rather than a rotation. */
+function pxHammerStrip(n) {
+  return pxStrip('hammer|' + n, n, n, 4, function (b, f) {
+    const ang = [-62, -30, 0, -9][f] * Math.PI / 180;
+    // the pivot, near the top right; the head lands at the lower left
+    const px = n * 0.83, py = n * 0.2, len = n * 0.78;
+    const base = Math.atan2(0.857 - 0.2, 0.286 - 0.83);
+    const a = base - ang;
+    const hx = px + Math.cos(a) * len, hy = py + Math.sin(a) * len;
+    const W = PXP.wood, I = PXP.iron;
+    const t = Math.max(1, Math.round(n / 22));
+    // the haft
+    for (let i = 0; i <= 40; i++) {
+      const x = px + (hx - px) * i / 40, y = py + (hy - py) * i / 40;
+      for (let k = -t; k <= t; k++) b.px(Math.round(x + k * Math.sin(a)), Math.round(y - k * Math.cos(a)), k < 0 ? W[5] : k > 0 ? W[2] : W[4]);
+    }
+    // the head, square to the haft
+    const hw = n * 0.2, hl = n * 0.34;
+    const ux = Math.cos(a), uy = Math.sin(a), vx = -uy, vy = ux;
+    const pts = [[hx - vx * hl / 2 - ux * hw / 2, hy - vy * hl / 2 - uy * hw / 2], [hx + vx * hl / 2 - ux * hw / 2, hy + vy * hl / 2 - uy * hw / 2],
+      [hx + vx * hl / 2 + ux * hw / 2, hy + vy * hl / 2 + uy * hw / 2], [hx - vx * hl / 2 + ux * hw / 2, hy - vy * hl / 2 + uy * hw / 2]];
+    b.poly(pts, I[3]);
+    b.line(pts[0][0], pts[0][1], pts[1][0], pts[1][1], I[5]);
+    b.line(pts[2][0], pts[2][1], pts[3][0], pts[3][1], I[1]);
+    b.rim(PXP.out, 0.75);
+  });
+}
+/* What came off the anvil, in the same pixels as the goods on the floor. */
+function pxItemArt(itemId, material) {
+  const it = shopItem(itemId);
+  return '<img class="sprite lg px px-item" alt="' + esc(it ? it.name : '') + '" draggable="false" src="' +
+    pxGoodURL(it ? it.cat : 'specialty', material) + '">';
+}
+/* The flash where the hammer lands: three shrinking frames, banded. */
+function pxFlashStrip(level, n) {
+  const c = level >= 3 ? '#ff7a60' : level === 2 ? '#fff3d6' : '#ffc070';
+  n = Math.max(12, Math.min(96, n || 24));
+  return pxStrip('flash|' + level + '|' + n, n, n, 3, function (b, f) {
+    const r = n / 2 * [0.95, 0.7, 0.45][f], h = n / 2;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const d = Math.sqrt((x + 0.5 - h) * (x + 0.5 - h) + (y + 0.5 - h) * (y + 0.5 - h)) / r;
+      if (d >= 1) continue;
+      const q = Math.floor((1 - d) * 3 + (pxBayer(x, y) - 0.5) * 0.5 + 0.5) / 3;
+      if (q > 0) b.px(x, y, c, Math.min(0.75, q * 0.7 * (1 - f * 0.2)));
+    }
+  });
 }
 
 /* ---------- the shop floor ---------- */
@@ -22933,7 +23313,7 @@ function shopForgeComplete(result) {
   shopReturn();
   const worth = recommendedPrice(order.item, order.material, result.quality,
     order.level || blueprintLevel(shop(), order.item));
-  const body = dlgHero(itemSprite(order.item, order.material, 'lg'),
+  const body = dlgHero(pxItemArt(order.item, order.material),
     order.qty + ' × ' + esc(lineName(lineKey(order.item, order.material))), esc(result.label) + ' work',
     '<b>' + result.quality + '</b>quality') + '<div class="report"><dl>' +
     '<dt>Batch</dt><dd>' + order.qty + ' × ' +
@@ -23997,6 +24377,7 @@ function showTitle() {
 /* Chrome that differs between the two modes. */
 function syncModeChrome() {
   fitSoon();
+  setTimeout(pxForgeScene, 0);
   // the shop floor has its own bars; everywhere else has the one at the top
   const floor = App.mode === 'shop' && !!App.shop && !SHOPUI.order && !SHOPUI.special &&
     $('titleScreen').hidden;

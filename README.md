@@ -2536,6 +2536,60 @@ they walk. Goods on a display show their craft, not the exact item. The
 shop's name on the sign is still lettered in the game's type over the pixel
 board, so that any name fits.
 
+## The anvil in pixels (1.52)
+
+The forging puzzle now looks like a bar of hot metal being worked on an
+anvil, in the same pixel art as the shop. Only its look changed: board
+generation, shapes, symbols, strikes, thresholds, crusts, blanks, reshaping,
+scoring, quality, the powers and every mode's rules are the same code as
+before, and the board fingerprint is unchanged.
+
+**How it is drawn.** The squares stay the same buttons in the same grid with
+the same states; what each state looks like is now a pixel-art face drawn
+for the size the squares are on screen (an art pixel is about 2.2 CSS pixels
+on every board) and handed to the stylesheet as custom properties on the
+board (`pxForgeSkin`). The state rules only choose which face to show, so
+the puzzle's code never has to know about the art, and new art never needs a
+mechanical change.
+
+| State | Face |
+|---|---|
+| Unworked | Hot metal, brightest at the heart, scaled at the edge |
+| Worked | Cooler, with the hammer's dents in it |
+| Finished | Planished smooth, a sheen across it, the metal's own colour |
+| Overworked | Dark, dented all over, split by a crack still red in its depth |
+| Hardened | A scab of black scale, cracked, the heat dull in the cracks; its pips still count the layers |
+| Blank | Punched through: a dark hole with a torn, still-warm rim |
+| The tang's rough iron | Dark, rough bar iron |
+| Ladder metals (Endless, blueprints, Versus) | Finished faces in Bronze, Silver, Gold, Platinum, Mithril and Adamantine |
+| Cracked and armed (Versus) | The overworked face |
+
+The metal is the job's: the shop's order or Special Commission in its own
+metal (bronze, silver, gold, mithril, adamantine), an Endless round in the
+round's, plain bar iron in the Forge and Versus. Every symbol, notch, count,
+pip, ring and outline the puzzle already used is drawn over the metal, now as
+square pixel ticks, so no state is told by colour or texture alone.
+
+**The workpiece and the anvil.** The gaps between the squares show the same
+bar's metal, darker, so a board reads as one piece with seams rather than
+loose tiles; a designed piece (the dagger and the rest) fills its own outline
+with it, so it is that item, unfinished. The board lies on an anvil's face of
+worn steel with its side showing below. While a board is on screen the page
+behind it is a dim smithy - brick, tools on the wall, the forge's light low
+on either side - with a slow flicker and a few embers rising, all of it
+behind every panel, never over the puzzle or a menu.
+
+**Animations.** The hammer swings in four drawn frames - raised, coming down,
+on the metal, rebounding - on the same beats as the old rotating hammer, so
+the strike lands at the same moment. Where it lands, a banded flash (white-gold
+on a finished square, red on a ruined one) shrinks in three frames, sparks
+fly a whole pixel at a time along the old paths, and two flakes of scale drop
+off. A struck square dips a pixel and comes back; a wrong move shakes in
+steps; a spent square falling away drops a pixel instead of shrinking. When
+the board is finished or lost the heat goes out of it. The timings, the
+reduced-motion versions and the sounds are unchanged. A finished order's
+sheet shows the item in the same pixels as the goods on the shop floor.
+
 ## Fair boards
 
 Symbols are never scattered at random. Generation is solution-first: a bounded
