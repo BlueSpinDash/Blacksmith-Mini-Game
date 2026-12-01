@@ -6707,8 +6707,10 @@ async function run() {
       layout.centred && layout.tangStraight, JSON.stringify(layout));
     ok('no square of the grid around it is drawn: air tiles are gone, not just dimmed',
       layout.airHidden && layout.onlyTilesAndBlank, JSON.stringify(layout));
-    ok('the blank is drawn under the tiles, and no rectangular panel frames it',
-      layout.blank && /rgba\(0, 0, 0, 0\)/.test(layout.panel) && /radial/.test(layout.panel), layout.panel);
+    // 1.52: the piece lies on the anvil's face, as every board does, rather
+    // than floating on a glow
+    ok('the blank is drawn under the tiles, and the piece lies on the anvil',
+      layout.blank && /url\(/.test(layout.panel), layout.panel);
 
     // where the grid's squares sit on screen, read off the metal tiles themselves
     const geo = await page.evaluate(() => {
