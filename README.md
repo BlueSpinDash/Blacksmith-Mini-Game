@@ -1118,8 +1118,8 @@ hour.
 
 ### Everyone has a face
 
-Staff wear the same portraits the customers do — same symbols, same framing,
-same palette — so the shop looks like one place. `face` is stored on the hire,
+Staff wear the same portraits the customers do — same drawing, same framing,
+same palette, in the apron of their work — so the shop looks like one place. `face` is stored on the hire,
 and `staffFace` is the single read: it returns the stored one, or, for an
 employee saved before there were any, derives one from the two things that never
 change about them (id and name). That makes it stable across screens, reloads
@@ -1405,24 +1405,20 @@ that a wasted phase or a ruined board is felt.
 
 ### Sprites and portraits
 
-Every item is drawn as an inline SVG `<symbol>`, and so is every customer type.
-They are defined once at the top of the document and drawn with `<use>`, so a
-sword shown on six rows costs six short elements rather than six copies of the
-artwork — 29 symbols for 18 items, an ingot and 11 faces, in about 24 KB.
+Every item, customer, ingot, ore, display stand, cart, mine and commission
+paper in the menus is pixel art drawn by the page itself (1.53, see "Menu art
+in pixels" below). `itemSprite`, `portrait` and the other sprite helpers keep
+their names and arguments and return an `<img>` carrying `data-art` (the old
+symbol id, `it-longsword`, `cu-farmer`) and an `alt` that names it, so every
+screen that showed a sprite shows the new one in the same box at the same size.
 
-**Metal parts inherit `currentColor`; cloth, skin and leather do not.** That is
-the whole tinting mechanism: one sword symbol serves all five materials, tinted
-from `SHOP.materials[].tint`, while a knight in a gold helm stays a knight
-rather than becoming a gold man. Shading is flat white and black washes over
-the inherited colour, because a `<use>` shadow tree can only inherit properties
-from its host — it cannot reach a gradient defined outside it, and `var()` is
-not valid in a presentation attribute. Both of those were tried first and both
-render black.
-
-Adding art for a new item is a `<symbol id="it-<itemid>">`; the id matches the
-item's id in `SHOP.items` and nothing else needs to know. A browser check
-asserts every item, customer type and material is covered, so a new row in the
-table without a sprite fails the suite rather than rendering an empty box.
+Each picture is drawn once per thing and metal (and, for a portrait, per
+person) and kept, so a sword shown on six rows is one image. A material
+changes the metal parts only; leather, wood, cloth and skin stay theirs, so a
+knight in a gold helm is still a knight. Adding a new item without a drawing
+of its own shows its craft's display good, drawn twice the size, until it gets
+one, and a browser check fails the suite for any item, trade, stand or vehicle
+without art.
 
 ### The forge floor has a voice
 
@@ -2590,6 +2586,66 @@ the board is finished or lost the heat goes out of it. The timings, the
 reduced-motion versions and the sounds are unchanged. A finished order's
 sheet shows the item in the same pixels as the goods on the shop floor.
 
+## Menu art in pixels (1.53)
+
+The menus' pictures are now the same pixel art as the rest of the shop.
+Customers are head-and-shoulders portraits; items, ingots, ore and the
+fixtures are icons. Only pictures changed: no rule, number, text, layout or
+save field did, and the board fingerprint is unchanged.
+
+**Sizes.** The menus show art from 18 to 62 CSS pixels. Items are drawn on a
+24-pixel grid and portraits on 32, the grids the old icons used, so the
+pictures keep their proportions to each other in every box. They are drawn
+once at that size and scaled with `image-rendering: pixelated`, never
+smoothed. A portrait's corners are squared to 4 px so the frame does not
+clip it. The header box's rule that sized SVG art at 34 px now sizes these
+too, and a check of every element's box on 17 menus against 1.52 showed the
+same layout.
+
+**Items (90, and the ingot and ore).** Each has its own drawing, lit from
+the upper left with a dark outline that keeps the colour of what it borders,
+like the shop's fixtures. Anything long lies on the diagonal, tip high:
+swords, daggers, axes, polearms, maces, hammers and tools. Anything worn or
+stood up faces you: shields, helmets, armour, gauntlets, boots, kitchenware
+and the rest. Shapes carry the identity: a saber's knuckle bow, a rondel's
+discs, a bearded axe's hook, a halberd's spike and fluke, a great helm's slit
+and cross, mail's rings, a brigandine's rivets. The metal carries the
+material: every item comes in Bronze, Silver, Gold, Mithril and Adamantine
+from that metal's own ramp, with leather grips, wooden hafts and painted
+shields kept in their own colours. The eight Special Commission pieces are
+drawn to their briefs (Embercleaver's broad hooked blade, Gatewarden's
+notched crown and boss, Sovereign's Aegis's shoulders and crest) and edged
+in a gold pixel rim instead of the old blurred glow. A blueprint not yet
+known is the same shape in a drawing's grey.
+
+**People (19 trades).** The trade is the costume, taken from the shop
+floor's figures so the two always agree:
+
+- the soldier's nasal helm, the knight's great helm and plume, the guard's
+  kettle hat and tabard;
+- the rogue's shadowed hood, the cleric's hood and medal;
+- the farmer's straw hat and overalls, the miner's lamp helm, the cook's
+  toque;
+- the merchant's turban and purse, the noble's crown and collar, the
+  collector's spectacles;
+- and so on for the rest.
+
+Within a trade each townsperson is their own, read from their id so they are
+the same in the town list, their sheet, at the counter and on the stamp. What
+varies is skin, hair colour and style, face shape, age (with grey hair and
+lines), beard or not, and now and then a scar, freckles or an earring. A
+knight is their helm, but the plume varies. Staff and miners are drawn the
+same way, from their stored face, id and name, so an applicant keeps the face
+they had once hired; staff also wear their role's apron, as in the shop. The
+wall behind a portrait is warm, lit from the upper left, in bands.
+
+**The rest.** The ingot and ore in each metal. The display stands are the
+floor's own fixture art at icon size. The hand cart, wagon and horse, the
+mine (its rock flecked with its metal), the miner's pick and the commission's
+paper and seal are new drawings. The SVG sprite sheet is gone (about 99 KB of
+symbols); the drawing code that replaces it is smaller, so the page is about
+24 KB lighter.
+
 ## Fair boards
 
 Symbols are never scattered at random. Generation is solution-first: a bounded
@@ -2733,7 +2789,7 @@ terms, with the numbers the code actually uses (1.37 audit). The conventions:
 
 ```sh
 node tools/verify-core.mjs                                  # 1143 rule/generation checks
-node tools/verify-ui.mjs                                    # 1098 browser checks (Playwright)
+node tools/verify-ui.mjs                                    # 1103 browser checks (Playwright)
 node tools/design-specials.mjs <id> [seeds]                 # lay out a special commission's puzzle
 PW_PATH=/path/to/playwright node tools/verify-ui.mjs        # if Playwright is installed globally
 ```

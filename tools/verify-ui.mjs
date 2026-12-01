@@ -1905,8 +1905,8 @@ async function run() {
     cards: document.querySelectorAll('#shopSheetBody [data-craft]').length,
     crafts: window.CHECKSMITH.core.SHOP.categories.length,
     go: document.querySelector('#shopSheetActions .btn').disabled,
-    art: Array.from(document.querySelectorAll('#shopSheetBody .cc-art use'))
-      .map((u) => u.getAttribute('href'))
+    art: Array.from(document.querySelectorAll('#shopSheetBody .cc-art [data-art]'))
+      .map((u) => '#' + u.dataset.art)
   }));
   ok('a new forge asks what the smith served their time at',
     /Choose Starting Crafts/i.test(setup.title), setup.title);
@@ -2011,23 +2011,38 @@ async function run() {
   await page.screenshot({ path: path.join(SHOTS, '14-shop.png'), fullPage: true });
 
   section('Open Your Forge: sprites and portraits');
+  // 1.53: items and people are pixel art drawn by the page, one picture per
+  // thing (and metal, and person), kept and reused wherever it is shown
   const art = await page.evaluate(() => {
-    const C = window.CHECKSMITH.core;
-    const missingItems = C.SHOP.items
-      .filter((it) => !document.getElementById('it-' + it.id)).map((it) => it.id);
-    const missingFaces = C.SHOP.customers
-      .filter((c) => !document.getElementById('cu-' + c.id)).map((c) => c.id);
+    const F = window.CHECKSMITH, C = F.core;
+    const host = document.createElement('div');
+    const img = (html) => {
+      host.innerHTML = html;
+      const i = host.querySelector('img');
+      return i && /^data:image\/png;base64,/.test(i.getAttribute('src') || '') && i.getAttribute('alt')
+        ? { art: i.dataset.art, src: i.getAttribute('src'), alt: i.getAttribute('alt'), cls: i.className } : null;
+    };
+    const missingItems = C.SHOP.items.filter((it) => typeof PXI_DRAW[it.id] !== 'function' ||
+      !img(F.itemSprite(it.id, 'bronze')) || img(F.itemSprite(it.id, 'bronze')).art !== 'it-' + it.id).map((it) => it.id);
+    const missingFaces = C.SHOP.customers.filter((c) => !PX_FOLK[c.id] || !PXF_TRADE[c.id] ||
+      !img(F.portrait(c.id)) || img(F.portrait(c.id)).art !== 'cu-' + c.id).map((c) => c.id);
     const tinted = C.SHOP.materials.filter((m) => !m.tint).map((m) => m.id);
-    const missingCarts = C.SHOP.vehicles
-      .filter((v) => !document.getElementById('pr-' + v.id)).map((v) => v.id);
-    return { missingItems, missingFaces, tinted, missingCarts,
-      ingot: !!document.getElementById('it-ingot'),
-      ore: !!document.getElementById('it-ore'),
-      // one a recipe, one a customer, one a fixture, one a vehicle, plus the
-      // ingot, the raw ore, the mine, the pick and the contract
-      expect: C.SHOP.items.length + C.SHOP.customers.length + C.SHOP.stands.length +
-        C.SHOP.vehicles.length + 5,
-      symbols: document.querySelectorAll('.sprite-defs symbol').length };
+    const missingCarts = C.SHOP.vehicles.filter((v) => !PXI_THINGS[v.id] || !img(F.vehicleSprite(v.id))).map((v) => v.id);
+    const missingStands = C.SHOP.stands.filter((d) => !img(F.standSprite(d.id))).map((d) => d.id);
+    const ingot = img(F.ingotSprite('silver')), ore = img(F.oreSprite('gold'));
+    // the same person is the same face; two people of a trade are two faces
+    const one = img(F.portrait('farmer', '', 'c17')), again = img(F.portrait('farmer', 'sm', 'c17'));
+    const others = [18, 19, 20, 21, 22].map((n) => img(F.portrait('farmer', '', 'c' + n)).src);
+    const named = img(F.itemSprite('embercleaver', 'bronze'));
+    const unknown = (() => { host.innerHTML = F.blueprintSprite(F.app.shop, 'greatsword');
+      const i = host.querySelector('img'); return i ? i.getAttribute('alt') : ''; })();
+    return { missingItems, missingFaces, tinted, missingCarts, missingStands,
+      ingot: ingot && ingot.art === 'it-ingot', ore: ore && ore.art === 'it-ore',
+      mine: !!img(F.mineSprite('gold')), pick: !!img(F.pickSprite()), contract: !!img(F.contractSprite()),
+      sameFace: one.src === again.src, differ: others.filter((s) => s !== one.src).length,
+      kept: img(F.itemSprite('longsword', 'gold')).src === img(F.itemSprite('longsword', 'gold')).src && PXM.size > 0,
+      named: named && / named/.test(named.cls), unknown,
+      svg: document.querySelectorAll('.sprite-defs, svg use').length };
   });
   ok('every item has a sprite', art.missingItems.length === 0, art.missingItems.join(','));
   ok('every customer type has a portrait', art.missingFaces.length === 0, art.missingFaces.join(','));
@@ -2035,29 +2050,27 @@ async function run() {
   ok('raw ore is drawn as its own thing, not as an ingot', art.ore);
   ok('every vehicle has a sprite', art.missingCarts.length === 0, art.missingCarts.join(','));
   ok('every material carries a tint', art.tinted.length === 0, art.tinted.join(','));
-  ok('every display stand has a fixture sprite', await page.evaluate(() =>
-    window.CHECKSMITH.core.SHOP.stands.every((d) => !!document.getElementById(d.icon))));
-  // one symbol a recipe, one a customer, one a fixture, plus the raw ingot
-  ok('the sheet holds one symbol per thing drawn, not one per use',
-    art.symbols === art.expect, art.symbols + ' of ' + art.expect);
+  ok('every display stand has a fixture sprite', art.missingStands.length === 0, art.missingStands.join(','));
+  ok('the mine, the miner and the commission paper are drawn too', art.mine && art.pick && art.contract);
+  ok('each picture is drawn once and kept, not drawn again per use', art.kept);
+  ok('no SVG sprite sheet is left behind the pixel art', art.svg === 0, String(art.svg));
+  ok('a customer keeps one face wherever they are shown', art.sameFace);
+  ok('and two people of the same trade are two different faces', art.differ >= 4, String(art.differ));
+  ok('a named masterwork is still marked as one', art.named);
+  ok('a blueprint not yet known says so', /not yet known/.test(art.unknown), art.unknown);
 
   // the same sword in two metals must actually differ on screen
   const tint = await page.evaluate(() => {
     const host = document.createElement('div');
     host.innerHTML = window.CHECKSMITH.itemSprite('longsword', 'bronze') +
       window.CHECKSMITH.itemSprite('longsword', 'gold');
-    document.body.appendChild(host);
-    const [a, b] = host.querySelectorAll('svg');
-    const out = { a: getComputedStyle(a).color, b: getComputedStyle(b).color,
-      usesA: a.querySelector('use').getAttribute('href'),
-      label: a.getAttribute('aria-label') };
-    host.remove();
-    return out;
+    const [a, b] = host.querySelectorAll('img');
+    return { a: a.getAttribute('src'), b: b.getAttribute('src'),
+      artA: a.dataset.art, artB: b.dataset.art, label: a.getAttribute('alt') };
   });
-  ok('a sprite is tinted by the material it is worked in', tint.a !== tint.b,
-    JSON.stringify(tint));
-  ok('and both point at the one symbol for that item',
-    tint.usesA === '#it-longsword', tint.usesA);
+  ok('a sprite is tinted by the material it is worked in', tint.a !== tint.b);
+  ok('and both are the picture of that one item',
+    tint.artA === 'it-longsword' && tint.artB === 'it-longsword', tint.artA + ' ' + tint.artB);
   ok('a sprite names itself for a screen reader',
     tint.label === 'Bronze Longsword', tint.label);
 
@@ -8402,7 +8415,7 @@ async function run() {
       const F = window.CHECKSMITH, C = F.core, sh = F.app.shop;
       F.testStock(sh, C.lineKey('embercleaver', 'bronze'), 6, 90);
       F.shopUi.tab = 'shelf'; F.shopRender();
-      return { named: document.querySelectorAll('#shPanel .sprite.named, #shThings .sprite.named, #shScene use[href="#it-embercleaver"]').length };
+      return { named: document.querySelectorAll('#shPanel .sprite.named, #shThings .sprite.named').length };
     });
     ok('copies stand on the floor and are drawn as named work', floor.named > 0, JSON.stringify(floor));
 

@@ -763,7 +763,6 @@ body.at-anvil #pxAmbient{display:block;}
 }
 
 /* ---------- sprites ---------- */
-.sprite-defs{display:none;}
 .sprite{
   flex:none;display:inline-block;vertical-align:middle;
   width:22px;height:22px;color:#b6bfca;
@@ -775,6 +774,11 @@ body.at-anvil #pxAmbient{display:block;}
   border-radius:11px;background:#191b21;border:1px solid var(--edge);
 }
 .portrait.sm{width:30px;height:30px;border-radius:8px;}
+
+/* the menus' pixel art: crisp at any size, a portrait's own wall behind it */
+img.sprite,img.portrait{image-rendering:pixelated;object-fit:contain;}
+img.portrait.px-face{border-radius:4px!important;object-fit:cover;}
+img.sprite.named{filter:none;}
 
 /* ---------- Open Your Forge ---------- */
 #shopView[hidden]{display:none;}
@@ -2434,7 +2438,7 @@ body{min-height:0;overscroll-behavior:none;}
   background:radial-gradient(circle at 50% 35%,#2c241c,#141110);border:1px solid var(--bronze-d);
   color:var(--ember);font-size:20px;
 }
-.win-art svg{width:34px;height:34px;}
+.win-art svg,.win-art img.sprite,.win-art img.portrait{width:34px;height:34px;}
 /* a fixture's crest is its room art, made small: smoothed, since it is shrunk */
 .win-art img.px-thumb,.dlg-hero img.px-thumb{max-width:34px;max-height:34px;image-rendering:auto;}
 .win-art:empty{display:none;}
@@ -2828,156 +2832,6 @@ body{min-height:0;overscroll-behavior:none;}
   <audio id="introMusic" preload="auto" loop></audio>
 </div>
 
-<!-- Sprite sheets. Kept as <symbol> definitions and drawn with <use>, so a
-     given item or face costs one copy in the file however many times it is
-     shown. Metal takes currentColor; cloth, skin and leather do not. -->
-<svg xmlns="http://www.w3.org/2000/svg" class="sprite-defs" aria-hidden="true">
-<!-- Metal is drawn with currentColor and shaded with flat white/black washes.
-     A <use> shadow tree only inherits properties from its host, so it cannot
-     reach a gradient defined out here and var() is not valid in presentation
-     attributes: inheriting one colour and layering the shading on top is the
-     only thing that survives both. -->
-<symbol id="it-shortsword" viewBox="0 0 24 24"><path d="M5.00 5.00 Q8.36 10.84 12.96 15.44 L15.44 12.96 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M5.00 5.00 L15.44 12.96 L14.45 13.95 Z" fill="#fff" opacity=".26"/><rect x="10.70" y="13.25" width="7.00" height="1.90" rx=".8" transform="rotate(-45 14.20 14.20)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="14.50" y="15.85" width="4.60" height="1.90" rx=".8" transform="rotate(45 16.80 16.80)" fill="#5b3f24" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="19.20" cy="19.20" r="1.15" fill="#f3d791" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/></symbol>
-<symbol id="it-falchion" viewBox="0 0 24 24"><path d="M4.20 4.60 Q3.94 14.46 11.89 16.11 L15.71 12.29 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M4.20 4.60 L15.71 12.29 L14.18 13.82 Z" fill="#fff" opacity=".26"/><rect x="10.50" y="13.25" width="6.60" height="1.90" rx=".8" transform="rotate(-45 13.80 14.20)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="14.10" y="15.85" width="4.60" height="1.90" rx=".8" transform="rotate(45 16.40 16.80)" fill="#5b3f24" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="18.80" cy="19.20" r="1.15" fill="#f3d791" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/></symbol>
-<symbol id="it-longsword" viewBox="0 0 24 24"><path d="M3.00 3.00 Q7.95 10.35 14.10 16.50 L16.50 14.10 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M3.00 3.00 L16.50 14.10 L15.54 15.06 Z" fill="#fff" opacity=".26"/><rect x="11.30" y="14.35" width="8.00" height="1.90" rx=".8" transform="rotate(-45 15.30 15.30)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="15.60" y="16.95" width="4.60" height="1.90" rx=".8" transform="rotate(45 17.90 17.90)" fill="#5b3f24" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="20.30" cy="20.30" r="1.15" fill="#f3d791" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/></symbol>
-<symbol id="it-bastard" viewBox="0 0 24 24"><path d="M2.60 2.60 Q7.69 10.51 14.19 17.01 L17.01 14.19 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M2.60 2.60 L17.01 14.19 L15.88 15.32 Z" fill="#fff" opacity=".26"/><rect x="11.20" y="14.65" width="8.80" height="1.90" rx=".8" transform="rotate(-45 15.60 15.60)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="15.30" y="17.25" width="5.80" height="1.90" rx=".8" transform="rotate(45 18.20 18.20)" fill="#5b3f24" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="20.60" cy="20.60" r="1.15" fill="#f3d791" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/></symbol>
-<symbol id="it-greatsword" viewBox="0 0 24 24"><path d="M2.00 2.00 Q7.16 10.84 14.16 17.84 L17.84 14.16 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M2.00 2.00 L17.84 14.16 L16.37 15.63 Z" fill="#fff" opacity=".26"/><rect x="10.80" y="15.05" width="10.40" height="1.90" rx=".8" transform="rotate(-45 16.00 16.00)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="15.10" y="17.65" width="7.00" height="1.90" rx=".8" transform="rotate(45 18.60 18.60)" fill="#5b3f24" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="21.00" cy="21.00" r="1.15" fill="#f3d791" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/></symbol>
-<symbol id="it-saber" viewBox="0 0 24 24"><path d="M2.80 4.40 Q4.20 14.70 13.28 16.30 L15.92 13.30 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M2.80 4.40 L15.92 13.30 L14.86 14.50 Z" fill="#fff" opacity=".26"/><rect x="12.00" y="13.85" width="5.20" height="1.90" rx=".8" transform="rotate(-45 14.60 14.80)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="14.90" y="16.45" width="4.60" height="1.90" rx=".8" transform="rotate(45 17.20 17.40)" fill="#5b3f24" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="19.60" cy="19.80" r="1.15" fill="#f3d791" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/></symbol>
-<symbol id="it-dagger" viewBox="0 0 24 24"><path d="M7.60 7.60 Q10.04 12.16 13.54 15.66 L15.66 13.54 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M7.60 7.60 L15.66 13.54 L14.81 14.39 Z" fill="#fff" opacity=".26"/><rect x="12.10" y="13.65" width="5.00" height="1.90" rx=".8" transform="rotate(-45 14.60 14.60)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="14.90" y="16.25" width="4.60" height="1.90" rx=".8" transform="rotate(45 17.20 17.20)" fill="#5b3f24" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="19.60" cy="19.60" r="1.15" fill="#f3d791" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/></symbol>
-<symbol id="it-rondel" viewBox="0 0 24 24"><path d="M7.00 7.00 Q10.02 11.78 13.92 15.68 L15.68 13.92 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M7.00 7.00 L15.68 13.92 L14.98 14.62 Z" fill="#fff" opacity=".26"/><rect x="13.30" y="13.85" width="3.00" height="1.90" rx=".8" transform="rotate(-45 14.80 14.80)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="15.10" y="16.45" width="4.60" height="1.90" rx=".8" transform="rotate(45 17.40 17.40)" fill="#5b3f24" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="19.80" cy="19.80" r="1.15" fill="#f3d791" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="14.4" cy="14.4" r="2.0" fill="#5b3f24" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/></symbol>
-<symbol id="it-maingauche" viewBox="0 0 24 24"><path d="M6.60 6.60 Q9.75 11.65 13.85 15.75 L15.75 13.85 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M6.60 6.60 L15.75 13.85 L14.99 14.61 Z" fill="#fff" opacity=".26"/><rect x="10.50" y="13.85" width="8.60" height="1.90" rx=".8" transform="rotate(-45 14.80 14.80)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="15.10" y="16.45" width="4.60" height="1.90" rx=".8" transform="rotate(45 17.40 17.40)" fill="#5b3f24" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="19.80" cy="19.80" r="1.15" fill="#f3d791" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="13.2" cy="18.0" r="2.1" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
-<symbol id="it-stiletto" viewBox="0 0 24 24"><path d="M6.20 6.20 Q9.93 11.27 14.33 15.67 L15.67 14.33 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M6.20 6.20 L15.67 14.33 L15.13 14.87 Z" fill="#fff" opacity=".26"/><rect x="13.00" y="14.05" width="4.00" height="1.90" rx=".8" transform="rotate(-45 15.00 15.00)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="15.30" y="16.65" width="4.60" height="1.90" rx=".8" transform="rotate(45 17.60 17.60)" fill="#5b3f24" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="20.00" cy="20.00" r="1.15" fill="#f3d791" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/></symbol>
-<symbol id="it-dirk" viewBox="0 0 24 24"><path d="M6.00 6.80 Q8.23 13.03 13.51 15.97 L15.69 13.63 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M6.00 6.80 L15.69 13.63 L14.82 14.57 Z" fill="#fff" opacity=".26"/><rect x="12.40" y="13.85" width="4.40" height="1.90" rx=".8" transform="rotate(-45 14.60 14.80)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="14.90" y="16.45" width="4.60" height="1.90" rx=".8" transform="rotate(45 17.20 17.40)" fill="#5b3f24" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="19.60" cy="19.80" r="1.15" fill="#f3d791" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/></symbol>
-<symbol id="it-assassin" viewBox="0 0 24 24"><path d="M5.60 6.40 Q8.35 12.67 14.01 15.84 L15.59 14.16 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M5.60 6.40 L15.59 14.16 L14.96 14.83 Z" fill="#fff" opacity=".26"/><rect x="13.20" y="14.05" width="3.20" height="1.90" rx=".8" transform="rotate(-45 14.80 15.00)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="15.10" y="16.65" width="4.60" height="1.90" rx=".8" transform="rotate(45 17.40 17.60)" fill="#5b3f24" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="19.80" cy="20.00" r="1.15" fill="#f3d791" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="18.0" cy="18.0" r="1.1" fill="#c0483a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/></symbol>
-<symbol id="it-hatchet" viewBox="0 0 24 24"><rect x="3.82" y="13.55" width="13.35" height="1.70" rx=".7" transform="rotate(-73.5 10.50 14.40)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M12.40 6.30 L14.24 4.60 Q18.20 6.04 17.80 7.69 Q18.20 9.46 14.24 10.90 L12.40 8.90 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="11.10" y="5.30" width="2.6" height="4.60" rx=".8" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M12.40 6.30 L14.24 4.60 Q18.20 6.04 17.80 7.69 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-handaxe" viewBox="0 0 24 24"><rect x="3.48" y="13.45" width="14.04" height="1.70" rx=".7" transform="rotate(-72.6 10.50 14.30)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M12.60 5.90 L14.78 3.80 Q19.40 5.43 19.00 7.44 Q19.40 9.77 14.78 11.40 L12.60 8.50 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="11.30" y="4.90" width="2.6" height="4.60" rx=".8" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M12.60 5.90 L14.78 3.80 Q19.40 5.43 19.00 7.44 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-bearded" viewBox="0 0 24 24"><rect x="2.97" y="13.25" width="14.87" height="1.70" rx=".7" transform="rotate(-72.8 10.40 14.10)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M12.60 5.30 L14.57 3.80 Q18.80 5.14 18.40 7.86 Q18.80 12.26 14.57 13.60 L12.60 7.90 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="11.30" y="4.30" width="2.6" height="4.60" rx=".8" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M12.60 5.30 L14.57 3.80 Q18.80 5.14 18.40 7.86 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-battleaxe" viewBox="0 0 24 24"><rect x="2.38" y="13.05" width="15.63" height="1.70" rx=".7" transform="rotate(-73.7 10.20 13.90)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M12.40 5.50 L14.98 2.30 Q20.40 4.46 20.00 7.10 Q20.40 10.14 14.98 12.30 L12.40 8.10 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="11.10" y="4.50" width="2.6" height="4.60" rx=".8" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M12.40 5.50 L14.98 2.30 Q20.40 4.46 20.00 7.10 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-daneaxe" viewBox="0 0 24 24"><rect x="1.67" y="12.85" width="16.46" height="1.70" rx=".7" transform="rotate(-73.8 9.90 13.70)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M12.20 5.10 L15.26 0.90 Q21.60 3.54 21.20 6.76 Q21.60 10.46 15.26 13.10 L12.20 7.70 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="10.90" y="4.10" width="2.6" height="4.60" rx=".8" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M12.20 5.10 L15.26 0.90 Q21.60 3.54 21.20 6.76 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-executioner" viewBox="0 0 24 24"><rect x="1.18" y="12.75" width="17.03" height="1.70" rx=".7" transform="rotate(-74.3 9.70 13.60)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M12.00 4.90 L14.58 1.40 Q20.00 3.70 19.60 6.38 Q20.00 9.30 14.58 11.60 L12.00 7.50 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M12.00 4.90 L9.42 1.40 Q4.00 3.70 4.40 6.38 Q4.00 9.30 9.42 11.60 L12.00 7.50 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="10.70" y="3.90" width="2.6" height="4.60" rx=".8" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M12.00 4.90 L14.58 1.40 Q20.00 3.70 19.60 6.38 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-spear" viewBox="0 0 24 24"><rect x="1.48" y="12.45" width="20.04" height="1.70" rx=".7" transform="rotate(-53.9 11.50 13.30)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M21.40 2.60 Q17.00 3.60 16.00 8.00 Q20.40 7.00 21.40 2.60 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="14.90" y="7.60" width="2.2" height="3.0" rx=".6" transform="rotate(45.0 16.00 8.00)" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M21.40 2.60 Q17.00 3.60 16.00 8.00 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-warspear" viewBox="0 0 24 24"><rect x="1.20" y="12.45" width="20.60" height="1.70" rx=".7" transform="rotate(-53.7 11.50 13.30)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M21.80 2.00 Q16.55 2.95 15.60 8.20 Q20.85 7.25 21.80 2.00 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M12.64 5.24 L15.60 8.20 L18.56 11.16 L16.96 6.84 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="14.50" y="7.80" width="2.2" height="3.0" rx=".6" transform="rotate(45.0 15.60 8.20)" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M21.80 2.00 Q16.55 2.95 15.60 8.20 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-pike" viewBox="0 0 24 24"><rect x="0.04" y="12.15" width="22.93" height="1.70" rx=".7" transform="rotate(-51.7 11.50 13.00)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M22.20 1.20 Q18.21 2.81 16.60 6.80 Q20.59 5.19 22.20 1.20 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="15.50" y="6.40" width="2.2" height="3.0" rx=".6" transform="rotate(45.0 16.60 6.80)" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M22.20 1.20 Q18.21 2.81 16.60 6.80 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-glaive" viewBox="0 0 24 24"><rect x="1.08" y="13.15" width="19.44" height="1.70" rx=".7" transform="rotate(-53.4 10.80 14.00)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M18.0 4.6 Q22.4 6.6 20.0 12.2 Q19.4 7.6 15.6 7.0 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/></symbol>
-<symbol id="it-halberd" viewBox="0 0 24 24"><rect x="1.64" y="12.25" width="17.72" height="1.70" rx=".7" transform="rotate(-73.6 10.50 13.10)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M13.80 1.40 Q11.35 2.97 12.60 5.60 Q15.05 4.03 13.80 1.40 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="11.50" y="5.20" width="2.2" height="3.0" rx=".6" transform="rotate(15.9 12.60 5.60)" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M13.80 1.40 Q11.35 2.97 12.60 5.60 Z" fill="#fff" opacity=".26"/><path d="M11.90 7.50 L14.01 5.30 Q18.50 6.98 18.10 9.10 Q18.50 11.62 14.01 13.30 L11.90 10.10 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="10.60" y="6.50" width="2.6" height="4.60" rx=".8" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M11.90 7.50 L14.01 5.30 Q18.50 6.98 18.10 9.10 Z" fill="#fff" opacity=".26"/><path d="M10.60 7.40 L6.00 9.00 L10.60 10.40 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/></symbol>
-<symbol id="it-poleaxe" viewBox="0 0 24 24"><rect x="1.02" y="12.15" width="18.35" height="1.70" rx=".7" transform="rotate(-73.5 10.20 13.00)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M13.40 1.20 Q11.19 2.77 12.40 5.20 Q14.61 3.63 13.40 1.20 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="11.30" y="4.80" width="2.2" height="3.0" rx=".6" transform="rotate(14.0 12.40 5.20)" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M13.40 1.20 Q11.19 2.77 12.40 5.20 Z" fill="#fff" opacity=".26"/><path d="M11.40 7.70 L9.56 5.70 Q5.60 7.28 6.00 9.12 Q5.60 11.12 9.56 12.70 L11.40 10.30 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="10.10" y="6.70" width="2.6" height="4.60" rx=".8" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M11.40 7.70 L9.56 5.70 Q5.60 7.28 6.00 9.12 Z" fill="#fff" opacity=".26"/><path d="M12.60 7.00 L17.60 8.20 L17.60 10.80 L12.60 11.40 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/></symbol>
-<symbol id="it-mace" viewBox="0 0 24 24"><rect x="4.02" y="13.95" width="12.97" height="1.70" rx=".7" transform="rotate(-73.0 10.50 14.80)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="12.40" cy="7.20" r="2.80" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M9.60 7.20 A2.80 2.80 0 0 1 12.40 4.40 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-flanged" viewBox="0 0 24 24"><rect x="3.60" y="13.85" width="13.60" height="1.70" rx=".7" transform="rotate(-72.9 10.40 14.70)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M15.39 9.79 L12.86 9.04 L14.64 7.26 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M9.41 9.79 L10.16 7.26 L11.94 9.04 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M9.41 3.81 L11.94 4.56 L10.16 6.34 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M15.39 3.81 L14.64 6.34 L12.86 4.56 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="12.40" cy="6.80" r="2.24" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M10.16 6.80 A2.24 2.24 0 0 1 12.40 4.56 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-morningstar" viewBox="0 0 24 24"><rect x="3.47" y="14.05" width="13.66" height="1.70" rx=".7" transform="rotate(-72.1 10.30 14.90)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M14.20 6.80 L18.21 6.80" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M13.67 8.07 L16.51 10.91" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M12.40 8.60 L12.40 12.61" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M11.13 8.07 L8.29 10.91" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10.60 6.80 L6.59 6.80" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M11.13 5.53 L8.29 2.69" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M12.40 5.00 L12.40 0.99" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M13.67 5.53 L16.51 2.69" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12.40" cy="6.80" r="2.24" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M10.16 6.80 A2.24 2.24 0 0 1 12.40 4.56 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-heavymace" viewBox="0 0 24 24"><rect x="3.15" y="13.85" width="14.10" height="1.70" rx=".7" transform="rotate(-71.8 10.20 14.70)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M16.94 9.42 L13.67 9.33 L15.23 6.64 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M12.40 12.05 L10.84 9.17 L13.96 9.17 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M7.86 9.42 L9.57 6.64 L11.13 9.33 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M7.86 4.18 L11.13 4.27 L9.57 6.96 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M12.40 1.55 L13.96 4.43 L10.84 4.43 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M16.94 4.18 L15.23 6.96 L13.67 4.27 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="12.40" cy="6.80" r="2.79" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M9.61 6.80 A2.79 2.79 0 0 1 12.40 4.01 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-smithhammer" viewBox="0 0 24 24"><rect x="4.54" y="14.15" width="12.53" height="1.70" rx=".7" transform="rotate(-73.3 10.80 15.00)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M9.10 6.00 L16.10 5.50 L16.10 9.70 L9.10 9.20 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="14.40" y="6.10" width="1.5" height="3.00" rx=".4" fill="#12141a" opacity=".3"/><path d="M9.10 5.50 L16.10 5.50 L9.10 9.70 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-warhammer" viewBox="0 0 24 24"><rect x="3.60" y="13.85" width="13.60" height="1.70" rx=".7" transform="rotate(-72.9 10.40 14.70)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M8.80 5.00 L14.40 4.50 L14.40 9.50 L8.80 9.00 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="12.70" y="5.10" width="1.5" height="3.80" rx=".4" fill="#12141a" opacity=".3"/><path d="M8.80 4.50 L14.40 4.50 L8.80 9.50 Z" fill="#fff" opacity=".26"/><path d="M14.2 5.8 Q20.4 6.4 21.6 8.0 Q19.6 8.8 14.2 8.6 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/></symbol>
-<symbol id="it-maul" viewBox="0 0 24 24"><rect x="3.05" y="13.95" width="14.29" height="1.70" rx=".7" transform="rotate(-72.1 10.20 14.80)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M7.70 3.90 L17.10 3.40 L17.10 9.80 L7.70 9.30 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="15.40" y="4.00" width="1.5" height="5.20" rx=".4" fill="#12141a" opacity=".3"/><path d="M7.70 3.40 L17.10 3.40 L7.70 9.80 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-becdecorbin" viewBox="0 0 24 24"><rect x="2.57" y="13.65" width="14.87" height="1.70" rx=".7" transform="rotate(-72.8 10.00 14.50)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M8.90 4.80 L13.50 4.30 L13.50 8.90 L8.90 8.40 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="11.80" y="4.90" width="1.5" height="3.40" rx=".4" fill="#12141a" opacity=".3"/><path d="M8.90 4.30 L13.50 4.30 L8.90 8.90 Z" fill="#fff" opacity=".26"/><path d="M14.2 5.0 Q21.0 6.2 19.2 11.6 Q19.0 7.6 13.8 7.4 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M11.20 3.00 L12.60 3.00 L11.90 0.60 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/></symbol>
-<symbol id="it-buckler" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.4" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M12 5.6 A6.4 6.4 0 0 0 5.6 12 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-roundshield" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.4" fill="#f3d791" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M12 3.4 V20.6 M3.4 12 H20.6" stroke="#12141a" stroke-width=".7" opacity=".5"/><path d="M12 3.4 A8.6 8.6 0 0 0 3.4 12 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-heater" viewBox="0 0 24 24"><path d="M4.40 4.00 L19.60 4.00 L19.60 12.60 L12.00 20.80 L4.40 12.60 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M12 4 V20.8" stroke="#12141a" stroke-width=".7" opacity=".45"/><path d="M4.4 4 L12 4 L12 20.8 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-kite" viewBox="0 0 24 24"><path d="M12.00 2.60 L19.40 7.40 L19.40 14.00 L12.00 21.60 L4.60 14.00 L4.60 7.40 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M12 2.6 L12 21.6 L4.6 14 L4.6 7.4 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-tower" viewBox="0 0 24 24"><path d="M5.60 2.40 L18.40 2.40 L19.20 12.00 L18.40 21.60 L5.60 21.60 L4.80 12.00 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M12 2.4 V21.6" stroke="#12141a" stroke-width=".8" opacity=".45"/><path d="M5.0 6.4 H19.0 M5.0 17.6 H19.0" stroke="#12141a" stroke-width=".7" opacity=".4"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M5.6 2.4 L12 2.4 L12 21.6 L5.6 21.6 L4.8 12 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-cap" viewBox="0 0 24 24"><path d="M6.4 14.6 C6.4 9.2 8.8 6.6 12 6.6 S17.6 9.2 17.6 14.6 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="5.6" y="14.2" width="12.8" height="1.9" rx=".7" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M6.4 14.6 C6.4 9.2 8.8 6.6 12 6.6 L12 14.6 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-nasal" viewBox="0 0 24 24"><path d="M5.6 15.4 C5.6 7.6 8.2 4.4 12 4.4 S18.4 7.6 18.4 15.4 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="5.4" y="12.8" width="13.2" height="1.6" rx=".5" fill="#12141a" opacity=".45"/><rect x="11.2" y="13.0" width="1.7" height="3.6" rx=".6" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M5.6 15.4 C5.6 7.6 8.2 4.4 12 4.4 L12 15.4 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-kettle" viewBox="0 0 24 24"><path d="M7.4 12.6 C7.4 7.8 9.4 5.6 12 5.6 S16.6 7.8 16.6 12.6 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M3.20 12.40 L20.80 12.40 L19.20 15.20 L4.80 15.20 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M7.4 12.6 C7.4 7.8 9.4 5.6 12 5.6 L12 12.6 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-helm" viewBox="0 0 24 24"><path d="M6 16.8 C6 7.4 8.6 4 12 4 S18 7.4 18 16.8 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="7.4" y="10.4" width="9.2" height="1.7" rx=".5" fill="#12141a" opacity=".85"/><rect x="11.2" y="12.6" width="1.6" height="4" rx=".5" fill="#12141a" opacity=".8"/><path d="M6 16.8 C6 7.4 8.6 4 12 4 L12 16.8 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-barbute" viewBox="0 0 24 24"><path d="M6 16.6 C6 7.6 8.6 4.2 12 4.2 S18 7.6 18 16.6 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M11.2 9.8 H12.8 V16.6 H11.2 Z" fill="#12141a" opacity=".85"/><rect x="7.6" y="9.8" width="3.0" height="1.6" rx=".5" fill="#12141a" opacity=".85"/><rect x="13.4" y="9.8" width="3.0" height="1.6" rx=".5" fill="#12141a" opacity=".85"/><path d="M6 16.6 C6 7.6 8.6 4.2 12 4.2 L12 16.6 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-visored" viewBox="0 0 24 24"><path d="M5.6 15.4 C5.6 7.6 8.2 4.4 12 4.4 S18.4 7.6 18.4 15.4 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M6.20 11.40 L17.80 11.40 L17.80 17.60 L12.00 19.60 L6.20 17.60 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="7.6" y="13" width="8.8" height="1.4" rx=".4" fill="#12141a" opacity=".8"/><path d="M5.6 15.4 C5.6 7.6 8.2 4.4 12 4.4 L12 15.4 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-chainmail" viewBox="0 0 24 24"><path d="M8.40 5.20 L15.60 5.20 L17.40 8.40 L16.60 19.40 L7.40 19.40 L6.60 8.40 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M7.2 7.6 H16.8" stroke="#12141a" stroke-width=".55" opacity=".5"/><path d="M7.2 9.6 H16.8" stroke="#12141a" stroke-width=".55" opacity=".5"/><path d="M7.2 11.6 H16.8" stroke="#12141a" stroke-width=".55" opacity=".5"/><path d="M7.2 13.6 H16.8" stroke="#12141a" stroke-width=".55" opacity=".5"/><path d="M7.2 15.6 H16.8" stroke="#12141a" stroke-width=".55" opacity=".5"/><path d="M7.2 17.6 H16.8" stroke="#12141a" stroke-width=".55" opacity=".5"/><path d="M8.4 5.2 L12 5.2 L12 19.4 L7.4 19.4 L6.6 8.4 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-brigandine" viewBox="0 0 24 24"><path d="M8.40 5.20 L15.60 5.20 L17.40 8.40 L16.60 19.40 L7.40 19.40 L6.60 8.40 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><circle cx="9.2" cy="8.2" r=".62" fill="#f3d791"/><circle cx="12.0" cy="8.2" r=".62" fill="#f3d791"/><circle cx="14.8" cy="8.2" r=".62" fill="#f3d791"/><circle cx="9.2" cy="11.1" r=".62" fill="#f3d791"/><circle cx="12.0" cy="11.1" r=".62" fill="#f3d791"/><circle cx="14.8" cy="11.1" r=".62" fill="#f3d791"/><circle cx="9.2" cy="14.0" r=".62" fill="#f3d791"/><circle cx="12.0" cy="14.0" r=".62" fill="#f3d791"/><circle cx="14.8" cy="14.0" r=".62" fill="#f3d791"/><circle cx="9.2" cy="16.9" r=".62" fill="#f3d791"/><circle cx="12.0" cy="16.9" r=".62" fill="#f3d791"/><circle cx="14.8" cy="16.9" r=".62" fill="#f3d791"/><path d="M8.4 5.2 L12 5.2 L12 19.4 L7.4 19.4 L6.6 8.4 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-breastplate" viewBox="0 0 24 24"><path d="M8.40 5.20 L15.60 5.20 L17.40 8.40 L16.60 19.40 L7.40 19.40 L6.60 8.40 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M12 5.6 V19.4 M8.6 9.4 Q12 12 15.4 9.4" fill="none" stroke="#12141a" stroke-width=".7" opacity=".55"/><path d="M8.4 5.2 L12 5.2 L12 19.4 L7.4 19.4 L6.6 8.4 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-halfplate" viewBox="0 0 24 24"><path d="M8.40 5.20 L15.60 5.20 L17.40 8.40 L16.60 19.40 L7.40 19.40 L6.60 8.40 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M12 5.6 V19.4" stroke="#12141a" stroke-width=".7" opacity=".55"/><path d="M4.20 7.40 L7.60 6.20 L7.60 11.40 L4.40 11.00 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M19.80 7.40 L16.40 6.20 L16.40 11.40 L19.60 11.00 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M8.4 5.2 L12 5.2 L12 19.4 L7.4 19.4 L6.6 8.4 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-plate" viewBox="0 0 24 24"><path d="M8.40 5.20 L15.60 5.20 L17.40 8.40 L16.60 19.40 L7.40 19.40 L6.60 8.40 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M12 5.6 V19.4" stroke="#12141a" stroke-width=".7" opacity=".55"/><path d="M3.60 7.00 L7.60 5.60 L7.60 12.20 L3.80 11.60 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M20.40 7.00 L16.40 5.60 L16.40 12.20 L20.20 11.60 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="9.2" y="14.6" width="5.6" height="4.2" rx=".7" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M8.4 5.2 L12 5.2 L12 19.4 L7.4 19.4 L6.6 8.4 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-gloves" viewBox="0 0 24 24"><path d="M8.00 8.60 L16.00 8.60 L16.80 15.40 L13.20 19.80 L9.60 19.80 L7.20 15.40 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="8.80" y="4.6" width="1.6" height="4.4" rx=".7" fill="#6b4a2a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="10.90" y="4.6" width="1.6" height="4.4" rx=".7" fill="#6b4a2a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="13.00" y="4.6" width="1.6" height="4.4" rx=".7" fill="#6b4a2a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="15.10" y="4.6" width="1.6" height="4.4" rx=".7" fill="#6b4a2a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M8.0 8.6 L12 8.6 L12 19.8 L9.6 19.8 L7.2 15.4 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-gauntlets" viewBox="0 0 24 24"><path d="M8.00 8.60 L16.00 8.60 L16.80 15.40 L13.20 19.80 L9.60 19.80 L7.20 15.40 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="8.80" y="4.2" width="1.6" height="4.8" rx=".7" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="9.60" cy="6.6" r=".5" fill="#12141a" opacity=".45"/><rect x="10.90" y="4.2" width="1.6" height="4.8" rx=".7" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="11.70" cy="6.6" r=".5" fill="#12141a" opacity=".45"/><rect x="13.00" y="4.2" width="1.6" height="4.8" rx=".7" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="13.80" cy="6.6" r=".5" fill="#12141a" opacity=".45"/><rect x="15.10" y="4.2" width="1.6" height="4.8" rx=".7" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="15.90" cy="6.6" r=".5" fill="#12141a" opacity=".45"/><path d="M8.0 8.6 L12 8.6 L12 19.8 L9.6 19.8 L7.2 15.4 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-plategaunt" viewBox="0 0 24 24"><path d="M8.00 8.60 L16.00 8.60 L16.80 15.40 L13.20 19.80 L9.60 19.80 L7.20 15.40 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="8.80" y="3.40" width="1.7" height="1.70" rx=".4" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="8.80" y="5.40" width="1.7" height="1.70" rx=".4" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="10.90" y="3.40" width="1.7" height="1.70" rx=".4" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="10.90" y="5.40" width="1.7" height="1.70" rx=".4" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="13.00" y="3.40" width="1.7" height="1.70" rx=".4" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="13.00" y="5.40" width="1.7" height="1.70" rx=".4" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="15.10" y="3.40" width="1.7" height="1.70" rx=".4" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="15.10" y="5.40" width="1.7" height="1.70" rx=".4" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="7.4" y="16.4" width="9.2" height="3.4" rx=".8" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M8.0 8.6 L12 8.6 L12 19.8 L9.6 19.8 L7.2 15.4 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-artgaunt" viewBox="0 0 24 24"><path d="M8.00 8.60 L16.00 8.60 L16.80 15.40 L13.20 19.80 L9.60 19.80 L7.20 15.40 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="8.80" y="3.40" width="1.7" height="1.25" rx=".4" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="8.80" y="4.90" width="1.7" height="1.25" rx=".4" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="8.80" y="6.40" width="1.7" height="1.25" rx=".4" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="10.90" y="3.40" width="1.7" height="1.25" rx=".4" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="10.90" y="4.90" width="1.7" height="1.25" rx=".4" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="10.90" y="6.40" width="1.7" height="1.25" rx=".4" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="13.00" y="3.40" width="1.7" height="1.25" rx=".4" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="13.00" y="4.90" width="1.7" height="1.25" rx=".4" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="13.00" y="6.40" width="1.7" height="1.25" rx=".4" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="15.10" y="3.40" width="1.7" height="1.25" rx=".4" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="15.10" y="4.90" width="1.7" height="1.25" rx=".4" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="15.10" y="6.40" width="1.7" height="1.25" rx=".4" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="7.4" y="16.4" width="9.2" height="3.4" rx=".8" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M8.0 8.6 L12 8.6 L12 19.8 L9.6 19.8 L7.2 15.4 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-boots" viewBox="0 0 24 24"><path d="M7.40 12.60 L16.60 12.60 L20.40 18.20 L20.40 20.60 L5.20 20.60 L5.20 15.40 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="5.2" y="18.6" width="15.2" height="2.0" rx=".6" fill="#5b3f24" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M7.4 12.6 L12 12.6 L12 20.6 L5.2 20.6 L5.2 15.4 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-sabatons" viewBox="0 0 24 24"><path d="M7.40 12.60 L16.60 12.60 L20.40 18.20 L20.40 20.60 L5.20 20.60 L5.20 15.40 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M6.2 14.8 H19.6" stroke="#12141a" stroke-width=".55" opacity=".5"/><path d="M6.2 16.7 H19.6" stroke="#12141a" stroke-width=".55" opacity=".5"/><path d="M6.2 18.6 H19.6" stroke="#12141a" stroke-width=".55" opacity=".5"/><path d="M7.4 12.6 L12 12.6 L12 20.6 L5.2 20.6 L5.2 15.4 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-greaves" viewBox="0 0 24 24"><path d="M8.60 2.80 L15.40 2.80 L16.20 12.40 L7.80 12.40 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M7.40 12.60 L16.60 12.60 L20.40 18.20 L20.40 20.60 L5.20 20.60 L5.20 15.40 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M7.4 12.6 L12 12.6 L12 20.6 L5.2 20.6 L5.2 15.4 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-knightsabatons" viewBox="0 0 24 24"><path d="M8.60 2.80 L15.40 2.80 L16.20 12.40 L7.80 12.40 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M12 2.8 V12.4" stroke="#12141a" stroke-width=".65" opacity=".5"/><path d="M7.40 12.60 L16.60 12.60 L20.40 18.20 L20.40 20.60 L5.20 20.60 L5.20 15.40 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M16.60 12.60 L21.80 19.00 L20.40 20.60 L20.40 18.20 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M7.4 12.6 L12 12.6 L12 20.6 L5.2 20.6 L5.2 15.4 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-arrowheads" viewBox="0 0 24 24"><path d="M7.80 4.20 L9.60 8.80 L6.00 8.80 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M16.00 4.20 L17.80 8.80 L14.20 8.80 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M7.80 13.20 L9.60 17.80 L6.00 17.80 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M16.00 13.20 L17.80 17.80 L14.20 17.80 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M5.2 4.2 L10.6 4.2 L7.8 8.8 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-broadheads" viewBox="0 0 24 24"><path d="M7.80 4.20 L10.60 9.20 L7.80 8.00 L5.00 9.20 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M16.00 4.20 L18.80 9.20 L16.00 8.00 L13.20 9.20 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M7.80 13.20 L10.60 18.20 L7.80 17.00 L5.00 18.20 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M16.00 13.20 L18.80 18.20 L16.00 17.00 L13.20 18.20 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M5.2 4.2 L10.6 4.2 L7.8 8.8 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-bodkin" viewBox="0 0 24 24"><path d="M7.80 4.20 L9.20 9.60 L6.40 9.60 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M16.00 4.20 L17.40 9.60 L14.60 9.60 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M7.80 13.20 L9.20 18.60 L6.40 18.60 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M16.00 13.20 L17.40 18.60 L14.60 18.60 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M5.2 4.2 L10.6 4.2 L7.8 8.8 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-bolts" viewBox="0 0 24 24"><path d="M7.80 4.20 L9.40 7.20 L6.20 7.20 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="7.05" y="7.20" width="1.5" height="3.4" rx=".4" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M16.00 4.20 L17.60 7.20 L14.40 7.20 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="15.25" y="7.20" width="1.5" height="3.4" rx=".4" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M7.80 13.20 L9.40 16.20 L6.20 16.20 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="7.05" y="16.20" width="1.5" height="3.4" rx=".4" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M16.00 13.20 L17.60 16.20 L14.40 16.20 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="15.25" y="16.20" width="1.5" height="3.4" rx=".4" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M5.2 4.2 L10.6 4.2 L7.8 8.8 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-crossbowmech" viewBox="0 0 24 24"><rect x="4.0" y="9.6" width="16.0" height="5.0" rx="1.0" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M6.4 14.6 q2.4 4.4 6.6 3.0" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9.0" cy="12.1" r="1.9" fill="#5b3f24" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="14.2" y="7.0" width="2.0" height="4.0" rx=".5" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M4.0 9.6 H12 V14.6 H4.0 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-pickaxe" viewBox="0 0 24 24"><rect x="3.50" y="12.85" width="15.19" height="1.70" rx=".7" transform="rotate(-74.0 11.10 13.70)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M3.4 8.6 Q12 3.2 20.6 8.6 Q12 6.6 3.4 8.6 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M3.4 8.6 Q12 3.2 20.6 8.6 Q12 5.4 3.4 8.6 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-woodaxe" viewBox="0 0 24 24"><rect x="3.38" y="13.55" width="14.23" height="1.70" rx=".7" transform="rotate(-72.8 10.50 14.40)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M12.60 5.90 L14.84 3.50 Q19.60 5.28 19.20 7.44 Q19.60 9.92 14.84 11.70 L12.60 8.50 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="11.30" y="4.90" width="2.6" height="4.60" rx=".8" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M12.60 5.90 L14.84 3.50 Q19.60 5.28 19.20 7.44 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-hammer" viewBox="0 0 24 24"><rect x="4.20" y="13.75" width="13.19" height="1.70" rx=".7" transform="rotate(-76.0 10.80 14.60)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M8.30 5.00 L16.50 4.50 L16.50 9.10 L8.30 8.60 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="14.80" y="5.10" width="1.5" height="3.40" rx=".4" fill="#12141a" opacity=".3"/><path d="M8.30 4.50 L16.50 4.50 L8.30 9.10 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-chisels" viewBox="0 0 24 24"><rect x="6.00" y="6.0" width="2.4" height="8.4" rx=".5" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="6.00" y="14.0" width="2.4" height="4.4" rx=".7" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M6.00 6.00 L8.40 6.00 L7.20 3.40 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="10.40" y="6.0" width="2.4" height="8.4" rx=".5" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="10.40" y="14.0" width="2.4" height="4.4" rx=".7" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M10.40 6.00 L12.80 6.00 L11.60 3.40 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="14.80" y="6.0" width="2.4" height="8.4" rx=".5" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="14.80" y="14.0" width="2.4" height="4.4" rx=".7" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M14.80 6.00 L17.20 6.00 L16.00 3.40 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M6.0 6.0 L8.4 6.0 L8.4 14.0 L6.0 14.0 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-miningpick" viewBox="0 0 24 24"><rect x="4.04" y="13.45" width="14.51" height="1.70" rx=".7" transform="rotate(-78.1 11.30 14.30)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M2.80 9.60 L11.20 5.40 L13.00 7.60 L4.40 11.20 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M12.40 5.20 L19.80 7.00 L19.80 9.80 L13.60 9.20 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="10.9" y="5.6" width="2.8" height="4.6" rx=".7" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M2.8 9.6 L11.2 5.4 L12.1 6.5 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-sickle" viewBox="0 0 24 24"><rect x="5.00" y="17.50" width="6.40" height="2.20" rx=".8" transform="rotate(-60 8.20 18.60)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M6.4 14.6 Q9.6 3.6 20.2 6.4 Q11.6 7.2 8.8 15.6 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M6.4 14.6 Q9.6 3.6 20.2 6.4 Q12.4 5.4 7.8 14.8 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-hoe" viewBox="0 0 24 24"><rect x="2.84" y="12.55" width="15.92" height="1.70" rx=".7" transform="rotate(-64.7 10.80 13.40)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="11.0" y="3.6" width="8.6" height="3.4" rx=".6" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M11.0 3.6 H19.6 L19.6 5.0 H11.0 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-scythe" viewBox="0 0 24 24"><rect x="1.64" y="12.35" width="16.71" height="1.70" rx=".7" transform="rotate(-69.0 10.00 13.20)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M12.6 5.0 Q20.8 7.4 18.6 16.4 Q19.0 8.6 12.0 7.2 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M12.6 5.0 Q20.8 7.4 19.6 12.4 Q18.4 7.8 12.0 6.2 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-plowblade" viewBox="0 0 24 24"><path d="M4.6 17.8 Q6.4 6.2 18.4 6.6 L19.2 12.2 Q9.8 12.6 8.6 18.6 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M4.6 17.8 Q6.4 6.2 18.4 6.6" fill="none" stroke="#12141a" stroke-width=".7" opacity=".5"/><path d="M4.6 17.8 Q6.4 6.2 18.4 6.6 L18.8 9.0 Q8.2 9.6 6.4 17.8 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-pitchfork" viewBox="0 0 24 24"><rect x="6.39" y="15.15" width="10.83" height="1.70" rx=".7" transform="rotate(-85.8 11.80 16.00)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M7.40 10.4 L7.40 3.0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12.00 10.4 L12.00 3.0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M16.60 10.4 L16.60 3.0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="6.6" y="9.6" width="10.8" height="2.0" rx=".6" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/></symbol>
-<symbol id="it-horseshoes" viewBox="0 0 24 24"><path d="M6.00 12.10 A4.6 4.6 0 1 1 10.80 12.10 L9.90 10.70 A2.9 2.9 0 1 0 6.90 10.70 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M13.20 19.30 A4.6 4.6 0 1 1 18.00 19.30 L17.10 17.90 A2.9 2.9 0 1 0 14.10 17.90 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M6.0 12.1 A4.6 4.6 0 0 1 8.4 3.6 L8.4 5.3 A2.9 2.9 0 0 0 7.5 11.0 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-cookknife" viewBox="0 0 24 24"><path d="M4.60 5.20 Q7.34 11.92 13.16 15.04 L15.64 12.16 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M4.60 5.20 L15.64 12.16 L14.65 13.31 Z" fill="#fff" opacity=".26"/><rect x="14.50" y="15.60" width="6.20" height="2.40" rx=".8" transform="rotate(45 17.60 16.80)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/></symbol>
-<symbol id="it-cleaver" viewBox="0 0 24 24"><path d="M4.40 5.00 L15.20 5.00 L15.20 14.20 L4.40 14.20 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><circle cx="6.4" cy="7.0" r=".9" fill="#12141a" opacity=".5"/><rect x="14.80" y="14.90" width="6.80" height="2.60" rx=".8" transform="rotate(40 18.20 16.20)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M4.4 5.0 H9.8 V14.2 H4.4 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-pan" viewBox="0 0 24 24"><circle cx="9.6" cy="12.4" r="6.6" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><circle cx="9.6" cy="12.4" r="4.4" fill="#12141a" opacity=".28"/><rect x="15.10" y="16.30" width="7.00" height="2.20" rx=".8" transform="rotate(42 18.60 17.40)" fill="#5b3f24" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M9.6 5.8 A6.6 6.6 0 0 0 3.0 12.4 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-cauldron" viewBox="0 0 24 24"><path d="M4.6 10.6 H19.4 A7.4 7.4 0 0 1 4.6 10.6 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M6.0 9.0 Q12 5.2 18.0 9.0" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="3.6" y="9.2" width="16.8" height="2.0" rx=".7" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M4.6 11.4 A7.4 7.4 0 0 0 12 18.0 L12 11.4 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-firetools" viewBox="0 0 24 24"><rect x="6.40" y="4.6" width="1.8" height="12.0" rx=".6" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M5.20 16.40 L9.40 16.40 L7.30 19.80 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="11.20" y="4.6" width="1.8" height="12.0" rx=".6" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M11.20 16.4 q.9 3.2 2.6 3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="16.00" y="4.6" width="1.8" height="12.0" rx=".6" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="14.60" y="16.2" width="4.6" height="1.8" rx=".5" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="4.4" y="3.0" width="15.2" height="2.0" rx=".7" fill="#5b3f24" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/></symbol>
-<symbol id="it-manacles" viewBox="0 0 24 24"><circle cx="7.6" cy="9.0" r="4.2" fill="none" stroke="currentColor" stroke-width="2.1"/><circle cx="16.4" cy="15.0" r="4.2" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M10.8 11.4 L13.2 12.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.6" cy="9.0" r="4.2" fill="none" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="16.4" cy="15.0" r="4.2" fill="none" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/></symbol>
-<symbol id="it-gatework" viewBox="0 0 24 24"><rect x="3.6" y="4.0" width="16.8" height="16.0" rx="1.0" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 5.4 V18.6 M5.0 12 H19.0" stroke="currentColor" stroke-width="1.2"/><path d="M7.0 7.0 Q12 12 17.0 7.0 M7.0 17.0 Q12 12 17.0 17.0" fill="none" stroke="currentColor" stroke-width="1.1"/></symbol>
-<symbol id="it-lockbox" viewBox="0 0 24 24"><rect x="4.2" y="8.6" width="15.6" height="10.4" rx="1.0" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M4.2 11.4 H19.8" stroke="#12141a" stroke-width=".7" opacity=".5"/><path d="M8.6 8.6 V6.6 A3.4 3.4 0 0 1 15.4 6.6 V8.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="14.4" r="1.7" fill="#f3d791" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M4.2 8.6 H10 V19.0 H4.2 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-ironcrown" viewBox="0 0 24 24"><path d="M4.60 17.60 L19.40 17.60 L19.40 13.00 L16.40 7.40 L14.00 12.00 L12.00 6.00 L10.00 12.00 L7.60 7.40 L4.60 13.00 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><circle cx="12" cy="9.6" r="1.25" fill="#c0483a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="7.0" cy="11.4" r="1.0" fill="#3f7fc0" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="17.0" cy="11.4" r="1.0" fill="#3f7fc0" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M4.6 17.6 L4.6 13.0 L7.6 7.4 L9.4 12.6 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-ceremonial" viewBox="0 0 24 24"><path d="M3.20 3.20 Q7.20 9.60 12.40 14.80 L14.80 12.40 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M3.20 3.20 L14.80 12.40 L13.84 13.36 Z" fill="#fff" opacity=".26"/><rect x="9.60" y="12.65" width="8.00" height="1.90" rx=".8" transform="rotate(-45 13.60 13.60)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="13.90" y="15.25" width="4.60" height="1.90" rx=".8" transform="rotate(45 16.20 16.20)" fill="#5b3f24" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="18.60" cy="18.60" r="1.15" fill="#f3d791" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="8.4" cy="8.4" r="1.15" fill="#f3d791" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="11.0" cy="11.0" r=".95" fill="#c0483a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/></symbol>
-<symbol id="it-embercleaver" viewBox="0 0 24 24"><path d="M2.80 4.40 L17.20 4.40 L19.80 2.20 L19.20 5.80 L18.80 15.20 Q10.60 17.40 2.80 14.80 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><circle cx="5.4" cy="7.0" r=".95" fill="#12141a" opacity=".5"/><path d="M5.0 12.8 Q11 14.6 17.0 13.4" fill="none" stroke="#12141a" stroke-width=".55" opacity=".45"/><rect x="16.30" y="16.10" width="7.00" height="2.60" rx=".8" transform="rotate(40 19.80 17.40)" fill="#5b3f24" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="21.2" cy="20.2" r=".75" fill="#f3d791" stroke="#12141a" stroke-width=".5"/><path d="M2.8 4.4 H9.6 V15.6 Q6 15.6 2.8 14.8 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-deepvein" viewBox="0 0 24 24"><rect x="10.90" y="6.60" width="2.20" height="15.80" rx=".8" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M1.20 13.40 Q4.20 5.80 11.60 4.40 L16.80 4.40 L21.20 6.40 L17.00 8.60 L12.40 8.40 Q5.60 8.80 1.20 13.40 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="10.30" y="3.40" width="3.40" height="6.00" rx=".7" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="12" cy="6.4" r=".7" fill="#f3d791" stroke="#12141a" stroke-width=".45"/><path d="M1.2 13.4 Q4.2 5.8 11.6 4.4 L11.6 6.2 Q5.4 7.2 1.2 13.4 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-harvestmoon" viewBox="0 0 24 24"><rect x="2.80" y="16.90" width="7.20" height="2.40" rx=".8" transform="rotate(-54 6.40 18.10)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M7.20 15.40 Q3.80 6.00 12.40 3.20 Q20.20 1.40 21.60 9.00 Q18.80 4.80 13.20 5.80 Q7.20 7.60 9.20 15.20 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><circle cx="8.2" cy="15.6" r=".85" fill="#f3d791" stroke="#12141a" stroke-width=".5"/><path d="M7.2 15.4 Q3.8 6.0 12.4 3.2 Q7.8 6.4 8.4 15.2 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-thornwatch" viewBox="0 0 24 24"><rect x="0.80" y="13.10" width="17.20" height="1.70" rx=".7" transform="rotate(-45 9.40 13.95)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="11.70" y="10.20" width="2.60" height="3.60" rx=".6" transform="rotate(45 13.00 12.00)" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M22.00 2.00 Q14.20 2.60 12.80 8.80 L15.20 11.20 Q21.40 9.80 22.00 2.00 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M12.80 8.80 L9.80 8.20 L12.20 10.20 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M15.20 11.20 L15.80 14.20 L13.80 11.80 Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M22 2 Q14.2 2.6 12.8 8.8 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-gatewarden" viewBox="0 0 24 24"><path d="M5.20 2.40 L9.40 2.40 L9.40 4.00 L14.60 4.00 L14.60 2.40 L18.80 2.40 L18.80 15.00 L12.00 21.80 L5.20 15.00 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M6.6 3.8 H8.0 V5.4 H16.0 V3.8 H17.4 V14.4 L12 19.8 L6.6 14.4 Z" fill="none" stroke="#12141a" stroke-width=".55" opacity=".45"/><circle cx="8.8" cy="7.6" r=".55" fill="#12141a" opacity=".55"/><circle cx="15.2" cy="7.6" r=".55" fill="#12141a" opacity=".55"/><circle cx="8.8" cy="13.4" r=".55" fill="#12141a" opacity=".55"/><circle cx="15.2" cy="13.4" r=".55" fill="#12141a" opacity=".55"/><circle cx="12" cy="10.5" r="2.4" fill="currentColor" stroke="#12141a" stroke-width=".6"/><circle cx="12" cy="10.5" r="1.0" fill="#f3d791" stroke="#12141a" stroke-width=".45"/><path d="M5.2 2.4 L9.4 2.4 L9.4 4.0 L12 4.0 L12 21.8 L5.2 15.0 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-whisperfang" viewBox="0 0 24 24"><path d="M19.80 2.20 Q21.40 9.20 13.40 13.40 L10.80 10.80 Q16.80 8.40 19.80 2.20 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M19.8 2.2 Q16.8 8.4 10.8 10.8 L11.9 11.9 Q17.4 9.0 19.8 2.2 Z" fill="#fff" opacity=".26"/><rect x="7.40" y="11.00" width="9.00" height="1.90" rx=".8" transform="rotate(45 11.90 11.95)" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M15.2 15.0 Q17.6 15.4 17.0 18.0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M15.2 15.0 Q17.6 15.4 17.0 18.0" fill="none" stroke="#12141a" stroke-width=".4" stroke-linecap="round" opacity=".6"/><rect x="4.60" y="13.40" width="6.20" height="2.00" rx=".8" transform="rotate(-45 7.70 14.40)" fill="#5b3f24" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="4.6" cy="17.6" r="1.25" fill="#f3d791" stroke="#12141a" stroke-width=".6"/></symbol>
-<symbol id="it-vowkeeper" viewBox="0 0 24 24"><path d="M2.40 2.40 Q9.40 9.00 13.80 15.00 L15.00 13.80 Q9.00 9.40 2.40 2.40 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M4.4 4.4 L12.6 12.6" stroke="#12141a" stroke-width=".55" opacity=".5"/><rect x="9.20" y="13.45" width="10.20" height="1.90" rx=".9" transform="rotate(-45 14.30 14.40)" fill="#e2bf5c" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="10.6" cy="18.1" r=".95" fill="#e2bf5c" stroke="#12141a" stroke-width=".5"/><circle cx="18.1" cy="10.6" r=".95" fill="#e2bf5c" stroke="#12141a" stroke-width=".5"/><rect x="14.90" y="16.70" width="4.40" height="1.80" rx=".8" transform="rotate(45 17.10 17.60)" fill="#5b3f24" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="19.9" cy="19.9" r="1.3" fill="#c0483a" stroke="#12141a" stroke-width=".6"/><path d="M2.4 2.4 L15 13.8 L14.4 14.4 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-aegis" viewBox="0 0 24 24"><path d="M2.40 5.20 L7.60 3.20 L9.60 5.40 L14.40 5.40 L16.40 3.20 L21.60 5.20 L20.80 10.00 L17.00 9.40 L15.20 13.80 L17.60 20.80 L6.40 20.80 L8.80 13.80 L7.00 9.40 L3.20 10.00 Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M8.8 13.8 H15.2" stroke="#12141a" stroke-width=".55" opacity=".45"/><path d="M12 6.4 L13.7 9.6 L12 13.0 L10.3 9.6 Z" fill="#e2bf5c" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="12" cy="9.7" r=".7" fill="#c0483a" stroke="#12141a" stroke-width=".4"/><path d="M2.4 5.2 L7.6 3.2 L9.6 5.4 L12 5.4 L12 20.8 L6.4 20.8 L8.8 13.8 L7 9.4 L3.2 10 Z" fill="#fff" opacity=".26"/></symbol>
-<symbol id="it-ingot" viewBox="0 0 24 24">
-  <path d="M6.4 9.6h11.2l3 5.6H3.4Z" fill="currentColor" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/>
-  <path d="M6.4 9.6h4l-4 5.6H3.4Z" fill="#fff" opacity=".28"/>
-  <path d="M8.2 6.4h8l2 3.2H6.2Z" fill="currentColor" stroke="#12141a" stroke-width=".85" stroke-linejoin="round"/>
-  <path d="M8.2 6.4h3l-2.8 3.2H6.2Z" fill="#fff" opacity=".3"/>
-  <path d="M3.4 15.2h17.2v2.6c0 .6-.4 1-1 1H4.4c-.6 0-1-.4-1-1Z" fill="currentColor" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/>
-  <path d="M3.4 15.2h3v4.6H4.4c-.6 0-1-.4-1-1Z" fill="#000" opacity=".2"/>
-</symbol>
-<!-- Shop fixtures. A stand is furniture, so these are drawn as the rack or
-     the table rather than as whatever is standing on it. -->
-<symbol id="st-weapon" viewBox="0 0 24 24"><path d="M3.6 20.6h16.8" fill="none" stroke="#5b3f24" stroke-width="2" stroke-linecap="round"/><rect x="4.6" y="9.2" width="1.9" height="11.4" rx=".6" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="17.5" y="9.2" width="1.9" height="11.4" rx=".6" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="4.0" y="12.4" width="16" height="1.8" rx=".6" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M12 2.4 13.5 9.6 12 11 10.5 9.6Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><rect x="11.2" y="10.8" width="1.6" height="5.4" rx=".5" fill="#5b3f24" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M12 2.4 12 11 10.5 9.6Z" fill="#fff" opacity=".22"/></symbol>
-<symbol id="st-armor" viewBox="0 0 24 24"><path d="M8.2 21.4h7.6" fill="none" stroke="#5b3f24" stroke-width="2.2" stroke-linecap="round"/><rect x="11.1" y="13.6" width="1.8" height="7.4" rx=".6" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M7.6 6.6 12 4.8l4.4 1.8 1.6 2.2-2.2 1v5.2H8.2V9.8l-2.2-1Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M7.6 6.6 12 4.8v10.2H8.2V9.8l-2.2-1Z" fill="#fff" opacity=".2"/><circle cx="12" cy="3.2" r="1.6" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/></symbol>
-<symbol id="st-shield" viewBox="0 0 24 24"><rect x="2.8" y="4.2" width="18.4" height="2" rx=".7" fill="#5b3f24" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M12 6.2c3.6 0 6.4 1.2 6.4 1.2v6.2c0 3.6-3.4 6.4-6.4 7.6-3-1.2-6.4-4-6.4-7.6V7.4S8.4 6.2 12 6.2Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M12 6.2c-3.6 0-6.4 1.2-6.4 1.2v6.2c0 3.6 3.4 6.4 6.4 7.6Z" fill="#fff" opacity=".2"/><circle cx="12" cy="12.4" r="2" fill="#5b3f24" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/></symbol>
-<symbol id="st-helmet" viewBox="0 0 24 24"><path d="M7.4 21.2h9.2" fill="none" stroke="#5b3f24" stroke-width="2.2" stroke-linecap="round"/><rect x="11.1" y="13" width="1.8" height="7.8" rx=".6" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><ellipse cx="12" cy="13.2" rx="4.6" ry="1.4" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M6.6 13C6.6 6.4 9 3.4 12 3.4s5.4 3 5.4 9.6Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M12 3.4c-3 0-5.4 3-5.4 9.6H12Z" fill="#fff" opacity=".2"/><rect x="7.4" y="8.6" width="9.2" height="1.6" rx=".5" fill="#12141a" opacity=".55"/></symbol>
-<symbol id="st-tool" viewBox="0 0 24 24"><rect x="3.2" y="3.4" width="17.6" height="15.4" rx="1.2" fill="#5b3f24" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M3.2 3.4h8.8v15.4H3.2Z" fill="#fff" opacity=".08"/><rect x="5.4" y="6.2" width="13.2" height="1.4" rx=".5" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="7.6" y="7.4" width="1.5" height="8.2" rx=".5" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M5.4 7.4h6.2v2.4H5.4Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M14.6 7.4l3 1.6-3 1.6Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="14.2" y="10.6" width="1.4" height="5" rx=".5" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/></symbol>
-<!-- Property, haulage and the raw stuff that comes out of the ground. Rock
-     and timber are fixed colours; the mineral in the ore, the iron on a wheel
-     and the wax on a seal take currentColor, so a gold seam reads as gold. -->
-<symbol id="it-ore" viewBox="0 0 24 24"><path d="M4.2 13.6 7.4 7.2l6.8-2.4 5.6 4.2-1.2 7.4-6 3.4-7-2.6Z" fill="#6b5f52" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><path d="M4.2 13.6 7.4 7.2l6.8-2.4-2.6 6.2Z" fill="#fff" opacity=".16"/><path d="M9.0 10.2 12.4 8.8l1.6 3-2.8 2.2Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M15.0 12.6 17.6 11.4l.4 2.8-2.2 1Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M7.6 15.0 10.0 15.8 9.2 17.8 7.2 16.8Z" fill="currentColor" stroke="#12141a" stroke-width=".55" stroke-linejoin="round"/></symbol>
-<symbol id="pr-mine" viewBox="0 0 24 24"><path d="M1.8 20.4 8.4 6.8 12 3.2l3.6 3.6 6.6 13.6Z" fill="#5c5348" stroke="#12141a" stroke-width=".85" stroke-linejoin="round"/><path d="M1.8 20.4 8.4 6.8 12 3.2v17.2Z" fill="#fff" opacity=".12"/><path d="M7.4 20.4v-6.2c0-2.5 2-4.4 4.6-4.4s4.6 1.9 4.6 4.4v6.2Z" fill="#12141a" opacity=".85"/><rect x="6.2" y="12.2" width="1.9" height="8.4" rx=".5" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="15.9" y="12.2" width="1.9" height="8.4" rx=".5" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="5.4" y="10.6" width="13.2" height="2.0" rx=".6" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M9.6 20.4h4.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
-<symbol id="pr-pick" viewBox="0 0 24 24"><rect x="11.1" y="6.4" width="1.9" height="14.2" rx=".6" transform="rotate(14 12 13)" fill="#8b6b3a" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><path d="M4.4 8.6C7.6 5.2 16.4 5.2 19.6 8.6c-3.0-1.6-4.8-1.9-7.6-1.9s-4.6.3-7.6 1.9Z" fill="currentColor" stroke="#12141a" stroke-width=".8" stroke-linejoin="round"/><path d="M4.4 8.6C7.6 5.2 12 5.6 12 5.6v1.1c-2.8 0-4.6.3-7.6 1.9Z" fill="#fff" opacity=".24"/></symbol>
-<symbol id="pr-cart" viewBox="0 0 24 24"><path d="M4.6 9.4h12.2l-1.6 6.6H6.2Z" fill="#8b6b3a" stroke="#12141a" stroke-width=".85" stroke-linejoin="round"/><path d="M4.6 9.4h4l-.8 6.6H6.2Z" fill="#fff" opacity=".2"/><path d="M6.4 11.8h9.0" fill="none" stroke="#5b3f24" stroke-width="1"/><path d="M16.8 9.4 21 7.0" fill="none" stroke="#5b3f24" stroke-width="1.6" stroke-linecap="round"/><circle cx="8.6" cy="18.2" r="2.6" fill="#5b3f24" stroke="#12141a" stroke-width=".8"/><circle cx="8.6" cy="18.2" r=".9" fill="currentColor" stroke="#12141a" stroke-width=".55"/><circle cx="14.6" cy="18.2" r="2.6" fill="#5b3f24" stroke="#12141a" stroke-width=".8"/><circle cx="14.6" cy="18.2" r=".9" fill="currentColor" stroke="#12141a" stroke-width=".55"/></symbol>
-<symbol id="pr-wagon" viewBox="0 0 24 24"><path d="M2.4 8.2h18.0l-1.4 7.4H3.8Z" fill="#8b6b3a" stroke="#12141a" stroke-width=".85" stroke-linejoin="round"/><path d="M2.4 8.2h4.2l-.8 7.4H3.8Z" fill="#fff" opacity=".2"/><path d="M6.6 8.4 6.0 15.4M10.4 8.4 10.0 15.4M14.2 8.4 14.0 15.4M18.0 8.4 18.0 15.4" fill="none" stroke="#5b3f24" stroke-width=".8"/><rect x="3.0" y="15.4" width="17.0" height="1.5" rx=".5" fill="#5b3f24" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><circle cx="6.4" cy="19.2" r="2.4" fill="#5b3f24" stroke="#12141a" stroke-width=".8"/><circle cx="6.4" cy="19.2" r=".8" fill="currentColor" stroke="#12141a" stroke-width=".5"/><circle cx="16.6" cy="19.2" r="2.4" fill="#5b3f24" stroke="#12141a" stroke-width=".8"/><circle cx="16.6" cy="19.2" r=".8" fill="currentColor" stroke="#12141a" stroke-width=".5"/></symbol>
-<symbol id="pr-horse" viewBox="0 0 24 24"><path d="M13.2 10.0h8.6l-.9 5.4h-8.2Z" fill="#8b6b3a" stroke="#12141a" stroke-width=".8" stroke-linejoin="round"/><path d="M13.2 10.0h2.4l-.4 5.4h-2.0Z" fill="#fff" opacity=".2"/><circle cx="15.2" cy="18.0" r="2.0" fill="#5b3f24" stroke="#12141a" stroke-width=".75"/><circle cx="20.2" cy="18.0" r="2.0" fill="#5b3f24" stroke="#12141a" stroke-width=".75"/><path d="M5.0 14.0v5.0M9.0 14.0v5.0" fill="none" stroke="#4a3722" stroke-width="1.5" stroke-linecap="round"/><path d="M2.4 9.6 1.2 13.4" fill="none" stroke="#4a3722" stroke-width="1.3" stroke-linecap="round"/><rect x="2.6" y="9.0" width="8.2" height="5.2" rx="2.0" fill="#6b4f30" stroke="#12141a" stroke-width=".8"/><path d="M2.6 10.0h3.4v3.2H2.6Z" fill="#fff" opacity=".14"/><path d="M8.8 9.8 8.2 5.6l3.0-.6.9 3.6Z" fill="#6b4f30" stroke="#12141a" stroke-width=".7" stroke-linejoin="round"/><rect x="9.6" y="3.2" width="3.6" height="2.6" rx=".9" fill="#6b4f30" stroke="#12141a" stroke-width=".7"/><circle cx="11.7" cy="4.3" r=".5" fill="#12141a"/><path d="M11.0 11.8h2.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
-<symbol id="pr-contract" viewBox="0 0 24 24"><path d="M5.6 3.4h10.2c1.0 0 1.8.8 1.8 1.8v13.6c0 1.0-.8 1.8-1.8 1.8H5.6c-1.0 0-1.8-.8-1.8-1.8V5.2c0-1.0.8-1.8 1.8-1.8Z" fill="#e8dcc0" stroke="#12141a" stroke-width=".85" stroke-linejoin="round"/><path d="M5.6 3.4h4.0v17.2H5.6c-1.0 0-1.8-.8-1.8-1.8V5.2c0-1.0.8-1.8 1.8-1.8Z" fill="#fff" opacity=".35"/><path d="M6.6 7.0h8.4M6.6 9.8h8.4M6.6 12.6h5.6" fill="none" stroke="#7a6a4c" stroke-width="1" stroke-linecap="round"/><circle cx="15.8" cy="17.4" r="3.0" fill="currentColor" stroke="#12141a" stroke-width=".8"/><circle cx="15.8" cy="17.4" r="1.2" fill="#12141a" opacity=".35"/></symbol>
-<symbol id="st-goods" viewBox="0 0 24 24"><rect x="2.6" y="10.6" width="18.8" height="2.4" rx=".8" fill="#8b6b3a" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M5.4 13 4 20.8M18.6 13 20 20.8" fill="none" stroke="#5b3f24" stroke-width="1.8" stroke-linecap="round"/><path d="M5.8 10.4V6.8c0-.6.5-1 1.2-1h3.2c.7 0 1.2.4 1.2 1v3.6Z" fill="currentColor" stroke="#12141a" stroke-width=".75" stroke-linejoin="round"/><path d="M5.8 10.4V6.8c0-.6.5-1 1.2-1h1.6v4.6Z" fill="#fff" opacity=".2"/><path d="M13 10.4c0-2.2 1.2-3.6 2.8-3.6s2.8 1.4 2.8 3.6Z" fill="currentColor" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/><rect x="12.6" y="5.8" width="6.4" height="1.4" rx=".5" fill="#5b3f24" stroke="#12141a" stroke-width=".6" stroke-linejoin="round"/></symbol>
-</svg>
-<svg xmlns="http://www.w3.org/2000/svg" class="sprite-defs" aria-hidden="true">
-<!-- Customer portraits. Metal parts take currentColor like the item
-     sprites; cloth, skin and leather are fixed so a knight in gold is a
-     knight, not a gold man. -->
-<symbol id="cu-adventurer" viewBox="0 0 32 32"><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6S29.6 25.4 29.6 32Z" fill="#5d4a35" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6v10.4Z" fill="#fff" opacity=".1"/><path d="M13.2 17.6h5.6v5.2h-5.6Z" fill="#b07f55" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><ellipse cx="16" cy="12.6" rx="6.3" ry="7.1" fill="#c78f62" stroke="#12141a" stroke-width="1"/><path d="M9.7 10.4C10 5.8 12.6 4 16 4s6 1.8 6.3 6.4c-1.4-1.6-2.4-2.6-3.6-2.2-1.2.4-1.4 1.6-2.7 1.6s-1.5-1.2-2.7-1.6c-1.2-.4-2.2.6-3.6 2.2Z" fill="#4a3a2a" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><ellipse cx="9.5" cy="13.4" rx="1.2" ry="1.6" fill="#c78f62" stroke="#12141a" stroke-width=".8"/><ellipse cx="22.5" cy="13.4" rx="1.2" ry="1.6" fill="#c78f62" stroke="#12141a" stroke-width=".8"/><circle cx="13.4" cy="12.6" r="1" fill="#1b1d24"/><circle cx="18.6" cy="12.6" r="1" fill="#1b1d24"/><path d="M9.6 22.6c2 2.6 10.8 2.6 12.8 0 1.6.8 2.6 1.8 3 3-5.6 2.4-13.2 2.4-18.8 0 .4-1.2 1.4-2.2 3-3Z" fill="#8c3f2e" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/></symbol>
-<symbol id="cu-soldier" viewBox="0 0 32 32"><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6S29.6 25.4 29.6 32Z" fill="#4a5361" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6v10.4Z" fill="#fff" opacity=".1"/><path d="M13.2 17.6h5.6v5.2h-5.6Z" fill="#c9a181" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><ellipse cx="16" cy="12.6" rx="6.3" ry="7.1" fill="#e8bd96" stroke="#12141a" stroke-width="1"/><ellipse cx="9.5" cy="13.4" rx="1.2" ry="1.6" fill="#e8bd96" stroke="#12141a" stroke-width=".8"/><ellipse cx="22.5" cy="13.4" rx="1.2" ry="1.6" fill="#e8bd96" stroke="#12141a" stroke-width=".8"/><circle cx="13.4" cy="12.6" r="1" fill="#1b1d24"/><circle cx="18.6" cy="12.6" r="1" fill="#1b1d24"/><path d="M8.6 12.8C8.6 6.8 11.6 3.8 16 3.8s7.4 3 7.4 9Z" fill="currentColor" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M16 3.8c-4.4 0-7.4 3-7.4 9h3.2c0-5.6 1.4-8.6 4.2-9Z" fill="#fff" opacity=".22"/><rect x="8.2" y="12.2" width="15.6" height="2.2" rx=".9" fill="currentColor" stroke="#12141a" stroke-width=".9"/><rect x="15.1" y="13.8" width="1.8" height="6.2" rx=".8" fill="currentColor" stroke="#12141a" stroke-width=".85"/></symbol>
-<symbol id="cu-knight" viewBox="0 0 32 32"><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6S29.6 25.4 29.6 32Z" fill="#41505f" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M16 1.2c1.8 0 2.6 1.6 2.4 3.4l3.4 2v13.2c0 2-2.6 3.2-5.8 3.2s-5.8-1.2-5.8-3.2V6.6l3.4-2c-.2-1.8.6-3.4 2.4-3.4Z" fill="currentColor" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M13.6 4.6 10.2 6.6v13.2c0 1.2.9 2.1 2.4 2.7V6Z" fill="#fff" opacity=".2"/><rect x="10.8" y="10.6" width="10.4" height="2.2" rx=".9" fill="#12141a" opacity=".9"/><rect x="15.2" y="13.8" width="1.6" height="5.4" rx=".7" fill="#12141a" opacity=".85"/><path d="M16 1.4c2.4-2 5-1 5.4 1.4-1.8-.6-3.4-.2-4.6 1.4Z" fill="#b8342a" stroke="#12141a" stroke-width=".85" stroke-linejoin="round"/></symbol>
-<symbol id="cu-mercenary" viewBox="0 0 32 32"><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6S29.6 25.4 29.6 32Z" fill="#4e3b2c" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6v10.4Z" fill="#fff" opacity=".1"/><path d="M13.2 17.6h5.6v5.2h-5.6Z" fill="#6b452a" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><ellipse cx="16" cy="12.6" rx="6.3" ry="7.1" fill="#8d5a37" stroke="#12141a" stroke-width="1"/><ellipse cx="9.5" cy="13.4" rx="1.2" ry="1.6" fill="#8d5a37" stroke="#12141a" stroke-width=".8"/><ellipse cx="22.5" cy="13.4" rx="1.2" ry="1.6" fill="#8d5a37" stroke="#12141a" stroke-width=".8"/><circle cx="18.6" cy="12.6" r="1" fill="#1b1d24"/><path d="M9.7 10.2h12.6v2.4H9.7Z" fill="#7a2f26" stroke="#12141a" stroke-width=".85" stroke-linejoin="round"/><path d="M9.7 8.6c1.6-2.4 10.2-2.4 12.6 0l-.2 1.8H9.9Z" fill="#8c3a2e" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><path d="M9.8 10.4 7 12.6l1 2.6 2-2Z" fill="#8c3a2e" stroke="#12141a" stroke-width=".8" stroke-linejoin="round"/><path d="M10.6 12.2h5.2" stroke="#12141a" stroke-width="1.6" stroke-linecap="round"/><path d="M13.4 11.2 22 13.4" stroke="#12141a" stroke-width=".9" opacity=".8"/><path d="M17.4 18.6c1.4-1.4 3.2-2.2 4.6-2.2" fill="none" stroke="#12141a" stroke-width=".7" opacity=".45"/></symbol>
-<symbol id="cu-rogue" viewBox="0 0 32 32"><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6S29.6 25.4 29.6 32Z" fill="#2e3440" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><ellipse cx="16" cy="13" rx="6" ry="6.8" fill="#2a2119"/><path d="M16 2.4c5.2 0 8.6 4.2 8.6 10 0 4.6-1.6 8-3.4 9.8-1-2.2-2.8-3.4-5.2-3.4s-4.2 1.2-5.2 3.4c-1.8-1.8-3.4-5.2-3.4-9.8 0-5.8 3.4-10 8.6-10Z" fill="currentColor" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M16 2.4c-5.2 0-8.6 4.2-8.6 10 0 4.6 1.6 8 3.4 9.8.4-.9.9-1.6 1.6-2.2-1.2-2-2-4.6-2-7.6 0-5 2.5-8.9 6.7-9.9Z" fill="#fff" opacity=".16"/><circle cx="13.6" cy="13.6" r=".95" fill="#e8d8a8"/><circle cx="18.4" cy="13.6" r=".95" fill="#e8d8a8"/></symbol>
-<symbol id="cu-traveler" viewBox="0 0 32 32"><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6S29.6 25.4 29.6 32Z" fill="#6b5437" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6v10.4Z" fill="#fff" opacity=".1"/><path d="M13.2 17.6h5.6v5.2h-5.6Z" fill="#d9b48f" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><ellipse cx="16" cy="12.6" rx="6.3" ry="7.1" fill="#f0cfae" stroke="#12141a" stroke-width="1"/><ellipse cx="9.5" cy="13.4" rx="1.2" ry="1.6" fill="#f0cfae" stroke="#12141a" stroke-width=".8"/><ellipse cx="22.5" cy="13.4" rx="1.2" ry="1.6" fill="#f0cfae" stroke="#12141a" stroke-width=".8"/><circle cx="13.4" cy="12.6" r="1" fill="#1b1d24"/><circle cx="18.6" cy="12.6" r="1" fill="#1b1d24"/><path d="M4 14.6c0-1 1.2-1.8 3.2-2.2 1-5.6 3.8-8.4 8.8-8.4s7.8 2.8 8.8 8.4c2 .4 3.2 1.2 3.2 2.2 0 1.6-5.4 2.6-12 2.6S4 16.2 4 14.6Z" fill="#6f4f2e" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M7.2 12.4c1-5.6 3.8-8.4 8.8-8.4-3 1-4.8 4-5.4 8.7Z" fill="#fff" opacity=".18"/><path d="M8.6 12.6c4.8 1.2 10 1.2 14.8 0" fill="none" stroke="#12141a" stroke-width=".8" opacity=".5"/></symbol>
-<symbol id="cu-hunter" viewBox="0 0 32 32"><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6S29.6 25.4 29.6 32Z" fill="#3f4a33" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6v10.4Z" fill="#fff" opacity=".1"/><path d="M13.2 17.6h5.6v5.2h-5.6Z" fill="#b07f55" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><ellipse cx="16" cy="12.6" rx="6.3" ry="7.1" fill="#c78f62" stroke="#12141a" stroke-width="1"/><ellipse cx="9.5" cy="13.4" rx="1.2" ry="1.6" fill="#c78f62" stroke="#12141a" stroke-width=".8"/><ellipse cx="22.5" cy="13.4" rx="1.2" ry="1.6" fill="#c78f62" stroke="#12141a" stroke-width=".8"/><circle cx="13.4" cy="12.6" r="1" fill="#1b1d24"/><circle cx="18.6" cy="12.6" r="1" fill="#1b1d24"/><path d="M8.8 12.4C8.8 6 11.6 3 16 3s7.2 3 7.2 9.4c-1.6-2-3.2-3-4.6-3-1.2 0-1.6.8-2.6.8s-1.4-.8-2.6-.8c-1.4 0-3 1-4.6 3Z" fill="#4a5a3a" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M16 3c-4.4 0-7.2 3-7.2 9.4 1-1.3 2-2.2 3-2.6C12 6.6 13.4 4.2 16 3Z" fill="#fff" opacity=".18"/><path d="M22.4 8.4c2.6-3 5-3.4 6.4-2.6-1 .6-1.4 1.6-2 2.8-.8 1.6-2.2 2.4-4 2Z" fill="#a8683a" stroke="#12141a" stroke-width=".8" stroke-linejoin="round"/></symbol>
-<symbol id="cu-guard" viewBox="0 0 32 32"><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6S29.6 25.4 29.6 32Z" fill="#3d4757" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6v10.4Z" fill="#fff" opacity=".1"/><path d="M13.2 17.6h5.6v5.2h-5.6Z" fill="#c9a181" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><ellipse cx="16" cy="12.6" rx="6.3" ry="7.1" fill="#e8bd96" stroke="#12141a" stroke-width="1"/><ellipse cx="9.5" cy="13.4" rx="1.2" ry="1.6" fill="#e8bd96" stroke="#12141a" stroke-width=".8"/><ellipse cx="22.5" cy="13.4" rx="1.2" ry="1.6" fill="#e8bd96" stroke="#12141a" stroke-width=".8"/><circle cx="13.4" cy="12.6" r="1" fill="#1b1d24"/><circle cx="18.6" cy="12.6" r="1" fill="#1b1d24"/><path d="M9.4 11.4C9.4 6.6 12 4.2 16 4.2s6.6 2.4 6.6 7.2Z" fill="currentColor" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M16 4.2c-4 0-6.6 2.4-6.6 7.2h3C12.4 7.4 13.6 4.8 16 4.2Z" fill="#fff" opacity=".22"/><path d="M4.6 11.4h22.8c0 2-1.2 3-3.4 3H8c-2.2 0-3.4-1-3.4-3Z" fill="currentColor" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M4.6 12.8h22.8" stroke="#12141a" stroke-width=".7" opacity=".45"/></symbol>
-<symbol id="cu-militia" viewBox="0 0 32 32"><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6S29.6 25.4 29.6 32Z" fill="#5a5340" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6v10.4Z" fill="#fff" opacity=".1"/><path d="M13.2 17.6h5.6v5.2h-5.6Z" fill="#6b452a" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><ellipse cx="16" cy="12.6" rx="6.3" ry="7.1" fill="#8d5a37" stroke="#12141a" stroke-width="1"/><ellipse cx="9.5" cy="13.4" rx="1.2" ry="1.6" fill="#8d5a37" stroke="#12141a" stroke-width=".8"/><ellipse cx="22.5" cy="13.4" rx="1.2" ry="1.6" fill="#8d5a37" stroke="#12141a" stroke-width=".8"/><circle cx="13.4" cy="12.6" r="1" fill="#1b1d24"/><circle cx="18.6" cy="12.6" r="1" fill="#1b1d24"/><path d="M9.4 11.2c0-4.6 2.6-7 6.6-7s6.6 2.4 6.6 7c-1.8-1-4-1.6-6.6-1.6s-4.8.6-6.6 1.6Z" fill="#7a6a45" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M16 4.2c-4 0-6.6 2.4-6.6 7 .9-.5 1.9-.9 3-1.2.2-3.2 1.4-5.2 3.6-5.8Z" fill="#fff" opacity=".2"/><path d="M22.6 10.6c1.8.4 2.8 1 2.8 1.8" fill="none" stroke="#12141a" stroke-width=".9" stroke-linecap="round"/></symbol>
-<symbol id="cu-cleric" viewBox="0 0 32 32"><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6S29.6 25.4 29.6 32Z" fill="#5f5647" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6v10.4Z" fill="#fff" opacity=".1"/><path d="M13.2 17.6h5.6v5.2h-5.6Z" fill="#d9b48f" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><ellipse cx="16" cy="12.6" rx="6.3" ry="7.1" fill="#f0cfae" stroke="#12141a" stroke-width="1"/><ellipse cx="9.5" cy="13.4" rx="1.2" ry="1.6" fill="#f0cfae" stroke="#12141a" stroke-width=".8"/><ellipse cx="22.5" cy="13.4" rx="1.2" ry="1.6" fill="#f0cfae" stroke="#12141a" stroke-width=".8"/><circle cx="13.4" cy="12.6" r="1" fill="#1b1d24"/><circle cx="18.6" cy="12.6" r="1" fill="#1b1d24"/><path d="M16 3c4.6 0 7.6 3.4 7.6 8.6 0 1.2-.2 2.2-.4 3-1.4-2.6-3.8-4-7.2-4s-5.8 1.4-7.2 4c-.2-.8-.4-1.8-.4-3C8.4 6.4 11.4 3 16 3Z" fill="#7d7260" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M16 3c-4.6 0-7.6 3.4-7.6 8.6 0 1.2.2 2.2.4 3 .5-1 1.2-1.8 2-2.5-.1-5 1.7-8 5.2-9.1Z" fill="#fff" opacity=".2"/><circle cx="16" cy="24.8" r="2.4" fill="#f3d791" stroke="#12141a" stroke-width=".85"/><path d="M16 22.9v.9M16 25.8v.9M14.1 24.8h.9M17 24.8h.9" stroke="#12141a" stroke-width=".7"/></symbol>
-<symbol id="cu-scout" viewBox="0 0 32 32"><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6S29.6 25.4 29.6 32Z" fill="#4d5a48" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6v10.4Z" fill="#fff" opacity=".1"/><path d="M13.2 17.6h5.6v5.2h-5.6Z" fill="#b07f55" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><ellipse cx="16" cy="12.6" rx="6.3" ry="7.1" fill="#c78f62" stroke="#12141a" stroke-width="1"/><ellipse cx="9.5" cy="13.4" rx="1.2" ry="1.6" fill="#c78f62" stroke="#12141a" stroke-width=".8"/><ellipse cx="22.5" cy="13.4" rx="1.2" ry="1.6" fill="#c78f62" stroke="#12141a" stroke-width=".8"/><circle cx="13.4" cy="12.6" r="1" fill="#1b1d24"/><circle cx="18.6" cy="12.6" r="1" fill="#1b1d24"/><path d="M9.2 11c0-4.8 2.8-7.2 6.8-7.2s6.8 2.4 6.8 7.2c-1.8-1.2-4.2-1.8-6.8-1.8s-5 .6-6.8 1.8Z" fill="#6b4a2a" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M16 3.8c-4 0-6.8 2.4-6.8 7.2 1-.7 2.1-1.2 3.4-1.5C12.8 6.4 14 4.5 16 3.8Z" fill="#fff" opacity=".2"/><rect x="8.4" y="8.2" width="15.2" height="2.6" rx="1.1" fill="#3c2f22" stroke="#12141a" stroke-width=".85"/><circle cx="12.2" cy="9.5" r="2.1" fill="#8fd6c4" stroke="#12141a" stroke-width=".85" opacity=".92"/><circle cx="19.8" cy="9.5" r="2.1" fill="#8fd6c4" stroke="#12141a" stroke-width=".85" opacity=".92"/><circle cx="11.5" cy="8.9" r=".7" fill="#fff" opacity=".55"/></symbol>
-<symbol id="cu-farmer" viewBox="0 0 32 32"><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6S29.6 25.4 29.6 32Z" fill="#6f6a42" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6v10.4Z" fill="#fff" opacity=".1"/><path d="M13.2 17.6h5.6v5.2h-5.6Z" fill="#c79a6d" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><ellipse cx="16" cy="12.6" rx="6.3" ry="7.1" fill="#e3b98d" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><ellipse cx="9.5" cy="13.4" rx="1.2" ry="1.6" fill="#e3b98d" stroke="#12141a" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="22.5" cy="13.4" rx="1.2" ry="1.6" fill="#e3b98d" stroke="#12141a" stroke-width=".8" stroke-linejoin="round"/><circle cx="13.4" cy="12.6" r="1" fill="#1b1d24"/><circle cx="18.6" cy="12.6" r="1" fill="#1b1d24"/><path d="M16 3.4c3.2 0 5.2 2.4 5.4 6.2H10.6C10.8 5.8 12.8 3.4 16 3.4Z" fill="#cdab5f" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M3.6 10.2c0-.9.8-1.4 2.4-1.4h20c1.6 0 2.4.5 2.4 1.4 0 1-1 1.6-2.6 1.6H6.2c-1.6 0-2.6-.6-2.6-1.6Z" fill="#c9a75b" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M3.6 10.2c0-.9.8-1.4 2.4-1.4h6v3H6.2c-1.6 0-2.6-.6-2.6-1.6Z" fill="#fff" opacity=".22"/><path d="M11.4 19.4c1.4 1.4 3.8 1.4 5.2 0" fill="none" stroke="#12141a" stroke-width=".8" stroke-linecap="round"/></symbol>
-<symbol id="cu-miner" viewBox="0 0 32 32"><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6S29.6 25.4 29.6 32Z" fill="#4c4a52" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6v10.4Z" fill="#fff" opacity=".1"/><path d="M13.2 17.6h5.6v5.2h-5.6Z" fill="#8e5f3c" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><ellipse cx="16" cy="12.6" rx="6.3" ry="7.1" fill="#a9744a" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><ellipse cx="9.5" cy="13.4" rx="1.2" ry="1.6" fill="#a9744a" stroke="#12141a" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="22.5" cy="13.4" rx="1.2" ry="1.6" fill="#a9744a" stroke="#12141a" stroke-width=".8" stroke-linejoin="round"/><circle cx="13.4" cy="12.6" r="1" fill="#1b1d24"/><circle cx="18.6" cy="12.6" r="1" fill="#1b1d24"/><path d="M8.8 12.2C8.8 6.2 11.6 3.4 16 3.4s7.2 2.8 7.2 8.8c-1.6-1.8-3.2-2.6-4.6-2.6-1.2 0-1.6.6-2.6.6s-1.4-.6-2.6-.6c-1.4 0-3 .8-4.6 2.6Z" fill="#5a4530" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M16 3.4c-4.4 0-7.2 2.8-7.2 8.8 1-1.2 2-2 3-2.4C12 7.2 13.4 4.6 16 3.4Z" fill="#fff" opacity=".18"/><rect x="13.6" y="3.0" width="4.8" height="3.4" rx=".8" fill="currentColor" stroke="#12141a" stroke-width=".8" stroke-linejoin="round"/><circle cx="16" cy="4.7" r="1.1" fill="#f3d791" stroke="#12141a" stroke-width=".8" stroke-linejoin="round"/><path d="M20.4 15.6c.9.5 1.5 1.1 1.8 1.8" fill="none" stroke="#12141a" stroke-width=".8" opacity=".45" stroke-linecap="round"/><path d="M10.6 16.4c.8-.3 1.5-.3 2.1 0" fill="none" stroke="#12141a" stroke-width=".8" opacity=".45" stroke-linecap="round"/></symbol>
-<symbol id="cu-laborer" viewBox="0 0 32 32"><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6S29.6 25.4 29.6 32Z" fill="#7d6a55" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6v10.4Z" fill="#fff" opacity=".1"/><path d="M13.2 17.6h5.6v5.2h-5.6Z" fill="#b07f55" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><ellipse cx="16" cy="12.6" rx="6.3" ry="7.1" fill="#c78f62" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><ellipse cx="9.5" cy="13.4" rx="1.2" ry="1.6" fill="#c78f62" stroke="#12141a" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="22.5" cy="13.4" rx="1.2" ry="1.6" fill="#c78f62" stroke="#12141a" stroke-width=".8" stroke-linejoin="round"/><circle cx="13.4" cy="12.6" r="1" fill="#1b1d24"/><circle cx="18.6" cy="12.6" r="1" fill="#1b1d24"/><path d="M9.4 11.8C9.4 5.8 12.2 3.2 16 3.2s6.6 2.6 6.6 8.6c-1.5-2.1-3.1-3.2-4.6-3.2-1.1 0-1.5.8-2 .8s-.9-.8-2-.8c-1.5 0-3.1 1.1-4.6 3.2Z" fill="#3f3226" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M9.2 9.4c1.8-1.2 3.8-1.8 6.8-1.8s5 .6 6.8 1.8c.5.3.5 1.1 0 1.5-1.9 1.4-4 2-6.8 2s-4.9-.6-6.8-2c-.5-.4-.5-1.2 0-1.5Z" fill="#9c4a3a" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><path d="M9.2 9.4c1.8-1.2 3.8-1.8 6.8-1.8v5.4c-2.8 0-4.9-.6-6.8-2-.5-.4-.5-1.2 0-1.5Z" fill="#fff" opacity=".18"/><path d="M12.4 19.2h7.2" fill="none" stroke="#12141a" stroke-width=".9" stroke-linecap="round"/><path d="M8.6 24.6h14.8" fill="none" stroke="#12141a" stroke-width="1" opacity=".45" stroke-linecap="round"/></symbol>
-<symbol id="cu-craftsman" viewBox="0 0 32 32"><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6S29.6 25.4 29.6 32Z" fill="#6b4a2a" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6v10.4Z" fill="#fff" opacity=".1"/><path d="M13.2 17.6h5.6v5.2h-5.6Z" fill="#b07f55" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><ellipse cx="16" cy="12.6" rx="6.3" ry="7.1" fill="#c78f62" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><ellipse cx="9.5" cy="13.4" rx="1.2" ry="1.6" fill="#c78f62" stroke="#12141a" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="22.5" cy="13.4" rx="1.2" ry="1.6" fill="#c78f62" stroke="#12141a" stroke-width=".8" stroke-linejoin="round"/><circle cx="13.4" cy="12.6" r="1" fill="#1b1d24"/><circle cx="18.6" cy="12.6" r="1" fill="#1b1d24"/><path d="M9.6 10.4c0-4.2 2.6-6.6 6.4-6.6s6.4 2.4 6.4 6.6Z" fill="#54402c" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M8.2 10.2h15.6c.8 0 1.2.5 1.2 1.1s-.5 1-1.3 1H8.3c-.8 0-1.3-.4-1.3-1s.4-1.1 1.2-1.1Z" fill="#43331f" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><path d="M9.6 10.4c0-4.2 2.6-6.6 6.4-6.6v6.6Z" fill="#fff" opacity=".18"/><path d="M12.2 22.4 9.4 32M19.8 22.4 22.6 32" fill="none" stroke="#3d2a17" stroke-width="2" stroke-linecap="round"/><rect x="13.6" y="25.4" width="4.8" height="3.4" rx=".7" fill="currentColor" stroke="#12141a" stroke-width=".8" stroke-linejoin="round"/></symbol>
-<symbol id="cu-cook" viewBox="0 0 32 32"><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6S29.6 25.4 29.6 32Z" fill="#ddd3bf" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6v10.4Z" fill="#fff" opacity=".1"/><path d="M13.2 17.6h5.6v5.2h-5.6Z" fill="#c79a6d" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><ellipse cx="16" cy="12.6" rx="6.3" ry="7.1" fill="#e3b98d" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><ellipse cx="9.5" cy="13.4" rx="1.2" ry="1.6" fill="#e3b98d" stroke="#12141a" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="22.5" cy="13.4" rx="1.2" ry="1.6" fill="#e3b98d" stroke="#12141a" stroke-width=".8" stroke-linejoin="round"/><circle cx="13.4" cy="12.6" r="1" fill="#1b1d24"/><circle cx="18.6" cy="12.6" r="1" fill="#1b1d24"/><path d="M16 2.6c3.6 0 6 2.2 6 5.2 0 1.4-.5 2.4-1.4 3.2H11.4C10.5 10.2 10 9.2 10 7.8c0-3 2.4-5.2 6-5.2Z" fill="#efe8d8" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M16 2.6c-3.6 0-6 2.2-6 5.2 0 1.4.5 2.4 1.4 3.2h2.2C12.8 8.2 13.6 4.8 16 2.6Z" fill="#fff" opacity=".45"/><rect x="9.6" y="10.4" width="12.8" height="2.4" rx=".9" fill="#e5dcc8" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><circle cx="11.4" cy="15.2" r="1.3" fill="#d08a72" opacity=".55"/><circle cx="20.6" cy="15.2" r="1.3" fill="#d08a72" opacity=".55"/><path d="M13.2 24.6h5.6v7.4h-5.6Z" fill="#efe8d8" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/></symbol>
-<symbol id="cu-merchant" viewBox="0 0 32 32"><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6S29.6 25.4 29.6 32Z" fill="#7a2f3a" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6v10.4Z" fill="#fff" opacity=".1"/><path d="M13.2 17.6h5.6v5.2h-5.6Z" fill="#d9b48f" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><ellipse cx="16" cy="12.6" rx="6.3" ry="7.1" fill="#f0cfae" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><ellipse cx="9.5" cy="13.4" rx="1.2" ry="1.6" fill="#f0cfae" stroke="#12141a" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="22.5" cy="13.4" rx="1.2" ry="1.6" fill="#f0cfae" stroke="#12141a" stroke-width=".8" stroke-linejoin="round"/><circle cx="13.4" cy="12.6" r="1" fill="#1b1d24"/><circle cx="18.6" cy="12.6" r="1" fill="#1b1d24"/><path d="M10.4 8.2c0-3.8 2.4-6.2 5.6-6.2s5.6 2.4 5.6 6.2Z" fill="#8c3949" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M10.4 8.2c0-3.8 2.4-6.2 5.6-6.2v6.2Z" fill="#fff" opacity=".18"/><path d="M8.6 8.0h14.8c.9 0 1.4.6 1.4 1.3s-.5 1.3-1.4 1.3H8.6c-.9 0-1.4-.6-1.4-1.3s.5-1.3 1.4-1.3Z" fill="#cfc4ad" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><circle cx="16" cy="9.3" r="1.4" fill="#f3d791" stroke="#12141a" stroke-width=".8" stroke-linejoin="round"/><path d="M13 18.4c1.6 1.6 4.4 1.6 6 0" fill="none" stroke="#12141a" stroke-width=".9" stroke-linecap="round"/><circle cx="22.4" cy="25.6" r="2.2" fill="currentColor" stroke="#12141a" stroke-width=".8" stroke-linejoin="round"/></symbol>
-<symbol id="cu-noble" viewBox="0 0 32 32"><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6S29.6 25.4 29.6 32Z" fill="#46356b" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6v10.4Z" fill="#fff" opacity=".1"/><path d="M13.2 17.6h5.6v5.2h-5.6Z" fill="#d9b48f" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><ellipse cx="16" cy="12.6" rx="6.3" ry="7.1" fill="#f0cfae" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><ellipse cx="9.5" cy="13.4" rx="1.2" ry="1.6" fill="#f0cfae" stroke="#12141a" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="22.5" cy="13.4" rx="1.2" ry="1.6" fill="#f0cfae" stroke="#12141a" stroke-width=".8" stroke-linejoin="round"/><circle cx="13.4" cy="12.6" r="1" fill="#1b1d24"/><circle cx="18.6" cy="12.6" r="1" fill="#1b1d24"/><path d="M9.4 11.8C9.4 5.8 12.2 3.2 16 3.2s6.6 2.6 6.6 8.6c-1.5-2.1-3.1-3.2-4.6-3.2-1.1 0-1.5.8-2 .8s-.9-.8-2-.8c-1.5 0-3.1 1.1-4.6 3.2Z" fill="#6b4a2a" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M9.4 8.6 11 6.2l1.8 2 1.6-2.6 1.6 2.6 1.6-2.6 1.6 2.6 1.8-2 1.6 2.4c0 1-2.4 1.7-5.6 1.7s-5.6-.7-5.6-1.7Z" fill="currentColor" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><circle cx="16" cy="7.4" r="1.1" fill="#b8342a" stroke="#12141a" stroke-width=".8" stroke-linejoin="round"/><path d="M8.8 23.4 16 26.6l7.2-3.2c1.6 1 2.6 2.4 3 4.2H5.8c.4-1.8 1.4-3.2 3-4.2Z" fill="#5a457f" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><circle cx="16" cy="28.4" r="1.6" fill="#f3d791" stroke="#12141a" stroke-width=".8" stroke-linejoin="round"/></symbol>
-<symbol id="cu-collector" viewBox="0 0 32 32"><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6S29.6 25.4 29.6 32Z" fill="#2f3b4a" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M2.4 32C2.4 25.4 7.6 21.6 16 21.6v10.4Z" fill="#fff" opacity=".1"/><path d="M13.2 17.6h5.6v5.2h-5.6Z" fill="#d9b48f" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><ellipse cx="16" cy="12.6" rx="6.3" ry="7.1" fill="#f0cfae" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><circle cx="13.4" cy="12.6" r="1" fill="#1b1d24"/><circle cx="18.6" cy="12.6" r="1" fill="#1b1d24"/><path d="M16 2.8c5 0 8.2 3.8 8.2 9.4 0 3-.8 5.6-2 7.4-.4-4.4-2.6-6.6-6.2-6.6s-5.8 2.2-6.2 6.6c-1.2-1.8-2-4.4-2-7.4 0-5.6 3.2-9.4 8.2-9.4Z" fill="#3a4a5e" stroke="#12141a" stroke-width="1" stroke-linejoin="round"/><path d="M16 2.8c-5 0-8.2 3.8-8.2 9.4 0 3 .8 5.6 2 7.4.1-1.6.4-2.9.9-3.9-.5-7 1.3-11 5.3-12.9Z" fill="#fff" opacity=".18"/><path d="M11.4 16.6c1.2 3.4 2.6 5 4.6 5s3.4-1.6 4.6-5c.3 2.6-.2 5-1.4 7.2h-6.4c-1.2-2.2-1.7-4.6-1.4-7.2Z" fill="#c9c6bd" stroke="#12141a" stroke-width=".9" stroke-linejoin="round"/><circle cx="13.4" cy="12.6" r="2.1" fill="none" stroke="currentColor" stroke-width=".9"/><circle cx="18.6" cy="12.6" r="2.1" fill="none" stroke="currentColor" stroke-width=".9"/><path d="M15.5 12.6h1M11.3 12.6H9.6M20.7 12.6h1.7" fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round"/></symbol>
-</svg>
 
 <div class="app">
 
@@ -14379,75 +14233,66 @@ function esc(text) {
 function coin(n) { return Math.round(n).toLocaleString(); }
 
 /* ---------- sprites ----------------------------------------------------
-   One <symbol> per item and per customer type, drawn with <use>, so showing
-   the same sword on six rows costs six short elements rather than six copies
-   of the artwork. The metal parts inherit `color`, which is the only thing a
-   material changes. */
+   Items and people are pixel art, drawn once per thing and metal and kept
+   (see "menu art"); every list shows the same picture of the same sword.
+   A named masterwork is edged in gold wherever it is drawn. */
 function itemSprite(itemId, materialId, extra) {
   const it = shopItem(itemId);
   if (!it) return '';
   const mt = shopMaterial(materialId);
-  const tint = mt && mt.tint ? mt.tint : '#b6bfca';
   const label = mt ? mt.name + ' ' + it.name : it.name;
-  // a named masterwork is edged in gold wherever it is drawn
-  return '<svg class="sprite' + (it.special ? ' named' : '') + (extra ? ' ' + extra : '') +
-    '" viewBox="0 0 24 24" ' +
-    'style="color:' + tint + '" role="img" aria-label="' + esc(label) + '">' +
-    '<use href="#it-' + it.id + '"></use></svg>';
+  return pxIconImg('sprite px-icon' + (it.special ? ' named' : '') + (extra ? ' ' + extra : ''),
+    pxItemIconURL(it.id, mt ? mt.id : null), label, 'it-' + it.id);
 }
 function lineSprite(key, extra) {
   const p = splitKey(key);
   return itemSprite(p.item, p.material, extra);
 }
-/* An ingot in whatever metal it is: the same symbol, tinted. */
+/* An ingot in whatever metal it is. */
 function ingotSprite(materialId, extra) {
   const mt = shopMaterial(materialId);
   if (!mt) return '';
-  return '<svg class="sprite' + (extra ? ' ' + extra : '') + '" viewBox="0 0 24 24" ' +
-    'style="color:' + mt.tint + '" role="img" aria-label="' + esc(mt.name) + ' ingot">' +
-    '<use href="#it-ingot"></use></svg>';
+  return pxIconImg('sprite px-icon' + (extra ? ' ' + extra : ''), pxItemIconURL('ingot', mt.id),
+    mt.name + ' ingot', 'it-ingot');
 }
 
-/* Raw ore wears its mineral's colour, so a heap of gold ore is not a heap of
-   copper ore with a different label under it. */
+/* Raw ore is rock with the metal showing through it, so a heap of gold ore
+   is not a heap of copper ore with a different label under it. */
 function oreSprite(materialId, extra) {
   const mt = shopMaterial(materialId);
   if (!mt) return '';
-  return '<svg class="sprite' + (extra ? ' ' + extra : '') + '" viewBox="0 0 24 24" ' +
-    'style="color:' + mt.tint + '" role="img" aria-label="' + esc(mt.name) + ' ore">' +
-    '<use href="#it-ore"></use></svg>';
+  return pxIconImg('sprite px-icon' + (extra ? ' ' + extra : ''), pxItemIconURL('ore', mt.id),
+    mt.name + ' ore', 'it-ore');
 }
 
 function mineSprite(defId, extra) {
   const def = mineDef(defId);
-  const mt = def && shopMaterial(def.material);
-  return '<svg class="sprite' + (extra ? ' ' + extra : '') + '" viewBox="0 0 24 24" ' +
-    'style="color:' + (mt ? mt.tint : '#b6bfca') + '" role="img" aria-label="' +
-    esc(def ? def.name : 'Mine') + '"><use href="#pr-mine"></use></svg>';
+  return pxIconImg('sprite px-icon' + (extra ? ' ' + extra : ''), pxThingURL('mine', def ? def.material : null),
+    def ? def.name : 'Mine', 'pr-mine');
 }
 
 function vehicleSprite(kind, extra) {
   const def = vehicleDef(kind);
-  return '<svg class="sprite' + (extra ? ' ' + extra : '') + '" viewBox="0 0 24 24" ' +
-    'style="color:#9aa4b0" role="img" aria-label="' + esc(def ? def.name : 'Vehicle') +
-    '"><use href="#pr-' + (def ? def.id : 'cart') + '"></use></svg>';
+  const id = def ? def.id : 'cart';
+  return pxIconImg('sprite px-icon' + (extra ? ' ' + extra : ''), pxThingURL(PXI_THINGS[id] ? id : 'cart'),
+    def ? def.name : 'Vehicle', 'pr-' + id);
 }
 
 function pickSprite(extra) {
-  return '<svg class="sprite' + (extra ? ' ' + extra : '') + '" viewBox="0 0 24 24" ' +
-    'style="color:#b6bfca" role="img" aria-label="Miner"><use href="#pr-pick"></use></svg>';
+  return pxIconImg('sprite px-icon' + (extra ? ' ' + extra : ''), pxThingURL('pick'), 'Miner', 'pr-pick');
 }
 
 function contractSprite(extra) {
-  return '<svg class="sprite' + (extra ? ' ' + extra : '') + '" viewBox="0 0 24 24" ' +
-    'style="color:#a8442e" role="img" aria-label="Commission"><use href="#pr-contract"></use></svg>';
+  return pxIconImg('sprite px-icon' + (extra ? ' ' + extra : ''), pxThingURL('contract'), 'Commission', 'pr-contract');
 }
 
-function portrait(typeId, extra) {
+/* A face: the trade's, and - given `who` - that one person's own, the same
+   wherever they are shown. `apron` dresses a hired hand for their work. */
+function portrait(typeId, extra, who, apron) {
   const type = shopCustomerType(typeId);
   if (!type) return '';
-  return '<svg class="portrait' + (extra ? ' ' + extra : '') + '" viewBox="0 0 32 32" ' +
-    'role="img" aria-label="' + esc(type.name) + '"><use href="#cu-' + type.id + '"></use></svg>';
+  return pxIconImg('portrait px-face' + (extra ? ' ' + extra : ''), pxPortraitURL(type.id, who, apron),
+    type.name, 'cu-' + type.id);
 }
 
 /* ---------- the bars over and under the shop ---------- */
@@ -16949,9 +16794,7 @@ function pxHammerStrip(n) {
 }
 /* What came off the anvil, in the same pixels as the goods on the floor. */
 function pxItemArt(itemId, material) {
-  const it = shopItem(itemId);
-  return '<img class="sprite lg px px-item" alt="' + esc(it ? it.name : '') + '" draggable="false" src="' +
-    pxGoodURL(it ? it.cat : 'specialty', material) + '">';
+  return itemSprite(itemId, material, 'lg px-item');
 }
 /* The flash where the hammer lands: three shrinking frames, banded. */
 function pxFlashStrip(level, n) {
@@ -16965,6 +16808,1467 @@ function pxFlashStrip(level, n) {
       const q = Math.floor((1 - d) * 3 + (pxBayer(x, y) - 0.5) * 0.5 + 0.5) / 3;
       if (q > 0) b.px(x, y, c, Math.min(0.75, q * 0.7 * (1 - f * 0.2)));
     }
+  });
+}
+
+/* ---------- menu art: every item, 24 by 24 -----------------------------
+   Drawn for the menus at the size the old icons had, lit from the upper
+   left like everything else in the shop, outlined in the dark that keeps the
+   colour of what it borders. A long thing - a blade, a haft - lies along the
+   diagonal, tip to the upper right; a thing worn or stood up faces you.
+
+   Along the diagonal two numbers place a pixel: `a`, how far along it is
+   (x - y, the tip high), and `d`, which side of the line it sits (x + y - 23,
+   the light on the low side). A blade three pixels thick is the bands d -1
+   to 1; a guard across it is two steps of `a`. */
+const PXI_N = 24;
+function pxiP(a, d) { return [(a + d + 23) / 2, (d + 23 - a) / 2]; }
+function pxiMask() { return new Uint8Array(PXI_N * PXI_N); }
+function pxiFrom(t) {
+  const m = pxiMask();
+  for (let i = 0; i < m.length; i++) m[i] = t.d[i * 4 + 3] ? 1 : 0;
+  return m;
+}
+function pxiShape(draw) { const t = new PxBuf(PXI_N, PXI_N); draw(t); return pxiFrom(t); }
+function pxiDiag(a0, a1, lo, hi) {
+  const m = pxiMask();
+  for (let y = 0; y < PXI_N; y++) for (let x = 0; x < PXI_N; x++) {
+    const a = x - y, d = x + y - 23;
+    if (a < a0 || a > a1) continue;
+    const l = typeof lo === 'function' ? lo(a) : lo, h = typeof hi === 'function' ? hi(a) : hi;
+    if (l != null && d >= l && d <= h) m[y * PXI_N + x] = 1;
+  }
+  return m;
+}
+/* A shape given as corners in (a, d). */
+function pxiPolyAD(pts) { return pxiPoly(pts.map(function (p) { return pxiP(p[0], p[1]); })); }
+function pxiPoly(pts) { return pxiShape(function (t) { t.poly(pts, '#fff'); }); }
+function pxiOval(cx, cy, rx, ry) { return pxiShape(function (t) { t.oval(cx, cy, rx, ry, '#fff'); }); }
+function pxiRect(x, y, w, h) { return pxiShape(function (t) { t.rect(x, y, w, h, '#fff'); }); }
+function pxiOr() {
+  const m = pxiMask();
+  for (const n of arguments) for (let i = 0; i < m.length; i++) if (n[i]) m[i] = 1;
+  return m;
+}
+function pxiSub(m, n) {
+  const o = pxiMask();
+  for (let i = 0; i < m.length; i++) o[i] = m[i] && !n[i] ? 1 : 0;
+  return o;
+}
+function pxiGrow(m) {
+  const o = pxiMask();
+  for (let y = 0; y < PXI_N; y++) for (let x = 0; x < PXI_N; x++) {
+    if (pxiIn(m, x, y) || pxiIn(m, x - 1, y) || pxiIn(m, x + 1, y) || pxiIn(m, x, y - 1) || pxiIn(m, x, y + 1)) o[y * PXI_N + x] = 1;
+  }
+  return o;
+}
+function pxiIn(m, x, y) { return x >= 0 && y >= 0 && x < PXI_N && y < PXI_N && m[y * PXI_N + x] === 1; }
+/* Colour a shape from a ramp: its middle shade, a lit edge where it faces
+   the upper left, a dark edge where it faces the lower right. `grad` leans
+   the body from light to dark across it, `ring` bevels a second pixel in,
+   `shade(x, y, a, d, k, lit, dark)` has the last word on each pixel. */
+function pxiFill(b, m, R, o) {
+  o = o || {};
+  const top = R.length - 1;
+  const base = o.base != null ? o.base : Math.min(top, 3);
+  let x0 = PXI_N, y0 = PXI_N, x1 = -1, y1 = -1;
+  for (let y = 0; y < PXI_N; y++) for (let x = 0; x < PXI_N; x++) {
+    if (!m[y * PXI_N + x]) continue;
+    x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+  }
+  const w = x1 - x0 + 1, h = y1 - y0 + 1;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    if (!m[y * PXI_N + x]) continue;
+    let k = base;
+    if (o.sphere) {
+      const q = o.sphere, nx = (x + 0.5 - q[0]) / q[2], ny = (y + 0.5 - q[1]) / (q[3] || q[2]);
+      const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+      const l = Math.max(0, -0.52 * nx - 0.62 * ny + 0.59 * nz);
+      k = Math.floor(l * (top + 0.6) + (pxBayer(x, y) - 0.5) * 0.35 + (o.lift || 0));
+      if (l > 0.94) k = top;
+    }
+    if (o.grad) {
+      const t = ((x - x0 + 0.5) / w + (y - y0 + 0.5) / h) / 2;
+      k += Math.round((0.5 - t) * 2 * o.grad + (pxBayer(x, y) - 0.5) * 0.3);
+    }
+    const L = !pxiIn(m, x - 1, y) || !pxiIn(m, x, y - 1);
+    const D = !pxiIn(m, x + 1, y) || !pxiIn(m, x, y + 1);
+    if (o.sphere && !o.edges) { /* the curve shades it; only the rim darkens */ if (D && !L) k -= 1; }
+    else if (L && !D) k += o.lit != null ? o.lit : 2;
+    else if (D && !L) k -= o.dark != null ? o.dark : 2;
+    else if (!L && !D && o.ring) {
+      if (!pxiIn(m, x - 2, y) || !pxiIn(m, x, y - 2)) k += 1;
+      else if (!pxiIn(m, x + 2, y) || !pxiIn(m, x, y + 2)) k -= 1;
+    }
+    if (o.shade) k = o.shade(x, y, x - y, x + y - 23, k, L, D);
+    b.px(x, y, R[Math.max(0, Math.min(top, k))]);
+  }
+}
+/* A bar across the diagonal (a guard, a socket ring): the side towards the
+   tip a shade lighter, its upper-left end lit, its lower-right end dark. */
+function pxiBar(b, a0, a1, lo, hi, R, base) {
+  base = base != null ? base : 3;
+  pxiFill(b, pxiDiag(a0, a1, lo, hi), R, { base: base, lit: 0, dark: 0, shade: function (x, y, a, d, k) {
+    if (d <= lo + 1) k += 1;
+    if (d >= hi - 1) k -= 1;
+    return k;
+  } });
+}
+/* A grip wound in leather: the bands of the binding run across it. */
+function pxiGrip(b, a0, a1, lo, hi, R, every) {
+  every = every || 3;
+  pxiFill(b, pxiDiag(a0, a1, lo, hi), R, { base: 2, shade: function (x, y, a, d, k) {
+    return ((a - a0) % every + every) % every === 0 ? k - 1 : k;
+  } });
+}
+/* A wooden haft: grain that runs its length. */
+function pxiHaft(b, a0, a1, lo, hi, R, seed) {
+  pxiFill(b, pxiDiag(a0, a1, lo, hi), R, { base: R === PXP.wood ? 2 : 3, shade: function (x, y, a, d, k, L, D) {
+    if (!L && !D && pxHash(a >> 2, d, seed || 5) > 0.72) return k - 1;
+    if (L && pxHash(a >> 1, d, (seed || 5) + 1) > 0.8) return k - 1;
+    return k;
+  } });
+}
+/* A round knob (a pommel, a ball): lit on its upper left, a glint. */
+function pxiKnob(b, cx, cy, r, R, base) {
+  const m = pxiOval(cx, cy, r, r);
+  pxiFill(b, m, R, { sphere: [cx, cy, r + 0.3], lift: base != null ? base - 3 : 0 });
+}
+/* A double-edged blade along the diagonal: the edge towards the light lit,
+   the other dark, a fuller down the middle if it has one. */
+function pxiBlade(b, a0, a1, lo, hi, R, fuller) {
+  pxiFill(b, pxiDiag(a0, a1, lo, hi), R, { base: 3, shade: function (x, y, a, d, k, L, D) {
+    if (fuller && !L && !D && a >= fuller[0] && a <= fuller[1]) return k - 1;
+    return k;
+  } });
+}
+/* The ramps an item is drawn in: its metal, and the wood, leather and brass
+   that go with it. */
+let PXI_LEATHER = null, PXI_DARK = null;
+function pxiKit(material) {
+  if (!PXI_LEATHER) {
+    PXI_LEATHER = pxRamp('#5e3a28', 6, 0.1);
+    PXI_DARK = pxRamp('#3e3442', 6, 0.08);
+  }
+  return {
+    m: material ? pxMetal(material) : pxRamp('#a9b2bd', 6, 0.12),
+    wood: PXP.wood, leather: PXI_LEATHER, dark: PXI_DARK, brass: PXP.brass, iron: PXP.iron,
+    red: PXP.cloth.red, blue: PXP.cloth.blue, green: PXP.cloth.green, gold: PXP.cloth.gold
+  };
+}
+
+/* ---------- the families ---------- */
+/* A sword: blade, guard, grip, pommel. `s.lo`/`s.hi` shape the blade. */
+function pxiSword(b, K, s) {
+  if (s.under) s.under(b, K);
+  pxiBlade(b, s.base, s.tip, s.lo, s.hi, K.m, s.fuller);
+  if (s.guard) pxiBar(b, s.guard[0], s.guard[1], s.guard[2], s.guard[3], s.guardR || K.m, 2);
+  pxiGrip(b, s.grip[0], s.grip[1], s.grip[2], s.grip[3], s.gripR || K.leather, s.wrap);
+  if (s.pommel) {
+    const p = pxiP(s.pommel[0], 0);
+    pxiKnob(b, p[0], p[1], s.pommel[1], s.pommelR || K.m, 2);
+  }
+  if (s.more) s.more(b, K);
+}
+/* A haft with a head on it, the head given in (a, d). */
+function pxiHafted(b, K, s) {
+  pxiHaft(b, s.haft[0], s.haft[1], s.haft[2], s.haft[3], s.haftR || K.wood, s.seed);
+  if (s.head) s.head(b, K);
+}
+/* A metal plate in (a, d): bevelled, its cutting edge bright. */
+function pxiPlateAD(b, pts, R, o) {
+  pxiFill(b, pxiPolyAD(pts), R, Object.assign({ base: 2, ring: true, grad: 1.2, lit: 3 }, o || {}));
+}
+
+const PXI_DRAW = {
+  /* ---- swords ---- */
+  shortsword: function (b, K) {
+    pxiSword(b, K, { base: -6, tip: 19, fuller: [-4, 11],
+      lo: function (a) { return a <= 15 ? -1 : a <= 17 ? 0 : 0; },
+      hi: function (a) { return a <= 15 ? 1 : a <= 17 ? 1 : 0; },
+      guard: [-8, -7, -5, 5], grip: [-15, -9, -1, 1], pommel: [-17.5, 1.9] });
+  },
+  falchion: function (b, K) {
+    pxiSword(b, K, { base: -6, tip: 18,
+      lo: -1,
+      hi: function (a) { return a < 2 ? 1 : a < 9 ? 2 : a < 14 ? 3 : a < 16 ? 2 : a < 17 ? 1 : 0; },
+      guard: [-8, -7, -4, 5], grip: [-15, -9, -1, 1], pommel: [-17.5, 1.7] });
+  },
+  longsword: function (b, K) {
+    pxiSword(b, K, { base: -4, tip: 20, fuller: [-3, 12],
+      lo: function (a) { return a <= 16 ? -1 : 0; },
+      hi: function (a) { return a <= 16 ? 1 : a <= 18 ? 1 : 0; },
+      guard: [-6, -5, -6, 6], grip: [-15, -7, -1, 1], wrap: 3, pommel: [-17.5, 1.9] });
+  },
+  bastard: function (b, K) {
+    pxiSword(b, K, { base: -5, tip: 20, fuller: [-1, 12],
+      lo: function (a) { return a <= -2 ? -1 : a <= 16 ? -1 : 0; },
+      hi: function (a) { return a <= 16 ? 1 : a <= 18 ? 1 : 0; },
+      guard: [-7, -6, -6, 6], grip: [-16, -8, -1, 1], wrap: 4, pommel: [-18.5, 1.9],
+      more: function (b, K) {   // the ricasso, and the quillons' turned-up ends
+        pxiBar(b, -5, -4, -2, 2, K.m, 3);
+        b.px.apply(b, pxiP(-5, -7).concat([K.m[4]]));
+        b.px.apply(b, pxiP(-5, 7).concat([K.m[1]]));
+      } });
+  },
+  greatsword: function (b, K) {
+    pxiSword(b, K, { base: -3, tip: 21, fuller: [0, 14],
+      lo: function (a) { return a <= 17 ? -2 : a <= 19 ? -1 : 0; },
+      hi: function (a) { return a <= 17 ? 2 : a <= 19 ? 1 : 0; },
+      guard: [-6, -5, -8, 8], grip: [-17, -7, -1, 1], wrap: 4, pommel: [-19.5, 2],
+      more: function (b, K) {   // parrying lugs above the ricasso
+        pxiFill(b, pxiOr(pxiDiag(-2, -1, -4, -3), pxiDiag(-2, -1, 3, 4)), K.m, { base: 2 });
+        b.px.apply(b, pxiP(-7, -8).concat([K.m[4]]));
+        b.px.apply(b, pxiP(-7, 8).concat([K.m[1]]));
+      } });
+  },
+  saber: function (b, K) {
+    const c = function (a) { return Math.floor(Math.max(0, a + 6) * Math.max(0, a + 6) / 150); };
+    pxiSword(b, K, { base: -6, tip: 19,
+      lo: function (a) { return c(a) - 1; },
+      hi: function (a) { return c(a) + (a < 16 ? 1 : 0); },
+      guard: [-8, -7, -4, 4], grip: [-15, -9, -1, 1], pommel: [-17, 1.5],
+      more: function (b, K) {   // the knuckle bow, round the grip to the pommel
+        pxiFill(b, pxiDiag(-16, -7, 4, 5), K.m, { base: 2 });
+      } });
+  },
+  /* ---- daggers ---- */
+  dagger: function (b, K) {
+    pxiFill(b, pxiDiag(-3, 15, -1, function (a) { return a < 9 ? 1 : a < 12 ? 0 : a < 14 ? -1 : -1; }), K.m, { base: 3 });
+    pxiBar(b, -5, -4, -2, 2, K.m, 2);
+    pxiHaft(b, -16, -6, -1, 1, K.wood, 9);
+    b.px.apply(b, pxiP(-8, 0).concat([K.brass[5]]));
+    b.px.apply(b, pxiP(-13, 0).concat([K.brass[5]]));
+  },
+  rondel: function (b, K) {
+    pxiBlade(b, -3, 18, function (a) { return a < 8 ? -1 : 0; }, function (a) { return a < 14 ? 1 : 0; }, K.m);
+    pxiBar(b, -5, -4, -3, 3, K.m, 2);
+    pxiGrip(b, -14, -6, -1, 1, K.leather, 2);
+    pxiBar(b, -16, -15, -3, 3, K.m, 2);
+  },
+  maingauche: function (b, K) {
+    pxiBlade(b, -4, 17, function (a) { return a < 13 ? -1 : 0; }, function (a) { return a < 13 ? 1 : 0; }, K.m);
+    pxiBar(b, -6, -5, -7, 7, K.m, 2);
+    b.px.apply(b, pxiP(-4, -7).concat([K.m[4]])); b.px.apply(b, pxiP(-3, -8).concat([K.m[5]]));
+    pxiGrip(b, -14, -7, -1, 1, K.leather, 3);
+    pxiFill(b, pxiDiag(-15, -7, 3, 4), K.m, { base: 2 });           // knuckle bow
+    pxiKnob(b, pxiP(-16.5, 0)[0], pxiP(-16.5, 0)[1], 1.6, K.m, 2);
+  },
+  stiletto: function (b, K) {
+    pxiBlade(b, -4, 20, function (a) { return a < 10 ? -1 : 0; }, 0, K.m);
+    pxiBar(b, -6, -5, -3, 3, K.m, 2);
+    pxiGrip(b, -14, -7, -1, 1, K.dark, 2);
+    pxiKnob(b, pxiP(-16, 0)[0], pxiP(-16, 0)[1], 1.7, K.m, 2);
+  },
+  dirk: function (b, K) {
+    pxiFill(b, pxiDiag(-4, 17, -1, function (a) { return a < 12 ? 1 : a < 15 ? 0 : -1; }), K.m, { base: 3 });
+    pxiBar(b, -6, -5, -2, 2, K.m, 2);
+    pxiFill(b, pxiDiag(-15, -7, function (a) { return a > -13 && a < -9 ? -2 : -1; }, function (a) { return a > -13 && a < -9 ? 2 : 1; }),
+      K.wood, { base: 3, shade: function (x, y, a, d, k) { return (a + d) % 4 === 0 ? k - 1 : k; } });
+    pxiBar(b, -17, -16, -2, 2, K.brass, 3);
+  },
+  assassin: function (b, K) {
+    const c = function (a) { return Math.floor(Math.max(0, a) * Math.max(0, a) / 110); };
+    pxiFill(b, pxiDiag(-3, 18, function (a) { return c(a) - 1; }, function (a) { return c(a) + (a < 15 ? 0 : -1); }), K.m, {
+      base: 3, shade: function (x, y, a, d, k, L) { return L && a > 2 && a < 12 && a % 4 === 0 ? k - 3 : k; } });
+    pxiBar(b, -5, -4, -3, 2, K.m, 1);
+    b.px.apply(b, pxiP(-3, -4).concat([K.m[3]]));
+    pxiGrip(b, -13, -6, -1, 1, K.dark, 2);
+    const ring = pxiSub(pxiOval(pxiP(-16, 0)[0], pxiP(-16, 0)[1], 2.6, 2.6), pxiOval(pxiP(-16, 0)[0], pxiP(-16, 0)[1], 1.1, 1.1));
+    pxiFill(b, ring, K.m, { base: 2 });
+  },
+  /* ---- axes ---- */
+  hatchet: function (b, K) {
+    pxiHafted(b, K, { haft: [-17, 14, -1, 1], seed: 3, head: function (b, K) {
+      pxiPlateAD(b, [[9, 2], [15, 2], [16, -2], [17, -7], [7, -7], [9, -2]], K.m);
+    } });
+  },
+  handaxe: function (b, K) {
+    pxiHafted(b, K, { haft: [-19, 15, -1, 1], seed: 4, head: function (b, K) {
+      pxiPlateAD(b, [[10, 2], [16, 2], [16, -2], [19, -9], [5, -9], [10, -2]], K.m);
+    } });
+  },
+  bearded: function (b, K) {
+    pxiHafted(b, K, { haft: [-19, 16, -1, 1], seed: 6, head: function (b, K) {
+      pxiPlateAD(b, [[11, 2], [16, 2], [16, -3], [18, -9], [12, -9], [6, -10], [3, -8], [8, -5], [11, -2]], K.m);
+    } });
+  },
+  battleaxe: function (b, K) {
+    pxiHafted(b, K, { haft: [-20, 17, -1, 1], seed: 7, head: function (b, K) {
+      pxiPlateAD(b, [[11, -1], [9, -4], [6, -9], [12, -7], [18, -9], [15, -4], [14, -1],
+        [15, 4], [18, 9], [12, 7], [6, 9], [9, 4]], K.m);
+      pxiBar(b, 18, 19, -1, 1, K.m, 3);
+    } });
+  },
+  daneaxe: function (b, K) {
+    pxiHafted(b, K, { haft: [-21, 16, -1, 0], seed: 8, head: function (b, K) {
+      pxiPlateAD(b, [[12, 1], [15, 1], [15, -3], [20, -10], [17, -11], [12, -9], [6, -11], [4, -9], [10, -4], [12, -2]], K.m);
+    } });
+  },
+  executioner: function (b, K) {
+    pxiHafted(b, K, { haft: [-20, 17, -1, 1], seed: 9, head: function (b, K) {
+      pxiPlateAD(b, [[7, 2], [18, 2], [18, -2], [20, -11], [4, -11], [7, -3]], K.m, { grad: 0.4 });
+      b.px.apply(b, pxiP(13, -4).concat([K.m[1]]));
+    } });
+  },
+  /* ---- polearms ---- */
+  spear: function (b, K) {
+    pxiHafted(b, K, { haft: [-21, 9, -1, 0], seed: 11, head: function (b, K) {
+      pxiPlateAD(b, [[10, 0], [13, -3], [18, -2], [21, 0], [18, 2], [13, 3]], K.m, { ring: false });
+      pxiBar(b, 7, 9, -1, 1, K.m, 2);
+      pxiBar(b, 9, 10, -3, 3, K.m, 2);
+    } });
+  },
+  warspear: function (b, K) {
+    pxiHafted(b, K, { haft: [-21, 7, -1, 0], seed: 12, head: function (b, K) {
+      pxiPlateAD(b, [[9, 0], [11, -3], [16, -2], [21, 0], [16, 2], [11, 3]], K.m, { ring: false });
+      pxiBar(b, 5, 8, -1, 1, K.m, 2);
+      pxiPlateAD(b, [[7, -1], [8, -5], [10, -6], [9, -1]], K.m, { ring: false });
+      pxiPlateAD(b, [[7, 1], [8, 5], [10, 6], [9, 1]], K.m, { ring: false });
+    } });
+  },
+  pike: function (b, K) {
+    pxiHafted(b, K, { haft: [-21, 12, -1, 0], seed: 13, head: function (b, K) {
+      pxiPlateAD(b, [[12, 0], [14, -2], [21, 0], [14, 2]], K.m, { ring: false });
+      pxiBar(b, 9, 12, -1, 1, K.m, 2);
+    } });
+  },
+  glaive: function (b, K) {
+    pxiHafted(b, K, { haft: [-21, 7, -1, 0], seed: 14, head: function (b, K) {
+      pxiPlateAD(b, [[6, -1], [8, -1], [16, -2], [21, -3], [19, 1], [14, 4], [8, 4], [6, 2]], K.m);
+      pxiBar(b, 4, 6, -1, 1, K.m, 2);
+    } });
+  },
+  halberd: function (b, K) {
+    pxiHafted(b, K, { haft: [-21, 12, -1, 0], seed: 15, head: function (b, K) {
+      pxiPlateAD(b, [[13, 0], [15, -2], [21, 0], [15, 2]], K.m, { ring: false });         // the spike
+      pxiPlateAD(b, [[7, -1], [12, -1], [13, -5], [15, -9], [6, -9], [7, -5]], K.m);      // the axe
+      pxiPlateAD(b, [[8, 1], [11, 1], [10, 4], [12, 7], [9, 5]], K.m, { ring: false });  // the hook
+      pxiBar(b, 5, 7, -1, 1, K.m, 2);
+    } });
+  },
+  poleaxe: function (b, K) {
+    pxiHafted(b, K, { haft: [-21, 12, -1, 0], seed: 16, head: function (b, K) {
+      pxiPlateAD(b, [[12, 0], [14, -2], [20, 0], [14, 2]], K.m, { ring: false });
+      pxiFill(b, pxiDiag(8, 12, -6, -1), K.m, { base: 3, ring: false });                 // the hammer
+      pxiPlateAD(b, [[9, 1], [12, 1], [10, 7]], K.m, { ring: false });                    // the fluke
+      pxiBar(b, 4, 7, -1, 1, K.m, 2);
+      b.px.apply(b, pxiP(10, -6).concat([K.m[5]]));
+    } });
+  },
+  /* ---- maces and hammers ---- */
+  mace: function (b, K) {
+    pxiHaft(b, -21, 6, -1, 0, K.wood, 21);
+    pxiGrip(b, -21, -13, -1, 0, K.leather, 2);
+    const p = pxiP(11, 0);
+    pxiKnob(b, p[0], p[1], 5, K.m, 3);
+  },
+  flanged: function (b, K) {
+    pxiHaft(b, -21, 6, -1, 0, K.m, 22);
+    pxiGrip(b, -21, -13, -1, 0, K.leather, 2);
+    const p = pxiP(12, 0);
+    const core = pxiOval(p[0], p[1], 3.2, 3.2);
+    const fl = pxiOr(pxiDiag(6, 19, -1, 0), pxiDiag(10, 13, -7, 6),
+      pxiRect(Math.round(p[0]) - 6, Math.round(p[1]) - 1, 12, 2), pxiRect(Math.round(p[0]) - 1, Math.round(p[1]) - 6, 2, 12));
+    pxiFill(b, pxiSub(fl, core), K.m, { base: 3, grad: 1 });
+    pxiFill(b, core, K.m, { sphere: [p[0], p[1], 3.6] });
+  },
+  morningstar: function (b, K) {
+    pxiHaft(b, -21, 6, -1, 0, K.wood, 23);
+    pxiGrip(b, -21, -13, -1, 0, K.leather, 2);
+    const p = pxiP(11.5, 0), cx = p[0], cy = p[1];
+    for (let k = 0; k < 8; k++) {
+      const t = k * Math.PI / 4 + 0.2;
+      b.line(cx + Math.cos(t) * 3.5, cy + Math.sin(t) * 3.5, cx + Math.cos(t) * 6.4, cy + Math.sin(t) * 6.4, K.m[k < 4 ? 4 : 2]);
+    }
+    pxiKnob(b, cx, cy, 4.2, K.m, 3);
+  },
+  heavymace: function (b, K) {
+    pxiHaft(b, -21, 4, -1, 1, K.m, 24);
+    pxiGrip(b, -21, -12, -1, 1, K.leather, 2);
+    const p = pxiP(11, 0);
+    const head = pxiOr(pxiOval(p[0], p[1], 5.6, 5.6), pxiDiag(2, 20, -2, 2));
+    pxiFill(b, head, K.m, { sphere: [p[0], p[1], 6.2] });
+    for (const q of [[11, -4], [11, 4], [7, 0], [15, 0]]) {
+      const r = pxiP(q[0], q[1]); b.px(Math.floor(r[0]), Math.floor(r[1]), K.m[1]);
+    }
+    pxiBar(b, 3, 4, -2, 2, K.m, 2);
+  },
+  smithhammer: function (b, K) {
+    pxiHaft(b, -21, 13, -1, 0, K.wood, 25);
+    pxiFill(b, pxiPolyAD([[9, -7], [14, -7], [14, 3], [13, 6], [10, 6], [9, 3]]), K.m, { base: 3, ring: true });
+    pxiBar(b, 9, 14, -8, -7, K.m, 4);
+  },
+  warhammer: function (b, K) {
+    pxiHaft(b, -21, 13, -1, 0, K.m, 26);
+    pxiGrip(b, -21, -12, -1, 0, K.leather, 2);
+    pxiFill(b, pxiDiag(8, 13, -6, -1), K.m, { base: 3, ring: false });
+    pxiPlateAD(b, [[9, 1], [12, 1], [10, 8]], K.m, { ring: false });
+    pxiPlateAD(b, [[13, 0], [15, -2], [19, 0], [15, 2]], K.m, { ring: false });
+    for (const q of [[8, -6], [10, -6], [12, -6]]) { const r = pxiP(q[0], q[1]); b.px(Math.floor(r[0]), Math.floor(r[1]), K.m[5]); }
+  },
+  maul: function (b, K) {
+    pxiHaft(b, -21, 11, -1, 0, K.wood, 27);
+    pxiGrip(b, -21, -13, -1, 0, K.leather, 2);
+    pxiFill(b, pxiPolyAD([[7, -8], [17, -8], [17, 8], [7, 8]]), K.m, { base: 3, ring: true, grad: 0.6 });
+    pxiBar(b, 6, 7, -8, 8, K.m, 2);
+  },
+  becdecorbin: function (b, K) {
+    pxiHaft(b, -21, 13, -1, 0, K.wood, 28);
+    pxiGrip(b, -21, -14, -1, 0, K.leather, 2);
+    pxiFill(b, pxiDiag(9, 13, -5, -1), K.m, { base: 3 });
+    pxiFill(b, pxiPolyAD([[9, 1], [13, 1], [12, 5], [8, 10], [6, 10], [9, 5]]), K.m, { base: 3 });
+    pxiPlateAD(b, [[13, 0], [15, -2], [20, 0], [15, 2]], K.m, { ring: false });
+    pxiBar(b, 5, 8, -1, 1, K.m, 2);
+  }
+};
+
+/* ---------- things that face you ---------- */
+/* A rivet: a lit head and its shadow. */
+function pxiRivet(b, x, y, R) { b.px(x, y, R[R.length - 1]); b.px(x + 1, y + 1, R[1]); }
+/* Mail: rows of small rings over a shape, lit from the upper left. */
+function pxiMail(b, m, R, o) {
+  o = o || {};
+  pxiFill(b, m, R, { base: o.base != null ? o.base : 3, grad: o.grad != null ? o.grad : 1, lit: 1, dark: 1,
+    shade: function (x, y, a, d, k, L, D) {
+      if (L || D) return k;
+      const ring = (x + (y % 2) * 2) % 4;
+      return ring === 0 ? k - 2 : ring === 2 ? k + 1 : k;
+    } });
+}
+/* Boards side by side, up and down, a dark seam between each. */
+function pxiPlanks(b, m, R, w, seed) {
+  pxiFill(b, m, R, { base: 3, grad: 0.8, shade: function (x, y, a, d, k, L, D) {
+    const col = Math.floor((x - 1) / w);
+    if ((x - 1) % w === w - 1) return k - 2;
+    if (pxHash(col, y >> 1, seed) > 0.86) return k - 1;
+    return k + (col % 2 ? -1 : 0);
+  } });
+}
+/* The outline of a shape one pixel in: a rim, a band. */
+function pxiEdgeOf(m, n) {
+  n = n || 1;
+  const o = pxiMask();
+  for (let y = 0; y < PXI_N; y++) for (let x = 0; x < PXI_N; x++) {
+    if (!pxiIn(m, x, y)) continue;
+    let edge = false;
+    for (let dy = -n; dy <= n && !edge; dy++) for (let dx = -n; dx <= n; dx++) {
+      if (Math.abs(dx) + Math.abs(dy) > n) continue;
+      if (!pxiIn(m, x + dx, y + dy)) { edge = true; break; }
+    }
+    if (edge) o[y * PXI_N + x] = 1;
+  }
+  return o;
+}
+function pxiHole(b, m) {   // cut a hole back out of what was drawn
+  for (let i = 0; i < m.length; i++) if (m[i]) b.clear(i % PXI_N, Math.floor(i / PXI_N));
+}
+
+Object.assign(PXI_DRAW, {
+  /* ---- shields ---- */
+  buckler: function (b, K) {
+    const all = pxiOval(11.5, 11.5, 9, 9);
+    pxiFill(b, all, K.m, { sphere: [11.5, 11.5, 12], lift: -0.4 });
+    pxiFill(b, pxiEdgeOf(all, 1), K.m, { base: 2, lit: 2, dark: 1 });
+    pxiFill(b, pxiOval(11.5, 11.5, 4, 4), K.m, { sphere: [11.5, 11.5, 4.4], lift: 0.2 });
+    for (const t of [0, 1, 2, 3, 4, 5, 6, 7]) {
+      const r = 6.3, an = t * Math.PI / 4 + Math.PI / 8;
+      b.px(Math.floor(11.5 + Math.cos(an) * r), Math.floor(11.5 + Math.sin(an) * r), K.m[t > 1 && t < 6 ? 1 : 5]);
+    }
+  },
+  roundshield: function (b, K) {
+    const all = pxiOval(11.5, 11.5, 11, 11);
+    pxiPlanks(b, all, K.wood, 4, 31);
+    pxiFill(b, pxiEdgeOf(all, 2), K.m, { base: 2, lit: 2, dark: 1 });
+    pxiFill(b, pxiOval(11.5, 11.5, 3.6, 3.6), K.m, { sphere: [11.5, 11.5, 4] });
+  },
+  heater: function (b, K) {
+    const all = pxiPoly([[2, 1], [22, 1], [22, 9], [20, 15], [16, 20], [12, 23], [8, 20], [4, 15], [2, 9]]);
+    pxiFill(b, all, K.blue, { base: 3, grad: 1.2 });
+    pxiFill(b, pxiEdgeOf(all, 1), K.m, { base: 3 });
+    pxiFill(b, pxiPoly([[4, 13], [12, 6], [20, 13], [20, 16], [12, 9], [4, 16]]), K.m, { base: 3, ring: false, grad: 0.8 });
+  },
+  kite: function (b, K) {
+    const all = pxiOr(pxiOval(11.5, 7.5, 8, 6.5), pxiPoly([[3.5, 7], [19.5, 7], [12, 23.5]]));
+    pxiFill(b, all, K.red, { base: 3, grad: 1.2 });
+    pxiFill(b, pxiEdgeOf(all, 1), K.m, { base: 3 });
+    pxiFill(b, pxiRect(11, 3, 2, 16), K.m, { base: 2, lit: 1 });
+    pxiFill(b, pxiOval(12, 8, 2.6, 2.6), K.m, { sphere: [12, 8, 3] });
+  },
+  tower: function (b, K) {
+    const all = pxiOr(pxiRect(3, 3, 18, 20), pxiOval(12, 4, 9, 3));
+    pxiPlanks(b, all, K.wood, 4, 33);
+    pxiFill(b, pxiEdgeOf(all, 1), K.m, { base: 3 });
+    for (const y of [7, 16]) {
+      pxiFill(b, pxiRect(3, y, 18, 2), K.m, { base: 3, lit: 1, dark: 1 });
+      for (const x of [5, 11, 17]) pxiRivet(b, x, y, K.m);
+    }
+  },
+  /* ---- helmets ---- */
+  cap: function (b, K) {
+    const dome = pxiSub(pxiOval(11.5, 15, 9.5, 11), pxiRect(0, 15, 24, 9));
+    pxiFill(b, dome, K.m, { sphere: [11.5, 14, 10.5, 11] });
+    pxiFill(b, pxiRect(2, 14, 20, 3), K.m, { base: 2, lit: 2, dark: 1 });
+    for (const x of [4, 8, 12, 16]) pxiRivet(b, x + 1, 15, K.m);
+    pxiFill(b, pxiRect(11, 4, 2, 10), K.m, { base: 3, lit: 1, dark: 1 });
+  },
+  nasal: function (b, K) {
+    const dome = pxiPoly([[11.5, 1], [15, 4], [19, 9], [20.5, 15], [2.5, 15], [4, 9], [8, 4]]);
+    pxiFill(b, dome, K.m, { sphere: [10, 11, 11, 12], edges: true, lit: 1, dark: 1 });
+    pxiFill(b, pxiRect(2, 14, 20, 3), K.m, { base: 2, lit: 2, dark: 1 });
+    pxiFill(b, pxiRect(10, 16, 4, 6), K.m, { base: 3, lit: 2, dark: 1 });
+    pxiFill(b, pxiRect(11, 2, 2, 12), K.m, { base: 4, lit: 1, dark: 1 });
+  },
+  kettle: function (b, K) {
+    const dome = pxiSub(pxiOval(11.5, 13, 7.5, 10), pxiRect(0, 13, 24, 11));
+    pxiFill(b, pxiOval(11.5, 14.5, 11, 4), K.m, { base: 2, grad: 1.2 });
+    pxiFill(b, pxiOval(11.5, 14, 9.5, 2.5), K.m, { base: 1, lit: 0, dark: 0 });
+    pxiFill(b, dome, K.m, { sphere: [11.5, 12, 8.5, 10] });
+    pxiFill(b, pxiRect(4, 12, 16, 2), K.m, { base: 2, lit: 1, dark: 1 });
+  },
+  helm: function (b, K) {
+    const all = pxiOr(pxiRect(4, 3, 16, 19), pxiOval(12, 3.5, 8, 2));
+    pxiFill(b, all, K.m, { base: 3, lit: 1, dark: 1, shade: function (x, y, a, d, k) {
+      return k + (x < 8 ? 1 : x > 15 ? -1 : 0) + (y < 4 ? 1 : 0);
+    } });
+    b.hl(5, 10, 9, '#0d0b10'); b.hl(13, 18, 9, '#0d0b10');
+    b.hl(5, 10, 10, K.m[1]); b.hl(13, 18, 10, K.m[1]);
+    pxiFill(b, pxiRect(11, 3, 2, 19), K.brass, { base: 4, lit: 1, dark: 1 });
+    pxiFill(b, pxiRect(5, 12, 14, 2), K.brass, { base: 3, lit: 1, dark: 1 });
+    for (const p of [[15, 16], [17, 16], [15, 18], [17, 18], [16, 20]]) b.px(p[0], p[1], '#0d0b10');
+  },
+  barbute: function (b, K) {
+    const all = pxiOr(pxiOval(11.5, 10, 8.5, 9), pxiRect(3, 10, 17, 12));
+    pxiFill(b, all, K.m, { sphere: [11, 10, 10, 13], edges: true, lit: 1, dark: 1 });
+    const slot = pxiOr(pxiRect(6, 9, 12, 3), pxiRect(10, 9, 4, 13), pxiRect(9, 15, 6, 7));
+    pxiHole(b, slot);
+    pxiFill(b, pxiSub(pxiOr(pxiRect(5, 8, 14, 5), pxiRect(9, 8, 6, 14)), slot), K.m, { base: 4, lit: 1, dark: 1 });
+    pxiHole(b, slot);
+    b.rect(7, 10, 10, 1, '#0d0b10'); b.rect(11, 12, 2, 9, '#0d0b10');
+  },
+  visored: function (b, K) {
+    const skull = pxiOr(pxiOval(11.5, 9, 8.5, 8), pxiRect(3, 9, 17, 8));
+    pxiFill(b, skull, K.m, { sphere: [11, 8, 10, 12], edges: true, lit: 1, dark: 1 });
+    const visor = pxiPoly([[4, 7], [19, 7], [19, 12], [14, 17], [12, 19], [9, 17], [4, 12]]);
+    pxiFill(b, visor, K.m, { base: 3, lit: 2, dark: 2, shade: function (x, y, a, d, k) { return x === 11 || x === 12 ? k + 1 : k; } });
+    b.hl(6, 10, 10, '#0d0b10'); b.hl(13, 17, 10, '#0d0b10');
+    for (const p of [[9, 13], [11, 14], [13, 14], [15, 13]]) b.px(p[0], p[1], '#0d0b10');
+    pxiMail(b, pxiRect(4, 18, 16, 5), K.m, { base: 2 });
+    pxiRivet(b, 4, 9, K.brass); pxiRivet(b, 18, 9, K.brass);
+  },
+  /* ---- body armour ---- */
+  chainmail: function (b, K) {
+    const all = pxiPoly([[7, 2], [16, 2], [22, 5], [22, 11], [18, 11], [18, 22], [5, 22], [5, 11], [1, 11], [1, 5]]);
+    pxiMail(b, all, K.m, { base: 3 });
+    pxiHole(b, pxiOval(11.5, 2, 3, 2.2));
+    pxiFill(b, pxiRect(5, 21, 13, 2), K.m, { base: 2, lit: 1, dark: 1 });
+  },
+  brigandine: function (b, K) {
+    const all = pxiPoly([[6, 2], [9, 2], [11.5, 6], [14, 2], [17, 2], [20, 6], [19, 21], [4, 21], [3, 6]]);
+    pxiFill(b, all, K.red, { base: 3, grad: 1 });
+    for (let y = 8; y <= 19; y += 3) for (let x = 5; x <= 18; x += 3) {
+      if (pxiIn(all, x, y) && pxiIn(all, x + 1, y + 1)) pxiRivet(b, x, y, K.m);
+    }
+    pxiFill(b, pxiRect(4, 20, 16, 2), K.leather, { base: 3 });
+    pxiFill(b, pxiRect(10, 20, 4, 2), K.m, { base: 4 });
+  },
+  breastplate: function (b, K) {
+    const all = pxiPoly([[5, 2], [9, 3], [11.5, 5], [14, 3], [18, 2], [20, 7], [19, 14], [17, 19], [6, 19], [4, 14], [3, 7]]);
+    pxiFill(b, all, K.m, { sphere: [10.5, 8, 11, 13], lift: -0.5, edges: true, lit: 2, dark: 1, shade: function (x, y, a, d, k) {
+      return x === 11 || x === 12 ? k + (x === 11 ? 1 : -1) : k;
+    } });
+    pxiFill(b, pxiRect(6, 19, 12, 2), K.m, { base: 3, lit: 1, dark: 1 });
+    pxiFill(b, pxiRect(6, 21, 12, 2), K.m, { base: 2, lit: 1, dark: 1 });
+  },
+  halfplate: function (b, K) {
+    PXI_DRAW.breastplate(b, K);
+    for (const s of [-1, 1]) {
+      const cx = s < 0 ? 4 : 19;
+      pxiFill(b, pxiOval(cx, 5, 3.8, 3.4), K.m, { sphere: [cx - 0.5, 4.5, 4.2] });
+      pxiFill(b, pxiOval(cx, 8, 3.2, 2.2), K.m, { base: 2, lit: 2, dark: 1 });
+    }
+    pxiFill(b, pxiRect(5, 20, 5, 3), K.m, { base: 3, lit: 2, dark: 1 });
+    pxiFill(b, pxiRect(14, 20, 5, 3), K.m, { base: 2, lit: 2, dark: 1 });
+  },
+  plate: function (b, K) {
+    PXI_DRAW.breastplate(b, K);
+    pxiFill(b, pxiOval(11.5, 2.5, 5, 2.5), K.m, { base: 3, lit: 2, dark: 1 });
+    for (const s of [-1, 1]) {
+      const cx = s < 0 ? 3.5 : 19.5;
+      pxiFill(b, pxiRect(s < 0 ? 1 : 19, 8, 3, 13), K.m, { base: s < 0 ? 3 : 2, lit: 2, dark: 1, shade: function (x, y, a, d, k) { return y % 4 === 0 ? k - 1 : k; } });
+      pxiFill(b, pxiOval(cx, 5, 4, 4), K.m, { sphere: [cx - 0.5, 4.5, 4.4] });
+      pxiFill(b, pxiOval(cx, 8.5, 3.4, 1.6), K.m, { base: 2, lit: 2, dark: 1 });
+    }
+    pxiFill(b, pxiRect(6, 20, 5, 3), K.m, { base: 3, lit: 2, dark: 1 });
+    pxiFill(b, pxiRect(13, 20, 5, 3), K.m, { base: 2, lit: 2, dark: 1 });
+  },
+  /* ---- hands ---- */
+  gloves: function (b, K) {
+    const hand = pxiOr(pxiRect(7, 4, 10, 11), pxiOval(12, 4.5, 5, 2.5), pxiPoly([[7, 9], [3, 12], [4, 15], [8, 14]]));
+    pxiFill(b, hand, K.leather, { base: 3, grad: 1, shade: function (x, y, a, d, k) { return y < 9 && (x === 9 || x === 12 || x === 15) ? k - 2 : k; } });
+    pxiFill(b, pxiRect(6, 15, 12, 7), K.leather, { base: 2, grad: 1 });
+    pxiFill(b, pxiRect(7, 9, 10, 3), K.m, { base: 3, lit: 2, dark: 1 });
+    for (const x of [8, 11, 14]) pxiRivet(b, x, 10, K.m);
+    pxiFill(b, pxiRect(6, 17, 12, 2), K.m, { base: 3, lit: 1, dark: 1 });
+  },
+  gauntlets: function (b, K) {
+    const hand = pxiOr(pxiRect(7, 4, 10, 11), pxiOval(12, 4.5, 5, 2.5), pxiPoly([[7, 9], [3, 12], [4, 15], [8, 14]]));
+    pxiMail(b, hand, K.m, { base: 3 });
+    for (const x of [9, 12, 15]) b.vl(x, 3, 8, K.m[1]);
+    pxiFill(b, pxiRect(6, 15, 12, 7), K.leather, { base: 3, grad: 1 });
+    pxiFill(b, pxiRect(6, 15, 12, 2), K.m, { base: 2, lit: 1, dark: 1 });
+  },
+  plategaunt: function (b, K) {
+    const fingers = pxiOr(pxiRect(7, 3, 10, 7), pxiOval(12, 3.5, 5, 2));
+    pxiFill(b, fingers, K.m, { base: 3, lit: 2, dark: 1, shade: function (x, y, a, d, k) {
+      if (x === 9 || x === 12 || x === 15) return k - 2;
+      return y % 2 === 1 ? k + 1 : k;
+    } });
+    pxiFill(b, pxiPoly([[7, 10], [2, 11], [2, 14], [8, 14]]), K.m, { base: 3, lit: 2, dark: 1 });
+    pxiFill(b, pxiRect(6, 10, 12, 5), K.m, { base: 3, grad: 1, lit: 2, dark: 1 });
+    b.hl(6, 17, 10, K.m[1]);
+    pxiFill(b, pxiPoly([[6, 15], [18, 15], [21, 22], [3, 22]]), K.m, { base: 3, grad: 1.2, lit: 2, dark: 1 });
+    b.hl(5, 18, 15, K.m[1]);
+  },
+  artgaunt: function (b, K) {
+    PXI_DRAW.plategaunt(b, K);
+    for (const y of [17, 19]) b.hl(5, 19, y, K.m[1]);
+    for (const x of [8, 11, 14]) { b.px(x, 10, K.m[5]); b.px(x, 9, K.m[4]); }
+    pxiFill(b, pxiRect(4, 21, 16, 2), K.brass, { base: 4, lit: 1, dark: 1 });
+  },
+  /* ---- feet ---- */
+  boots: function (b, K) {
+    const boot = pxiOr(pxiRect(6, 2, 8, 15), pxiPoly([[6, 14], [17, 14], [21, 17], [21, 20], [6, 20]]));
+    pxiFill(b, boot, K.leather, { base: 3, grad: 1 });
+    pxiFill(b, pxiRect(5, 20, 17, 2), K.dark, { base: 1, lit: 1, dark: 0 });
+    pxiFill(b, pxiPoly([[16, 14], [18, 14], [21, 17], [21, 20], [16, 20]]), K.m, { base: 3, lit: 2, dark: 1 });
+    for (const y of [6, 11]) { pxiFill(b, pxiRect(6, y, 8, 2), K.m, { base: 3, lit: 1, dark: 1 }); b.px(12, y, K.m[5]); }
+  },
+  sabatons: function (b, K) {
+    const boot = pxiOr(pxiRect(6, 2, 8, 15), pxiPoly([[6, 14], [17, 14], [21, 17], [21, 20], [6, 20]]));
+    pxiMail(b, boot, K.m, { base: 3 });
+    pxiFill(b, pxiRect(5, 20, 17, 2), K.dark, { base: 1, lit: 1, dark: 0 });
+    pxiFill(b, pxiRect(6, 2, 8, 2), K.leather, { base: 3 });
+  },
+  greaves: function (b, K) {
+    pxiFill(b, pxiPoly([[6, 14], [17, 14], [21, 17], [21, 20], [6, 20]]), K.leather, { base: 3, grad: 1 });
+    pxiFill(b, pxiRect(5, 20, 17, 2), K.dark, { base: 1, lit: 1, dark: 0 });
+    const shin = pxiOr(pxiRect(6, 4, 9, 12), pxiOval(10.5, 15, 4.5, 2));
+    pxiFill(b, shin, K.m, { base: 3, lit: 2, dark: 1, shade: function (x, y, a, d, k) { return k + (x < 9 ? 1 : x > 12 ? -1 : 0); } });
+    pxiFill(b, pxiOval(10.5, 3, 5, 3), K.m, { sphere: [9.5, 2.5, 5.5] });
+  },
+  knightsabatons: function (b, K) {
+    const foot = pxiPoly([[6, 12], [12, 12], [17, 15], [23, 18], [23, 19], [6, 21]]);
+    pxiFill(b, foot, K.m, { base: 3, lit: 2, dark: 1, shade: function (x, y, a, d, k) { return x > 7 && (x - 8) % 3 === 0 ? k - 1 : k; } });
+    pxiFill(b, pxiRect(6, 2, 7, 11), K.m, { base: 3, lit: 2, dark: 1, shade: function (x, y, a, d, k) { return k + (x < 8 ? 1 : x > 10 ? -1 : 0); } });
+    pxiFill(b, pxiOval(9.5, 11.5, 4, 2.2), K.m, { sphere: [8.5, 11, 4.5] });
+    pxiFill(b, pxiRect(5, 21, 13, 1), K.dark, { base: 1, lit: 0, dark: 0 });
+  },
+  /* ---- shot ---- */
+  arrowheads: function (b, K) {
+    for (const o of [[-7, -7], [0, 0], [7, 7]]) {
+      const s = o[0] - o[1], c = o[0] + o[1];
+      pxiHaft(b, -6 + s, 1 + s, c - 1, c, K.wood, 41);
+      pxiPlateAD(b, [[1 + s, c - 0.5], [5 + s, c - 3.5], [11 + s, c - 0.5], [5 + s, c + 3]], K.m, { ring: false });
+    }
+  },
+  broadheads: function (b, K) {
+    for (const o of [[-4, -4], [5, 5]]) {
+      const s = o[0] - o[1], c = o[0] + o[1];
+      pxiHaft(b, -10 + s, 0 + s, c - 1, c, K.wood, 42);
+      pxiPlateAD(b, [[0 + s, c - 1], [2 + s, c - 6], [12 + s, c - 0.5], [2 + s, c + 5], [0 + s, c + 1]], K.m, { ring: false });
+    }
+  },
+  bodkin: function (b, K) {
+    for (const o of [[-6, -6], [0, 0], [6, 6]]) {
+      const s = o[0] - o[1], c = o[0] + o[1];
+      pxiHaft(b, -8 + s, 0 + s, c - 1, c, K.wood, 43);
+      pxiPlateAD(b, [[0 + s, c - 1.5], [12 + s, c - 0.5], [0 + s, c + 1]], K.m, { ring: false });
+    }
+  },
+  bolts: function (b, K) {
+    pxiHaft(b, -17, 10, -1, 0, K.wood, 44);
+    pxiPlateAD(b, [[9, -2.5], [19, -0.5], [9, 2]], K.m, { ring: false });
+    pxiFill(b, pxiPolyAD([[-19, -4], [-13, -1.5], [-13, 1], [-19, 3.5]]), PXP.paper, { base: 4 });
+    // the second, crossing it
+    pxiFill(b, pxiShape(function (t) { t.line(5, 4, 18, 17, '#fff'); t.line(6, 4, 19, 17, '#fff'); }), K.wood, { base: 2 });
+    pxiFill(b, pxiPoly([[2, 1], [7, 4], [5, 7], [1, 3]]), K.m, { base: 3 });
+    pxiFill(b, pxiPoly([[17, 18], [21, 16], [22, 21], [20, 22]]), PXP.paper, { base: 4 });
+  },
+  crossbowmech: function (b, K) {
+    pxiFill(b, pxiRect(10, 4, 4, 19), K.wood, { base: 2, grad: 1 });
+    const prod = pxiShape(function (t) {
+      for (let x = 1; x <= 22; x++) { const y = Math.round(6 + Math.pow((x - 11.5) / 10.5, 2) * 4); t.rect(x, y - 1, 1, 3, '#fff'); }
+    });
+    pxiFill(b, prod, K.m, { base: 3, lit: 2, dark: 1 });
+    b.line(1, 11, 11, 13, PXP.paper[3]); b.line(22, 11, 12, 13, PXP.paper[3]);
+    pxiFill(b, pxiOval(12, 13, 2.2, 2.2), K.m, { sphere: [12, 13, 2.6] });
+    pxiFill(b, pxiPoly([[12, 16], [14, 16], [15, 21], [13, 21]]), K.m, { base: 3, lit: 2, dark: 1 });
+    pxiRivet(b, 10, 8, K.m);
+  },
+  /* ---- tools ---- */
+  pickaxe: function (b, K) {
+    pxiHaft(b, -21, 14, -1, 0, K.wood, 51);
+    const head = pxiShape(function (t) {
+      for (let dd = -10; dd <= 10; dd++) {
+        const a = 14 - Math.round(dd * dd / 16), w = Math.abs(dd) > 8 ? 1 : Math.abs(dd) > 5 ? 2 : 3;
+        for (let k = 0; k < w; k++) { const p = pxiP(a + k, dd); t.px(Math.floor(p[0]), Math.floor(p[1]), '#fff'); }
+      }
+    });
+    pxiFill(b, pxiOr(head, pxiDiag(12, 17, -1, 1)), K.m, { base: 3, lit: 2, dark: 1 });
+    pxiBar(b, 11, 12, -2, 1, K.m, 2);
+  },
+  woodaxe: function (b, K) {
+    pxiHafted(b, K, { haft: [-21, 16, -1, 0], seed: 52, head: function (b, K) {
+      pxiPlateAD(b, [[12, 2], [17, 2], [17, -2], [18, -9], [9, -9], [12, -2]], K.m);
+      pxiFill(b, pxiDiag(12, 16, 1, 3), K.m, { base: 2 });
+    } });
+  },
+  hammer: function (b, K) {
+    pxiHaft(b, -21, 12, -1, 0, K.wood, 53);
+    pxiFill(b, pxiDiag(10, 14, -5, 2), K.m, { base: 3, lit: 2, dark: 1 });
+    pxiFill(b, pxiDiag(9, 15, -8, -6), K.m, { base: 3, lit: 2, dark: 1 });
+    pxiFill(b, pxiPolyAD([[10, 2], [14, 2], [13, 5], [9, 10], [7, 9.5], [10, 5]]), K.m, { base: 3, lit: 2, dark: 1 });
+    b.px.apply(b, pxiP(11, 6).concat([PXP.out])); b.px.apply(b, pxiP(10, 7).concat([PXP.out]));
+  },
+  chisels: function (b, K) {
+    for (const c of [[5, 0], [11, 1], [17, 0]]) {
+      const x = c[0];
+      pxiFill(b, pxiRect(x - 1, 2 + c[1], 3, 9), K.wood, { base: 2, grad: 1 });
+      pxiFill(b, pxiRect(x - 1, 11 + c[1], 3, 1), K.brass, { base: 4, lit: 0, dark: 0 });
+      pxiFill(b, pxiPoly([[x - 0.5, 12 + c[1]], [x + 1.5, 12 + c[1]], [x + 2, 21 + c[1]], [x - 1, 21 + c[1]]]), K.m, { base: 3, lit: 2, dark: 1 });
+    }
+  },
+  miningpick: function (b, K) {
+    pxiHaft(b, -21, 13, -1, 0, K.wood, 54);
+    const head = pxiShape(function (t) {
+      for (let dd = -11; dd <= 4; dd++) {
+        const a = 14 - Math.round(dd < 0 ? dd * dd / 16 : 0), w = dd < -9 ? 1 : dd < -6 ? 2 : 3;
+        for (let k = 0; k < w; k++) { const p = pxiP(a + k, dd); t.px(Math.floor(p[0]), Math.floor(p[1]), '#fff'); }
+      }
+    });
+    pxiFill(b, pxiOr(head, pxiDiag(12, 18, 1, 5)), K.m, { base: 3, lit: 2, dark: 1 });
+    pxiBar(b, 11, 12, -2, 1, K.m, 2);
+  },
+  sickle: function (b, K) {
+    pxiFill(b, pxiPoly([[3, 20], [7, 16], [9, 18], [5, 22]]), K.wood, { base: 2, grad: 1 });
+    const blade = pxiSub(pxiOval(13, 10, 9, 8.5), pxiOval(14.5, 12, 7.5, 7.5));
+    pxiFill(b, pxiSub(blade, pxiRect(0, 13, 10, 11)), K.m, { base: 3, lit: 2, dark: 1 });
+    pxiFill(b, pxiPoly([[7, 15], [9, 13], [10, 15], [8, 17]]), K.m, { base: 2 });
+  },
+  /* ---- farm ---- */
+  hoe: function (b, K) {
+    pxiHaft(b, -21, 15, -1, 0, K.wood, 61);
+    pxiFill(b, pxiDiag(13, 16, -4, 0), K.m, { base: 2, lit: 2, dark: 1 });
+    pxiPlateAD(b, [[8, -4], [16, -4], [15, -10], [7, -11]], K.m, { grad: 0.8 });
+  },
+  scythe: function (b, K) {
+    pxiHaft(b, -21, 17, -1, 0, K.wood, 62);
+    pxiFill(b, pxiDiag(-6, -3, 1, 5), K.wood, { base: 3 });
+    const blade = pxiShape(function (t) {
+      for (let x = 1; x <= 19; x++) {
+        const y = 2 + Math.round(Math.pow((19 - x) / 18, 2) * 5);
+        const w = x < 6 ? 1 : x < 13 ? 2 : 3;
+        t.rect(x, y, 1, w, '#fff');
+      }
+    });
+    pxiFill(b, blade, K.m, { base: 3, lit: 2, dark: 1 });
+  },
+  plowblade: function (b, K) {
+    const all = pxiPoly([[1, 19], [9, 5], [20, 2], [22, 6], [19, 16], [10, 21]]);
+    pxiFill(b, all, K.m, { base: 2, ring: true, grad: 1.3, lit: 3 });
+    for (const p of [[12, 9], [16, 8], [14, 14]]) { b.px(p[0], p[1], '#0d0b10'); b.px(p[0] + 1, p[1] + 1, K.m[4]); }
+  },
+  pitchfork: function (b, K) {
+    pxiHaft(b, -21, 7, -1, 0, K.wood, 63);
+    pxiFill(b, pxiDiag(7, 9, -5, 5), K.m, { base: 3, lit: 1, dark: 1 });
+    for (const dd of [-5, 0, 4]) pxiFill(b, pxiDiag(9, dd === 0 ? 21 : 19, dd - (dd === 4 ? 0 : 1), dd + (dd === -5 ? 0 : 0)), K.m, { base: 3, lit: 2, dark: 1 });
+  },
+  horseshoes: function (b, K) {
+    const shoe = function (cx, cy) {
+      return pxiSub(pxiSub(pxiOval(cx, cy, 6.5, 7), pxiOval(cx, cy + 0.5, 3.6, 4.4)), pxiRect(cx - 2.5, cy + 2, 5, 8));
+    };
+    const s1 = shoe(8, 9), s2 = shoe(15.5, 14);
+    pxiFill(b, s1, K.m, { base: 2, lit: 2, dark: 1 });
+    pxiHole(b, pxiGrow(s2));
+    pxiFill(b, s2, K.m, { base: 3, lit: 2, dark: 1 });
+    for (const p of [[3, 8], [4, 12], [12, 6], [10, 13], [11, 17], [20, 13], [21, 17], [13, 11]]) if (b.on(p[0], p[1])) b.px(p[0], p[1], K.m[0]);
+  },
+  /* ---- kitchen ---- */
+  cookknife: function (b, K) {
+    pxiFill(b, pxiPolyAD([[-3, -1], [17, -1], [19, 0], [14, 3], [-3, 4]]), K.m, { base: 3, lit: 2, dark: 1, shade: function (x, y, a, d, k, L, D) { return D ? k + 2 : k; } });
+    pxiBar(b, -5, -4, -1, 4, K.m, 2);
+    pxiHaft(b, -19, -6, -1, 1, K.wood, 71);
+    for (const a of [-8, -14]) b.px.apply(b, pxiP(a + 1, 0).concat([K.brass[5]]));
+  },
+  cleaver: function (b, K) {
+    pxiFill(b, pxiPolyAD([[-2, -1], [17, -1], [17, 8], [-2, 8]]), K.m, { base: 2, grad: 1, ring: true, lit: 3, dark: 1 });
+    pxiHole(b, pxiOval.apply(null, pxiP(13, 1.5).concat([1.1, 1.1])));
+    pxiHaft(b, -18, -3, -1, 1, K.wood, 72);
+    for (const a of [-7, -13]) b.px.apply(b, pxiP(a + 1, 0).concat([K.brass[5]]));
+  },
+  pan: function (b, K) {
+    pxiFill(b, pxiDiag(-21, -6, -1, 0), K.m, { base: 3 });
+    pxiHole(b, pxiOval.apply(null, pxiP(-18, 0).concat([0.8, 0.8])));
+    pxiFill(b, pxiOval(14, 10, 9, 8), K.m, { base: 3, lit: 2, dark: 2 });
+    pxiFill(b, pxiOval(14, 10.5, 6.8, 5.8), K.m, { base: 1, grad: 0.7, lit: -1, dark: -1 });
+    b.px(11, 8, K.m[3]); b.px(12, 8, K.m[2]);
+  },
+  cauldron: function (b, K) {
+    b.line(4, 9, 7, 2, K.m[2]); b.line(7, 2, 16, 2, K.m[4]); b.line(16, 2, 19, 9, K.m[1]);
+    pxiFill(b, pxiOval(11.5, 14.5, 10, 7.5), K.m, { sphere: [9.5, 12, 11.5, 9], lift: -0.3 });
+    pxiFill(b, pxiOval(11.5, 9, 9, 2.5), K.m, { base: 3, lit: 2, dark: 1 });
+    pxiFill(b, pxiOval(11.5, 9, 7, 1.5), PXI_DARK, { base: 0, lit: 0, dark: 0 });
+    for (const x of [5, 17]) pxiFill(b, pxiRect(x, 20, 2, 3), K.m, { base: 2 });
+  },
+  firetools: function (b, K) {
+    for (const t of [[5, 'poker'], [11, 'shovel'], [17, 'tongs']]) {
+      const x = t[0];
+      pxiFill(b, pxiSub(pxiOval(x + 0.5, 3, 2.2, 2.2), pxiOval(x + 0.5, 3, 1, 1)), K.m, { base: 3, lit: 2, dark: 1 });
+      if (t[1] === 'tongs') {
+        b.vl(x - 1, 5, 21, K.m[4]); b.vl(x + 1, 5, 21, K.m[2]);
+        b.px(x, 5, K.m[3]); b.px(x - 2, 21, K.m[4]); b.px(x + 2, 21, K.m[2]);
+      } else {
+        pxiFill(b, pxiRect(x, 5, 2, 13), K.m, { base: 3, lit: 1, dark: 1 });
+        if (t[1] === 'poker') pxiFill(b, pxiPoly([[x, 17], [x + 2, 17], [x + 2, 22], [x - 2, 20], [x - 1, 19], [x, 20]]), K.m, { base: 3, lit: 2, dark: 1 });
+        else pxiFill(b, pxiPoly([[x - 2, 17], [x + 4, 17], [x + 4, 22], [x - 2, 22]]), K.m, { base: 3, lit: 2, dark: 1 });
+      }
+    }
+  },
+  /* ---- specialty ---- */
+  manacles: function (b, K) {
+    for (const c of [[6, 15], [17.5, 15]]) {
+      pxiFill(b, pxiSub(pxiOval(c[0], c[1], 5, 5), pxiOval(c[0], c[1], 2.7, 2.7)), K.m, { base: 3, lit: 2, dark: 1 });
+      pxiRivet(b, Math.round(c[0]) - 1, c[1] - 5, K.m);
+    }
+    for (const l of [[8, 4], [11, 3], [14, 4]]) pxiFill(b, pxiSub(pxiOval(l[0] + 0.5, l[1] + 1, 2, 1.6), pxiRect(l[0], l[1] + 1, 1, 1)), K.m, { base: 3, lit: 1, dark: 1 });
+  },
+  gatework: function (b, K) {
+    const frame = pxiSub(pxiRect(1, 4, 22, 19), pxiRect(3, 6, 18, 15));
+    pxiFill(b, frame, K.m, { base: 2, lit: 2, dark: 1 });
+    for (const x of [6, 11, 16]) {
+      pxiFill(b, pxiRect(x, 2, 2, 19), K.m, { base: 3, lit: 1, dark: 1 });
+      pxiFill(b, pxiPoly([[x - 1, 3], [x + 1, 0], [x + 3, 3]]), K.m, { base: 4, lit: 1, dark: 1 });
+    }
+    for (const c of [[4.5, 12], [9.5, 12], [14.5, 12], [19.5, 12]]) {
+      pxiFill(b, pxiSub(pxiOval(c[0], c[1], 2, 2.6), pxiOval(c[0], c[1], 0.8, 1.3)), K.m, { base: 3, lit: 2, dark: 1 });
+    }
+  },
+  lockbox: function (b, K) {
+    pxiFill(b, pxiRect(2, 9, 20, 13), K.m, { base: 2, grad: 1, lit: 2, dark: 1 });
+    pxiFill(b, pxiOr(pxiRect(2, 4, 20, 5), pxiOval(12, 4.5, 10, 2)), K.m, { base: 3, grad: 1, lit: 2, dark: 1 });
+    for (const x of [4, 18]) pxiFill(b, pxiRect(x, 3, 2, 19), K.m, { base: 4, lit: 1, dark: 1 });
+    pxiFill(b, pxiRect(9, 8, 6, 6), K.brass, { base: 4, lit: 1, dark: 1 });
+    b.px(11, 10, '#0d0b10'); b.px(12, 10, '#0d0b10'); b.px(11, 11, '#0d0b10'); b.px(11, 12, '#0d0b10');
+    b.hl(2, 21, 9, K.m[0]);
+  },
+  ironcrown: function (b, K) {
+    pxiFill(b, pxiRect(2, 13, 20, 7), K.m, { base: 3, grad: 1, lit: 2, dark: 1 });
+    for (const x of [3, 8, 13, 18]) {
+      pxiFill(b, pxiPoly([[x - 1, 13], [x + 1.5, 6], [x + 4, 13]]), K.m, { base: 3, lit: 2, dark: 1 });
+      pxiFill(b, pxiOval(x + 1.5, 5.5, 1.3, 1.3), K.m, { sphere: [x + 1.5, 5.5, 1.6] });
+    }
+    for (const x of [5, 11, 17]) { b.rect(x, 15, 2, 2, PXP.cloth.red[4]); b.px(x, 15, '#f0a088'); }
+    b.hl(2, 21, 19, K.m[1]);
+  },
+  ceremonial: function (b, K) {
+    pxiHaft(b, -21, 8, -1, 0, K.m, 81);
+    for (const a of [-14, -4, 6]) pxiBar(b, a, a + 1, -2, 1, K.brass, 4);
+    const p = pxiP(12, 0);
+    pxiFill(b, pxiOval(p[0], p[1], 4.4, 4.4), K.m, { sphere: [p[0], p[1], 4.8] });
+    b.px(Math.floor(p[0]), Math.floor(p[1]), PXP.cloth.red[5]);
+    pxiFill(b, pxiOr(pxiDiag(16, 21, -1, 0), pxiDiag(18, 19, -3, 2)), K.brass, { base: 4, lit: 1, dark: 1 });
+    pxiFill(b, pxiPolyAD([[-3, 1], [-1, 1], [-4, 8], [-7, 7]]), PXP.cloth.red, { base: 4 });
+  },
+  /* ---- the named pieces ---- */
+  embercleaver: function (b, K) {
+    pxiFill(b, pxiPolyAD([[-3, -2], [16, -2], [19, 2], [17, 6], [19, 9], [-3, 9]]), K.m, { base: 2, grad: 1.2, ring: true, lit: 3, dark: 1 });
+    pxiFill(b, pxiPolyAD([[-1, 7], [15, 7], [15, 8], [-1, 8]]), PXP.fire, { base: 4, lit: 1, dark: 0 });
+    pxiHaft(b, -19, -4, -1, 1, K.wood, 91);
+    for (const a of [-8, -14]) b.px.apply(b, pxiP(a + 1, 0).concat([K.brass[5]]));
+    pxiBar(b, -5, -4, -2, 2, K.brass, 4);
+  },
+  deepvein: function (b, K) {
+    pxiHaft(b, -21, 13, -1, 0, K.wood, 92);
+    const head = pxiShape(function (t) {
+      for (let dd = -12; dd <= 7; dd++) {
+        const a = 15 - Math.round(dd < 0 ? dd * dd / 20 : dd * dd / 8);
+        const w = dd < -10 || dd > 5 ? 1 : dd < -7 || dd > 3 ? 2 : 3;
+        for (let k = 0; k < w; k++) { const p = pxiP(a + k, dd); t.px(Math.floor(p[0]), Math.floor(p[1]), '#fff'); }
+      }
+    });
+    pxiFill(b, pxiOr(head, pxiDiag(12, 18, -1, 1)), K.m, { base: 3, lit: 2, dark: 1 });
+    pxiBar(b, 10, 11, -2, 1, K.brass, 4);
+  },
+  harvestmoon: function (b, K) {
+    pxiFill(b, pxiPoly([[2, 21], [6, 16], [8, 18], [4, 23]]), K.wood, { base: 2, grad: 1 });
+    pxiFill(b, pxiRect(6, 16, 3, 2), K.brass, { base: 4 });
+    const blade = pxiSub(pxiOval(12.5, 10.5, 10, 9.5), pxiOval(15, 12.5, 8.2, 8.2));
+    pxiFill(b, pxiSub(blade, pxiRect(0, 15, 9, 9)), K.m, { base: 3, lit: 2, dark: 1, ring: true });
+  },
+  thornwatch: function (b, K) {
+    pxiHafted(b, K, { haft: [-21, 7, -1, 0], seed: 94, head: function (b, K) {
+      pxiPlateAD(b, [[8, 0], [12, -4], [17, -3], [21, 0], [17, 3], [12, 4]], K.m, { ring: false });
+      pxiPlateAD(b, [[7, -1], [7, -5], [9, -7], [9, -3]], K.m, { ring: false });
+      pxiPlateAD(b, [[7, 1], [7, 5], [9, 7], [9, 3]], K.m, { ring: false });
+      pxiBar(b, 3, 7, -1, 1, K.m, 2);
+      pxiBar(b, 4, 4, -1, 1, K.brass, 4);
+    } });
+  },
+  gatewarden: function (b, K) {
+    const all = pxiOr(pxiRect(3, 5, 18, 18), pxiRect(3, 2, 4, 3), pxiRect(10, 2, 4, 3), pxiRect(17, 2, 4, 3));
+    pxiFill(b, all, K.m, { base: 2, grad: 1.2, lit: 2, dark: 1 });
+    pxiFill(b, pxiEdgeOf(all, 1), K.m, { base: 4, lit: 1, dark: 2 });
+    pxiFill(b, pxiPoly([[12, 8], [16, 12], [12, 18], [8, 12]]), K.m, { sphere: [11, 11.5, 5], edges: true, lit: 1, dark: 1 });
+    for (const p of [[5, 7], [17, 7], [5, 19], [17, 19]]) pxiRivet(b, p[0], p[1], K.brass);
+  },
+  whisperfang: function (b, K) {
+    const c = function (a) { return Math.floor(Math.max(0, a + 2) * Math.max(0, a + 2) / 90); };
+    pxiFill(b, pxiDiag(-3, 18, function (a) { return c(a) - 1; }, function (a) { return c(a) + (a < 6 ? 2 : a < 13 ? 1 : 0); }), K.m, { base: 3, lit: 2, dark: 1 });
+    pxiBar(b, -5, -4, -5, 3, K.m, 2);
+    pxiFill(b, pxiDiag(-4, -1, -6, -5), K.m, { base: 3 });
+    pxiGrip(b, -13, -6, -1, 1, K.dark, 2);
+    pxiKnob(b, pxiP(-15.5, 0)[0], pxiP(-15.5, 0)[1], 1.8, K.m, 3);
+  },
+  vowkeeper: function (b, K) {
+    pxiSword(b, K, { base: -4, tip: 20, fuller: [-3, 13],
+      lo: function (a) { return a <= 16 ? -1 : 0; }, hi: function (a) { return a <= 18 ? 1 : 0; },
+      guard: [-6, -5, -8, 8], guardR: K.brass, grip: [-15, -7, -1, 1], gripR: PXP.cloth.red, wrap: 2,
+      pommel: [-17.5, 2], pommelR: K.brass,
+      more: function (b, K) {
+        b.px.apply(b, pxiP(-4, -8).concat([K.brass[5]]));
+        b.px.apply(b, pxiP(-4, 8).concat([K.brass[2]]));
+        const g = pxiP(-17.5, 0); b.px(Math.floor(g[0]), Math.floor(g[1]), PXP.cloth.red[5]);
+      } });
+  },
+  aegis: function (b, K) {
+    const all = pxiPoly([[6, 3], [9, 4], [11.5, 6], [14, 4], [17, 3], [19, 8], [17, 14], [15, 18], [16, 21], [7, 21], [8, 18], [6, 14], [4, 8]]);
+    pxiFill(b, all, K.m, { sphere: [10.5, 9, 11, 13], edges: true, lit: 2, dark: 1 });
+    for (const cx of [3.5, 19.5]) pxiFill(b, pxiOval(cx, 5, 3.6, 3.6), K.m, { sphere: [cx - 0.5, 4.5, 4] });
+    pxiFill(b, pxiPoly([[11.5, 9], [14, 11.5], [11.5, 15], [9, 11.5]]), K.brass, { base: 4, lit: 1, dark: 1 });
+    b.px(11, 11, PXP.cloth.red[5]); b.px(12, 12, PXP.cloth.red[3]);
+  },
+  /* ---- raw metal ---- */
+  ingot: function (b, K) {
+    pxiFill(b, pxiPoly([[2, 13], [5, 8], [19, 8], [22, 13]]), K.m, { base: 5, lit: 1, dark: 1 });
+    pxiFill(b, pxiPoly([[2, 13], [22, 13], [21, 19], [3, 19]]), K.m, { base: 2, grad: 1, lit: 1, dark: 1 });
+    pxiFill(b, pxiPoly([[5, 9], [19, 9], [20, 12], [4, 12]]), K.m, { base: 4, lit: 1, dark: 0 });
+    b.hl(7, 10, 10, K.m[5]);
+  },
+  ore: function (b, K) {
+    const rock = pxiOr(pxiOval(10, 13, 8, 7), pxiOval(16, 15, 6, 5.5), pxiOval(7, 17, 5, 4));
+    pxiFill(b, rock, PXP.stoneB, { base: 3, grad: 1.2, ring: true });
+    for (const p of [[7, 10], [8, 11], [13, 9], [14, 10], [15, 14], [16, 15], [10, 16], [18, 17], [6, 15], [11, 12]]) {
+      b.px(p[0], p[1], K.m[4]); b.px(p[0] + 1, p[1], K.m[2]);
+    }
+    b.px(13, 9, K.m[5]); b.px(7, 10, K.m[5]);
+  }
+});
+
+/* ---------- menu art: people, 32 by 32 ----------------------------------
+   A head-and-shoulders portrait, in the same light as the shop: from the
+   upper left, warm, the shadows leaning cool. The trade is the costume -
+   the hat, the coat, the plate - so a farmer reads as a farmer before the
+   name does. Within a trade each person is their own: skin, hair, the shape
+   of the face, age, a beard or not, read off who they are and so the same
+   every time they are drawn. */
+const PXF_HAIR = ['#1e1714', '#2e2119', '#3f2c1e', '#5a3f28', '#6e3f24', '#8a4a26', '#a8834a', '#7a6a58'];
+const PXF_SKINS = ['light', 'fair', 'tan', 'medium', 'brown', 'dark', 'deep'];
+const PXF_EYES = ['#2a1d16', '#3a2a1c', '#2c3c4e', '#34442c'];
+/* What can vary within a trade: hair styles that suit it, whether a beard
+   is likely, how old its people tend to be. */
+const PXF_TRADE = {
+  adventurer: { styles: ['messy', 'short', 'long', 'tied'], beard: 0.35, old: 0.1 },
+  soldier: { styles: ['short'], beard: 0.3, old: 0.15 },
+  knight: { styles: ['short'], beard: 0.4, old: 0.2 },
+  mercenary: { styles: ['short', 'shaved', 'tied'], beard: 0.55, old: 0.2 },
+  rogue: { styles: ['short'], beard: 0.2, old: 0.1 },
+  traveler: { styles: ['short', 'long', 'tied'], beard: 0.45, old: 0.3 },
+  hunter: { styles: ['short', 'tied', 'long'], beard: 0.45, old: 0.25 },
+  guard: { styles: ['short'], beard: 0.4, old: 0.2 },
+  militia: { styles: ['short', 'messy'], beard: 0.35, old: 0.2 },
+  cleric: { styles: ['short'], beard: 0.25, old: 0.4 },
+  scout: { styles: ['short', 'tied', 'messy'], beard: 0.25, old: 0.1 },
+  farmer: { styles: ['short', 'messy', 'tied'], beard: 0.45, old: 0.35 },
+  miner: { styles: ['short'], beard: 0.6, old: 0.25 },
+  laborer: { styles: ['short', 'messy', 'shaved'], beard: 0.4, old: 0.25 },
+  craftsman: { styles: ['short', 'tied'], beard: 0.45, old: 0.3 },
+  cook: { styles: ['short'], beard: 0.3, old: 0.3 },
+  merchant: { styles: ['short'], beard: 0.5, old: 0.35 },
+  noble: { styles: ['long', 'short', 'bun'], beard: 0.3, old: 0.3 },
+  collector: { styles: ['long', 'short', 'bald'], beard: 0.6, old: 0.75 }
+};
+function pxfHash(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+/* One person's look: the trade's costume, and the rest theirs. With no
+   `who` it is the trade's own face, as the shop scene draws it. */
+function pxfLook(typeId, who) {
+  const spec = PX_FOLK[typeId] || PX_FOLK.traveler;
+  const trade = PXF_TRADE[typeId] || PXF_TRADE.traveler;
+  const look = Object.assign({ type: typeId, face: 'oval', eye: PXF_EYES[0], age: 1, mouth: 0, mark: null }, spec);
+  look.style = spec.style || 'short';
+  if (who == null || who === '') return look;
+  const h = pxfHash(typeId + '|' + String(who));
+  const r = function (k) { return ((h >>> (k * 3)) & 1023) / 1024 * 0.5 + pxHash(h & 65535, k, 77) * 0.5; };
+  look.skin = PXF_SKINS[Math.floor(r(1) * PXF_SKINS.length)];
+  look.age = r(2) < trade.old ? 2 : r(3) < 0.3 ? 0 : 1;
+  const hair = PXF_HAIR[Math.floor(r(4) * PXF_HAIR.length)];
+  look.hair = look.age === 2 ? (r(5) < 0.5 ? '#8f8c90' : '#c4c0b8') : hair;
+  look.style = trade.styles[Math.floor(r(6) * trade.styles.length)];
+  if (look.age === 2 && r(7) < 0.35 && look.style === 'short') look.style = 'bald';
+  look.beard = r(8) < trade.beard && look.age > 0 ? look.hair : null;
+  look.beardKind = r(9) < 0.4 ? 'full' : r(9) < 0.7 ? 'short' : 'moustache';
+  if (typeId === 'collector' && look.beard) look.beardKind = 'long';
+  look.face = ['oval', 'square', 'round', 'long'][Math.floor(r(10) * 4)];
+  look.eye = PXF_EYES[Math.floor(r(11) * PXF_EYES.length)];
+  look.mouth = r(12) < 0.4 ? 1 : 0;
+  look.mark = r(13) < 0.12 ? 'scar' : r(13) < 0.24 ? 'freckles' : r(13) < 0.32 ? 'earring' : null;
+  if (spec.patch && r(14) < 0.5) look.patch = false;
+  if (typeId === 'knight') look.plume = ['#b8342a', '#2f5d8a', '#e6d8b8', '#3c632a'][Math.floor(r(15) * 4)];
+  return look;
+}
+PX_SKIN.deep = PX_SKIN.deep || '#6e4228';
+
+/* The half-width of a face at each row, from the crown (6) to the chin. */
+function pxfFaceRows(shape) {
+  const base = { 5: 4, 6: 5, 7: 6, 8: 6, 9: 6, 10: 6, 11: 6, 12: 6, 13: 6, 14: 6, 15: 6, 16: 5.5, 17: 5, 18: 4, 19: 3 };
+  if (shape === 'square') { base[16] = 6; base[17] = 5.5; base[18] = 5; base[19] = 4; }
+  if (shape === 'round') { base[15] = 6.5; base[16] = 6; base[17] = 5.5; base[18] = 4.5; base[19] = 3; }
+  if (shape === 'long') { base[18] = 4.5; base[19] = 3.5; base[20] = 2.5; }
+  return base;
+}
+function pxfPortrait(b, look, apron) {
+  const sk = pxRamp(PX_SKIN[look.skin] || PX_SKIN.medium, 6, 0.08);
+  const top = pxRamp(look.top, 6, 0.1);
+  const hr = look.hair ? pxRamp(look.hair, 5, 0.1) : null;
+  const hat = look.hat ? pxRamp(look.hat, 6, 0.1) : null;
+  const M = look.metal ? pxRamp(look.metal, 6, 0.12) : null;
+  const head = look.head;
+  const hooded = head === 'hood', helmed = head === 'greathelm';
+  // long hair falls behind the shoulders
+  if (hr && !helmed && (look.style === 'long' || look.style === 'tied')) {
+    const long = look.style === 'long';
+    for (let y = 9; y < (long ? 27 : 23); y++) {
+      for (const x of long ? [8, 9, 10, 21, 22, 23] : [21, 22]) b.px(x, y, hr[x < 16 ? 2 : 1]);
+    }
+  }
+  // shoulders and chest
+  const rows = [[21, 11, 20], [22, 8, 23], [23, 5, 26], [24, 4, 27], [25, 3, 28]];
+  for (let y = 21; y < 32; y++) {
+    const r = rows[Math.min(rows.length - 1, y - 21)];
+    for (let x = r[1]; x <= r[2]; x++) {
+      let k = 3;
+      if (x <= r[1] + 1) k = 4; else if (x >= r[2] - 1) k = 1; else if (x > 19) k = 2;
+      if (look.quilt && (x + y) % 3 === 0) k -= 1;
+      b.px(x, y, top[k]);
+    }
+  }
+  if (look.robe || look.coat) {                       // lapels, a V at the neck
+    for (let y = 22; y < 32; y++) { const w = Math.max(0, 4 - Math.floor((y - 22) / 2)); for (let x = 16 - w; x < 16 + w; x++) b.px(x, y, top[x < 16 ? 2 : 1]); }
+    for (let y = 22; y < 32; y++) { b.px(15 - Math.max(0, 4 - Math.floor((y - 22) / 2)), y, top[5]); }
+  }
+  if (look.cloak) {
+    for (let y = 21; y < 32; y++) for (let x = 3; x <= 28; x++) {
+      if (!b.on(x, y)) continue;
+      if (x < 9 || x > 22) b.px(x, y, hat[x < 9 ? 3 : 1]);
+    }
+    b.px(10, 23, PXP.brass[5]); b.px(21, 23, PXP.brass[3]);
+  }
+  if (look.plate) {                                    // pauldrons, a breastplate, the tabard over it
+    for (const s of [-1, 1]) {
+      const cx = s < 0 ? 7 : 24;
+      b.oval(cx, 25, 5, 4, M[s < 0 ? 4 : 2]);
+      b.oval(cx - 1, 24, 3, 2, M[s < 0 ? 5 : 3]);
+      b.hl(cx - 4, cx + 4, 27, M[1]);
+    }
+    for (let y = 24; y < 32; y++) for (let x = 11; x <= 20; x++) b.px(x, y, M[x < 13 ? 4 : x > 18 ? 1 : 3]);
+  }
+  if (look.tabard) {
+    const T = pxRamp(look.tabard, 6, 0.1);
+    for (let y = 24; y < 32; y++) for (let x = 12; x <= 19; x++) b.px(x, y, T[x === 12 ? 4 : x === 19 ? 1 : 3]);
+    if (look.plate) { b.vl(15, 25, 30, '#e6d8b8'); b.hl(13, 18, 27, '#e6d8b8'); }
+  }
+  if (look.overalls) {
+    const O = pxRamp(look.overalls, 6, 0.1);
+    for (let y = 27; y < 32; y++) for (let x = 10; x <= 21; x++) b.px(x, y, O[x === 10 ? 4 : x === 21 ? 1 : 3]);
+    b.vl(11, 22, 27, O[3]); b.vl(20, 22, 27, O[2]); b.px(11, 26, PXP.brass[5]); b.px(20, 26, PXP.brass[4]);
+  }
+  if (look.cookapron) {
+    for (let y = 25; y < 32; y++) for (let x = 11; x <= 20; x++) b.px(x, y, x === 20 ? '#c9c0ad' : '#f2ede2');
+    b.line(11, 25, 14, 21, '#e6dfd0'); b.line(20, 25, 17, 21, '#c9c0ad');
+  }
+  if (apron) {
+    const A = pxRamp(apron, 6, 0.1);
+    for (let y = 24; y < 32; y++) for (let x = 10; x <= 21; x++) b.px(x, y, A[x === 10 ? 4 : x === 21 ? 1 : 3]);
+    b.line(10, 24, 13, 21, A[3]); b.line(21, 24, 18, 21, A[2]);
+  }
+  if (look.straps || look.quiver || look.pack) {
+    const c = look.quiver ? '#5e3a22' : '#3a2a1a';
+    for (let k = 0; k < 11; k++) { b.px(8 + k, 21 + k, c); b.px(9 + k, 21 + k, pxMix(c, '#000', 0.3)); }
+    if (look.quiver) { for (const x of [24, 26, 28]) { b.vl(x, 15, 21, '#5e3a22'); b.px(x, 14, '#e6d8b8'); b.px(x - 1, 15, '#c9b896'); } }
+  }
+  if (look.toolbelt) { b.vl(10, 22, 31, '#3a2a1a'); b.vl(21, 22, 31, '#3a2a1a'); }
+  if (look.purse) { b.rect(22, 28, 3, 3, PXP.brass[3]); b.px(22, 28, PXP.brass[5]); }
+  if (look.grime) { b.px(9, 26, top[0]); b.px(14, 28, top[0]); b.px(23, 25, top[0]); b.px(18, 30, top[0]); }
+  // the neck, in the chin's shadow
+  for (let y = 18; y < 23; y++) for (let x = 13; x <= 18; x++) b.px(x, y, sk[y < 20 ? 1 : x < 15 ? 3 : 2]);
+  if (look.collar) {
+    const C = pxRamp(look.collar, 6, 0.1);
+    for (let y = 20; y < 24; y++) for (let x = 9 + (23 - y); x <= 22 - (23 - y); x++) b.px(x, y, C[x < 14 ? 4 : x > 18 ? 1 : 3]);
+    for (let x = 8; x <= 23; x++) b.px(x, 24, C[2]);
+  }
+  if (look.scarf) {
+    const S = pxRamp(look.scarf, 6, 0.1);
+    for (let y = 20; y < 24; y++) for (let x = 11; x <= 21; x++) b.px(x, y, S[x < 14 ? 4 : x > 19 ? 1 : (y % 2 ? 3 : 2)]);
+    b.rect(18, 24, 3, 4, S[2]);
+  }
+  if (look.brooch) { b.px(15, 24, PXP.brass[6]); b.px(16, 24, PXP.brass[4]); b.px(15, 25, PXP.brass[3]); }
+  if (look.medal) { b.rect(15, 26, 2, 2, look.medal); b.px(15, 26, '#fff6c8'); b.line(13, 22, 15, 25, '#7a2a24'); b.line(18, 22, 16, 25, '#5a1e1a'); }
+
+  if (helmed) { pxfGreatHelm(b, look, M); return; }
+
+  // the head
+  const rowsF = pxfFaceRows(look.face);
+  for (const ys in rowsF) {
+    const y = +ys, w = rowsF[ys];
+    const x0 = Math.round(16 - w), x1 = Math.round(15 + w);
+    for (let x = x0; x <= x1; x++) {
+      let k = 3;
+      if (x <= x0 + 1) k = 4;
+      if (x >= x1 - 2) k = 2;
+      if (x === x1) k = 1;
+      if (y >= 18 && x > 16) k = Math.min(k, 2);
+      b.px(x, y, sk[k]);
+    }
+  }
+  // ears
+  b.px(9, 12, sk[3]); b.px(9, 13, sk[2]); b.px(22, 12, sk[2]); b.px(22, 13, sk[1]);
+  // eyes, brows, nose, mouth
+  const ey = 12;
+  b.px(12, ey, '#ece4da'); b.px(13, ey, look.eye); b.px(18, ey, look.eye); b.px(19, ey, '#cfc5bb');
+  b.hl(12, 13, ey - 1, sk[2]); b.hl(18, 19, ey - 1, sk[1]);
+  const brow = hr ? hr[1] : sk[1];
+  b.hl(11, 13, ey - 2, brow); b.hl(18, 20, ey - 2, brow);
+  b.px(16, 13, sk[2]); b.px(16, 14, sk[2]); b.px(15, 15, sk[1]); b.px(16, 15, sk[1]); b.px(15, 13, sk[4]);
+  const lip = pxMix(sk[1], '#8a2f2a', 0.35);
+  if (look.mouth) { b.hl(14, 17, 17, lip); b.px(13, 16, lip); b.px(18, 16, sk[1]); }
+  else { b.hl(14, 17, 17, lip); b.hl(15, 16, 18, sk[2]); }
+  if (look.cheeks) { b.px(11, 15, '#d08a72'); b.px(20, 15, '#c07a62'); }
+  if (look.age === 2) { b.px(11, 13, sk[2]); b.px(20, 13, sk[1]); b.px(13, 16, sk[2]); b.px(18, 16, sk[1]); b.hl(13, 14, 8, sk[2]); }
+  if (look.mark === 'scar') { b.px(19, 13, sk[5]); b.px(20, 14, sk[5]); b.px(20, 15, sk[4]); }
+  if (look.mark === 'freckles' && ['light', 'fair', 'tan'].indexOf(look.skin) >= 0) {
+    for (const p of [[12, 14], [14, 14], [18, 14], [19, 15]]) b.px(p[0], p[1], pxMix(sk[3], '#7a4a2c', 0.45));
+  }
+  if (look.mark === 'earring') b.px(22, 14, PXP.brass[5]);
+  // facial hair
+  if (look.beard) {
+    const B = pxRamp(look.beard, 5, 0.1);
+    const kind = look.beardKind || 'full';
+    if (kind === 'moustache' || kind === 'short' || kind === 'full' || kind === 'long') { b.hl(13, 18, 16, B[2]); b.px(13, 17, B[1]); b.px(18, 17, B[1]); }
+    if (kind === 'short' || kind === 'full' || kind === 'long') {
+      for (let y = 17; y <= 19; y++) for (let x = 11 + (y - 17); x <= 20 - (y - 17); x++) if (!(y === 17 && x >= 14 && x <= 17)) b.px(x, y, B[x < 14 ? 3 : 2]);
+      for (let y = 13; y < 17; y++) { b.px(10, y, B[2]); b.px(21, y, B[1]); }
+    }
+    if (kind === 'full' || kind === 'long') {
+      const end = kind === 'long' ? 26 : 21;
+      for (let y = 20; y <= end; y++) {
+        const w = kind === 'long' ? (y < 22 ? 4 : y < 24 ? 3.5 : y < 26 ? 2.5 : 1.5) : 3;
+        for (let x = Math.round(16 - w); x <= Math.round(15 + w); x++) b.px(x, y, B[x < 14 ? 3 : x > 17 ? 1 : 2]);
+      }
+    }
+    b.hl(14, 17, 17, lip);
+  } else if (look.age > 0 && look.type !== 'noble' && pxHash(look.skin.length, look.face.length, 3) > 0.6) {
+    for (const p of [[12, 18], [14, 19], [17, 19], [19, 18]]) b.px(p[0], p[1], sk[2]);
+  }
+  // hair, under whatever is worn on the head
+  if (hr && !hooded) pxfHair(b, look, hr);
+  pxfHat(b, look, hat, M, sk);
+  if (look.patch) { b.px(18, 12, '#120e0e'); b.px(19, 12, '#120e0e'); b.px(18, 11, '#120e0e'); b.line(9, 9, 22, 13, '#2a1d14'); }
+}
+function pxfHair(b, look, hr) {
+  const st = look.style;
+  if (st === 'bald') {
+    for (let y = 10; y < 14; y++) { b.px(10, y, hr[2]); b.px(21, y, hr[1]); }
+    return;
+  }
+  // the crown
+  const y0 = st === 'shaved' ? 6 : 4;
+  for (let y = y0; y <= 8; y++) {
+    const w = y === 4 ? 4 : y === 5 ? 5.5 : 6.5;
+    for (let x = Math.round(16 - w); x <= Math.round(15 + w); x++) {
+      let k = 2;
+      if (x < 12) k = 3; else if (x > 19) k = 1;
+      if ((x + y * 2) % 5 === 0) k = Math.min(4, k + 1);
+      b.px(x, y, hr[st === 'shaved' ? Math.max(0, k - 1) : k]);
+    }
+  }
+  // a fringe over the brow, and the sides down past the ears
+  if (st !== 'shaved') {
+    for (const x of [10, 11, 12, 14, 17, 19, 20, 21]) b.px(x, 9, hr[x < 16 ? 2 : 1]);
+    for (let y = 9; y < 13; y++) { b.px(9, y, hr[2]); b.px(10, y, hr[1]); b.px(21, y, hr[1]); b.px(22, y, hr[0]); }
+  }
+  if (st === 'messy') { for (const x of [10, 13, 16, 19, 21]) b.px(x, 3, hr[2]); b.px(8, 8, hr[2]); b.px(23, 7, hr[1]); }
+  if (st === 'long') { for (let y = 9; y < 22; y++) { b.px(9, y, hr[2]); b.px(22, y, hr[1]); } }
+  if (st === 'tied') { b.rect(23, 9, 2, 3, hr[1]); b.px(23, 8, PXP.cloth.red[3]); }
+  if (st === 'bun') { b.oval(16, 3, 3, 2, hr[2]); b.hl(14, 16, 2, hr[3]); }
+}
+/* The hat makes the trade. */
+function pxfHat(b, look, hat, M, sk) {
+  switch (look.head) {
+    case 'helm':                     // a soldier's open helm with a nasal
+      for (let y = 3; y <= 10; y++) { const w = y === 3 ? 4 : y === 4 ? 5.5 : 7; for (let x = Math.round(16 - w); x <= Math.round(15 + w); x++) b.px(x, y, M[x < 12 ? 5 : x > 19 ? 2 : 4]); }
+      b.hl(8, 23, 10, M[2]); b.hl(8, 23, 9, M[3]);
+      b.vl(15, 10, 14, M[4]); b.vl(16, 10, 14, M[2]);
+      b.px(12, 5, M[5]);
+      for (let y = 11; y < 17; y++) { b.px(9, y, M[3]); b.px(22, y, M[1]); }
+      break;
+    case 'bandana':
+      for (let y = 5; y <= 9; y++) for (let x = 9; x <= 22; x++) if (y > 5 || (x > 10 && x < 21)) b.px(x, y, hat[x < 12 ? 4 : x > 19 ? 1 : (y === 9 ? 2 : 3)]);
+      b.rect(22, 9, 2, 2, hat[2]); b.px(24, 11, hat[1]); b.px(23, 12, hat[2]);
+      break;
+    case 'hood': {
+      for (let y = 2; y < 24; y++) for (let x = 6; x <= 25; x++) {
+        const inFace = y >= 8 && y <= 20 && x >= 10 && x <= 21 && !(y >= 18 && (x < 12 || x > 19));
+        const cx = (x - 15.5) / 10, cy = (y - 13) / 11;
+        if (cx * cx + cy * cy > 1 || inFace) continue;
+        b.px(x, y, hat[x < 10 ? 4 : x > 21 ? 1 : (y < 6 ? 3 : 2)]);
+      }
+      if (look.shade) {
+        for (let y = 8; y <= 17; y++) for (let x = 10; x <= 21; x++) b.px(x, y, pxMix('#18141a', sk[1], (y - 8) / 30));
+        b.px(13, 12, '#e8d8a8'); b.px(18, 12, '#e8d8a8');
+      } else {
+        for (let x = 10; x <= 21; x++) b.px(x, 8, hat[1]);
+      }
+      break;
+    }
+    case 'widehat':
+      for (let y = 2; y <= 7; y++) for (let x = 10; x <= 21; x++) b.px(x, y, hat[x < 13 ? 4 : x > 19 ? 1 : 3]);
+      b.hl(10, 21, 7, '#3a2a1a');
+      for (let x = 3; x <= 28; x++) { b.px(x, 8, hat[x < 16 ? 4 : 2]); b.px(x, 9, hat[x < 16 ? 2 : 1]); }
+      break;
+    case 'feathercap':
+      for (let y = 3; y <= 8; y++) for (let x = 9 + (y < 5 ? 2 : 0); x <= 22 - (y < 5 ? 1 : 0); x++) b.px(x, y, hat[x < 12 ? 4 : x > 19 ? 1 : 3]);
+      b.hl(9, 22, 8, hat[2]);
+      b.line(21, 6, 26, 0, '#c58a4a'); b.line(22, 6, 27, 1, '#a8683a'); b.px(26, 0, '#e8c07a');
+      break;
+    case 'kettle':
+      for (let y = 3; y <= 8; y++) { const w = y === 3 ? 4 : 6; for (let x = 16 - w; x <= 15 + w; x++) b.px(x, y, M[x < 12 ? 5 : x > 19 ? 2 : 4]); }
+      for (let x = 4; x <= 27; x++) { b.px(x, 9, M[x < 16 ? 4 : 2]); b.px(x, 10, M[1]); }
+      b.px(12, 4, M[5]);
+      break;
+    case 'padcap':
+      for (let y = 4; y <= 9; y++) { const w = y === 4 ? 4 : 6.5; for (let x = Math.round(16 - w); x <= Math.round(15 + w); x++) b.px(x, y, hat[(x + y) % 3 === 0 ? 2 : x < 12 ? 4 : 3]); }
+      b.hl(9, 22, 9, hat[1]);
+      break;
+    case 'goggles':
+      b.hl(9, 22, 7, '#3c2f22'); b.hl(9, 22, 8, '#2a2018');
+      for (const x of [11, 17]) { b.rect(x, 6, 4, 3, '#4a3a28'); b.rect(x + 1, 6, 2, 2, '#8fd6c4'); b.px(x + 1, 6, '#d8fff4'); }
+      break;
+    case 'straw':
+      for (let y = 2; y <= 7; y++) for (let x = 11; x <= 20; x++) b.px(x, y, hat[(x + y) % 2 ? 4 : 3]);
+      b.hl(11, 20, 7, '#8a5a30');
+      for (let x = 2; x <= 29; x++) { b.px(x, 8, hat[(x % 3) ? 4 : 5]); b.px(x, 9, hat[2]); }
+      break;
+    case 'minerhelm':
+      for (let y = 3; y <= 9; y++) { const w = y === 3 ? 4 : y === 4 ? 6 : 7; for (let x = 16 - w; x <= 15 + w; x++) b.px(x, y, M[x < 12 ? 4 : x > 19 ? 1 : 3]); }
+      b.hl(7, 24, 9, M[1]);
+      b.rect(14, 4, 4, 3, '#f3d791'); b.px(14, 4, '#fff6c8'); b.px(15, 4, '#fff6c8');
+      b.pool(16, 5, 6, 4, '#fff2b8', 0.25, 2, true);
+      break;
+    case 'headband':
+      for (let x = 9; x <= 22; x++) { b.px(x, 7, hat[x < 13 ? 4 : 3]); b.px(x, 8, hat[2]); }
+      b.px(23, 8, hat[2]); b.px(24, 9, hat[1]);
+      break;
+    case 'flatcap':
+      for (let y = 4; y <= 8; y++) for (let x = 9 + (y === 4 ? 2 : 0); x <= 22; x++) b.px(x, y, hat[x < 12 ? 4 : x > 19 ? 1 : 3]);
+      for (let x = 8; x <= 16; x++) b.px(x, 9, hat[2]);
+      break;
+    case 'toque':
+      for (let y = 0; y <= 7; y++) for (let x = 10; x <= 21; x++) { if (y < 2 && (x < 11 || x > 20)) continue; b.px(x, y, x > 19 ? '#cfc6b2' : '#f6f1e6'); }
+      b.hl(10, 21, 7, '#ddd3bf'); b.hl(10, 21, 8, '#cfc6b2'); b.px(12, 1, '#ffffff'); b.px(15, 3, '#ddd3bf'); b.px(18, 2, '#ddd3bf');
+      break;
+    case 'turban':
+      for (let y = 2; y <= 8; y++) for (let x = 9; x <= 22; x++) if (y > 2 || (x > 11 && x < 20)) b.px(x, y, hat[(x - y) % 4 === 0 ? 2 : x < 12 ? 4 : x > 19 ? 1 : 3]);
+      b.rect(15, 5, 2, 2, PXP.brass[6]); b.px(16, 6, PXP.brass[3]);
+      break;
+    case 'crown': {
+      const G = PXP.cloth.gold;
+      for (let x = 10; x <= 21; x++) { b.px(x, 5, G[x < 13 ? 5 : 3]); b.px(x, 6, G[x < 13 ? 4 : 2]); }
+      for (const x of [10, 13, 18, 21]) { b.px(x, 4, G[4]); b.px(x, 3, G[5]); }
+      b.px(15, 4, G[5]); b.px(16, 4, G[4]); b.px(15, 3, G[5]);
+      b.px(15, 5, '#b8342a'); b.px(16, 5, '#8a2420');
+      break;
+    }
+    case 'specs':
+      b.rect(11, 11, 4, 3, '#3a4a5e'); b.rect(17, 11, 4, 3, '#3a4a5e');
+      b.rect(12, 12, 2, 1, '#cfd6dc'); b.rect(18, 12, 2, 1, '#a9b2bb'); b.px(15, 12, '#3a4a5e'); b.px(16, 12, '#3a4a5e');
+      break;
+  }
+}
+/* A knight is the helm: the face behind the slit is their own business. */
+function pxfGreatHelm(b, look, M) {
+  for (let y = 3; y <= 22; y++) for (let x = 8; x <= 23; x++) {
+    if (y < 5 && (x < 10 || x > 21)) continue;
+    let k = x < 11 ? 5 : x > 20 ? 1 : x > 17 ? 2 : 3;
+    if (y === 3) k = 4;
+    b.px(x, y, M[k]);
+  }
+  b.hl(9, 22, 12, '#0d0b10'); b.hl(9, 22, 13, M[1]);
+  b.vl(15, 4, 22, M[5]); b.vl(16, 4, 22, M[2]);
+  for (const p of [[19, 16], [21, 16], [19, 18], [21, 18], [20, 20]]) b.px(p[0], p[1], '#0d0b10');
+  const plume = look.plume || '#b8342a';
+  const P = pxRamp(plume, 5, 0.1);
+  for (let k = 0; k < 6; k++) { b.px(15 + k, 2 - (k > 2 ? 1 : 0), P[3]); b.px(16 + k, 2 - (k > 2 ? 1 : 0), P[2]); }
+  b.px(21, 0, P[4]); b.px(22, 1, P[1]);
+}
+
+/* The wall behind a portrait: warm where the light falls, cooling into the
+   far corner, in bands. */
+function pxfBackdrop(b) {
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+    const t = (x * 0.9 + y * 1.1) / 62 + (pxBayer(x, y) - 0.5) * 0.1;
+    b.px(x, y, pxMix('#5c4838', '#1f191b', Math.min(1, Math.max(0, Math.floor(t * 4) / 4))));
+  }
+  b.pool(8, 7, 14, 12, '#ffcf8a', 0.14, 3, true);
+}
+/* A whole portrait: the wall, then the person, outlined against it. */
+function pxfDraw(look, apron) {
+  const b = new PxBuf(32, 32), f = new PxBuf(32, 32);
+  pxfBackdrop(b);
+  pxfPortrait(f, look, apron);
+  f.rim(PXP.out, 0.7);
+  for (let i = 0; i < f.d.length; i += 4) {
+    if (!f.d[i + 3]) continue;
+    b.px((i / 4) % 32, Math.floor(i / 4 / 32), [f.d[i], f.d[i + 1], f.d[i + 2]], f.d[i + 3] / 255);
+  }
+  return b;
+}
+
+
+/* ---------- menu art in the page ----------
+   Its own cache, apart from the places' big pictures, so a long list of
+   items in every metal never pushes a backdrop out to be drawn again. */
+const PXM = new Map();
+function pxmURL(key, draw) {
+  let u = PXM.get(key);
+  if (u) return u;
+  if (PXM.size > 1500) PXM.clear();
+  u = draw().url();
+  PXM.set(key, u);
+  return u;
+}
+/* A blueprint not yet learned: the shape, in the grey of a drawing. */
+function pxiGhost(b) {
+  for (let i = 0; i < b.d.length; i += 4) {
+    if (!b.d[i + 3]) continue;
+    const lum = (b.d[i] * 0.3 + b.d[i + 1] * 0.59 + b.d[i + 2] * 0.11) / 255;
+    const c = pxRGB(pxMix('#3a3d46', '#8a909c', Math.min(1, lum * 1.3)));
+    b.d[i] = c[0]; b.d[i + 1] = c[1]; b.d[i + 2] = c[2];
+  }
+}
+/* An item that has no picture of its own yet still gets one: its craft's
+   good, as the displays show it, at twice the size. */
+function pxiFallback(b, itemId, K) {
+  const it = shopItem(itemId);
+  const rows = PX_GOODS[(it && it.cat) || 'specialty'] || PX_GOODS.specialty;
+  const pal = pxPal(K.m, { a: PXP.woodD[3], b: PXP.wood[3], c: PXP.wood[5], l: '#3b2416', L: '#5e3a22', k: '#d8ccb0' });
+  for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[y].length; x++) {
+    const c = pal[rows[y][x]];
+    if (c && typeof c === 'string') b.rect(x * 2, y * 2, 2, 2, c);
+  }
+}
+/* One item in one metal, as a data URL. `state` 'unknown' greys it. */
+function pxItemIconURL(itemId, materialId, state) {
+  return pxmURL('it|' + itemId + '|' + (materialId || '') + '|' + (state || ''), function () {
+    const b = new PxBuf(PXI_N, PXI_N);
+    const K = pxiKit(state === 'unknown' ? null : materialId);
+    if (PXI_DRAW[itemId]) PXI_DRAW[itemId](b, K); else pxiFallback(b, itemId, K);
+    b.rim(PXP.out, 0.78);
+    const it = shopItem(itemId);
+    // a named masterwork is edged in gold wherever it is drawn
+    if (it && it.special && state !== 'unknown') b.rim(PXP.brass[5], 1);
+    if (state === 'unknown') pxiGhost(b);
+    return b;
+  });
+}
+function pxIconImg(cls, url, label, art) {
+  return '<img class="' + cls + '" src="' + url + '" alt="' + esc(label) + '" data-art="' + art +
+    '" draggable="false">';
+}
+/* One person's portrait, as a data URL: the trade, and who they are. */
+function pxPortraitURL(typeId, who, apron) {
+  const w = who == null ? '' : String(who);
+  return pxmURL('cu|' + typeId + '|' + w + '|' + (apron || ''), function () {
+    return pxfDraw(pxfLook(typeId, w), apron);
+  });
+}
+
+/* The rest of what the menus show beside the items: the carts, the horse,
+   a mine, a miner's pick and a commission's paper, in the same hand. */
+function pxiWheel(b, cx, cy, r) {
+  const W = PXP.wood, I = PXP.iron;
+  pxiFill(b, pxiSub(pxiOval(cx, cy, r, r), pxiOval(cx, cy, r - 1.2, r - 1.2)), I, { base: 3, lit: 1, dark: 1 });
+  b.line(cx - r + 1.5, cy, cx + r - 1.5, cy, W[3]); b.line(cx, cy - r + 1.5, cx, cy + r - 1.5, W[4]);
+  b.rect(Math.floor(cx) - 1, Math.floor(cy) - 1, 2, 2, I[5]);
+}
+const PXI_THINGS = {
+  contract: function (b) {
+    const P = PXP.paper;
+    pxiFill(b, pxiRect(4, 3, 15, 18), P, { base: 4, grad: 0.6, lit: 1, dark: 2 });
+    pxiFill(b, pxiRect(3, 1, 17, 3), P, { base: 3, lit: 2, dark: 2 });
+    pxiFill(b, pxiRect(3, 20, 17, 3), P, { base: 3, lit: 2, dark: 2 });
+    for (const y of [6, 9, 12]) b.hl(6, 16, y, P[1]);
+    b.hl(6, 11, 15, P[1]);
+    pxiFill(b, pxiPoly([[13, 18], [15, 18], [15, 23], [14, 22], [13, 23]]), PXP.cloth.red, { base: 3, lit: 1, dark: 1 });
+    pxiFill(b, pxiOval(15.5, 16.5, 2.8, 2.8), PXP.cloth.red, { sphere: [15.5, 16.5, 3.2] });
+  },
+  mine: function (b, K) {
+    pxiFill(b, pxiOr(pxiOval(12, 14, 11.5, 9), pxiRect(0, 14, 24, 9)), PXP.stoneB, { base: 3, grad: 1.2, ring: true });
+    for (const q of [[3, 12], [4, 17], [19, 11], [20, 16], [21, 20], [2, 21]]) { b.px(q[0], q[1], K.m[4]); b.px(q[0] + 1, q[1], K.m[2]); }
+    pxiHole(b, pxiRect(7, 9, 10, 14));
+    pxiFill(b, pxiRect(8, 10, 8, 13), K.dark, { base: 0, lit: 0, dark: 0 });
+    pxiFill(b, pxiRect(6, 8, 2, 15), PXP.wood, { base: 3 });
+    pxiFill(b, pxiRect(16, 8, 2, 15), PXP.wood, { base: 2 });
+    pxiFill(b, pxiRect(5, 7, 14, 2), PXP.wood, { base: 4 });
+    b.hl(8, 15, 21, PXP.iron[4]); b.hl(8, 15, 22, PXP.iron[2]);
+    for (const x of [9, 12, 15]) b.px(x, 22, PXP.wood[2]);
+    b.px(12, 13, '#f3d791'); b.pool(12, 13, 3, 3, '#ffcf8a', 0.4, 2, true);
+  },
+  pick: function (b) { PXI_DRAW.pickaxe(b, pxiKit(null)); },
+  cart: function (b) {
+    pxiPlanks(b, pxiRect(3, 7, 16, 9), PXP.wood, 4, 7);
+    pxiFill(b, pxiRect(3, 7, 16, 2), PXP.wood, { base: 4, lit: 1, dark: 1 });
+    b.line(19, 13, 23, 10, PXP.wood[4]); b.line(19, 14, 23, 11, PXP.wood[2]);
+    pxiWheel(b, 8.5, 17.5, 4.5);
+  },
+  wagon: function (b) {
+    pxiFill(b, pxiOr(pxiOval(11, 9, 9, 7), pxiRect(2, 9, 18, 4)), PXP.paper, { sphere: [9, 6, 10, 8], lift: 0.5 });
+    pxiHole(b, pxiRect(0, 13, 24, 11));
+    for (const x of [6, 11, 16]) b.vl(x, 3, 12, PXP.paper[2]);
+    pxiPlanks(b, pxiRect(2, 13, 18, 5), PXP.wood, 6, 8);
+    b.line(20, 16, 23, 14, PXP.wood[3]);
+    pxiWheel(b, 6.5, 19, 3.6); pxiWheel(b, 16.5, 19, 3.6);
+  },
+  horse: function (b) {
+    const H = ['#1f130d', '#33200f', '#4e3016', '#6b4320', '#88582b', '#a2703a'];
+    for (const x of [6, 8, 15, 17]) pxiFill(b, pxiRect(x, 14, 2, 8), H, { base: x === 8 || x === 17 ? 2 : 3, lit: 1, dark: 1 });
+    pxiFill(b, pxiOval(11.5, 12, 7.5, 4.2), H, { sphere: [10, 10, 9, 6] });
+    pxiFill(b, pxiPoly([[15, 10], [17, 3], [19, 2], [23, 6], [22, 8], [19, 7], [19, 12]]), H, { sphere: [17, 4, 7, 7], edges: true, lit: 1, dark: 1 });
+    b.line(16, 4, 15, 10, '#2a1a10'); b.line(17, 3, 16, 9, '#2a1a10');
+    b.line(4, 10, 2, 17, '#2a1a10'); b.line(5, 10, 3, 17, '#3a2416');
+    b.px(20, 4, '#120c08'); b.rect(6, 21, 2, 1, '#1a1210'); b.rect(15, 21, 2, 1, '#1a1210');
+  }
+};
+/* One of them as a data URL; a mine wears its metal in the rock. */
+function pxThingURL(kind, materialId) {
+  return pxmURL('th|' + kind + '|' + (materialId || ''), function () {
+    const b = new PxBuf(PXI_N, PXI_N);
+    if (PXI_THINGS[kind]) PXI_THINGS[kind](b, pxiKit(materialId));
+    b.rim(PXP.out, 0.78);
+    return b;
   });
 }
 
@@ -18982,7 +20286,8 @@ function rowHtml(name, sub, amount, button) {
    spacing, same tap target, because they are the same gesture. */
 
 function staffPortrait(employee, extra) {
-  return portrait(staffFace(employee), extra);
+  return portrait(staffFace(employee), extra, employee ? 'h' + employee.id + '|' + employee.name : null,
+    employee && SCENE.apron[employee.role]);
 }
 
 /* What a job still needs before it can run, or '' when it is ready. */
@@ -20661,9 +21966,8 @@ function shopBuyStandFrom(type) {
 function standSprite(type, extra) {
   const def = shopStandDef(type);
   if (!def) return '';
-  return '<svg class="sprite' + (extra ? ' ' + extra : '') + '" viewBox="0 0 24 24" ' +
-    'style="color:#b6bfca" role="img" aria-label="' + esc(def.name) + '">' +
-    '<use href="#' + def.icon + '"></use></svg>';
+  // the display as it stands on the floor, empty, at the menus' size
+  return pxIconImg('sprite px-icon' + (extra ? ' ' + extra : ''), pxStandURL(def.id, PXI_N, 0), def.name, def.icon);
 }
 
 /* The categories a stand will take, named the way the shop names them. */
@@ -21093,7 +22397,7 @@ function shopTownHtml(sh) {
       ' data-town="' + one.id + '"' +
       ' aria-label="' + esc(one.name + ', ' + type.name + ', wants ' + wantName(one) +
         ', ' + (known ? wealthBandOf(one).name : 'wealth unknown')) + '">' +
-      portrait(one.type, 'sm') +
+      portrait(one.type, 'sm', 'c' + one.id) +
       '<span class="tc-name">' + esc(one.name) + '</span>' +
       '<span class="tc-kind">' + esc(type.name) + '</span>' +
       '<span class="tc-want">wants ' + esc(wantName(one)) + '</span>' +
@@ -21119,7 +22423,7 @@ function shopOpenTownsfolk(id) {
     .filter(function (com) { return com && com.who === one.id; });
   const past = (one.contracts || 0);
 
-  let body = dlgHero(portrait(one.type, 'lg'), esc(one.name), esc(type.name) +
+  let body = dlgHero(portrait(one.type, 'lg', 'c' + one.id), esc(one.name), esc(type.name) +
     (one.lastSeen ? ' · last seen day ' + one.lastSeen : ''),
     '<b>' + got.got + ' / ' + got.total + '</b>details known' + (got.whole ? ' (all)' : ''));
 
@@ -21160,7 +22464,7 @@ function shopOpenTownsfolk(id) {
     body += dlgNote('Serving them at the counter can reveal more; higher-ranked Salespeople ' +
       'reveal details more often.');
   }
-  shopSheet(one.name, body, [{ label: 'Back', ghost: true, onClick: shopSheetClose }], portrait(one.type));
+  shopSheet(one.name, body, [{ label: 'Back', ghost: true, onClick: shopSheetClose }], portrait(one.type, '', 'c' + one.id));
 }
 
 /* ---------- the Checksmith Almanac ------------------------------------
@@ -21243,9 +22547,8 @@ function blueprintSprite(sh, id, extra) {
   const item = shopItem(id);
   if (!item) return '';
   if (recipeKnown(sh, id)) return itemSprite(id, 'bronze', extra);
-  return '<svg class="sprite' + (extra ? ' ' + extra : '') + '" viewBox="0 0 24 24" ' +
-    'style="color:#565b66" role="img" aria-label="' + esc(item.name) +
-    ', not yet known"><use href="#it-' + id + '"></use></svg>';
+  return pxIconImg('sprite px-icon' + (extra ? ' ' + extra : ''), pxItemIconURL(id, null, 'unknown'),
+    item.name + ', not yet known', 'it-' + id);
 }
 
 /* ---------- the crafts, as cards ---------- */
@@ -21930,7 +23233,7 @@ function custLine(session) {
 }
 
 function custHead(p) {
-  return '<div class="cust-head">' + portrait(p.type) +
+  return '<div class="cust-head">' + portrait(p.type, '', p.who != null ? 'c' + p.who : null) +
     '<span class="whobox"><span class="who">' + esc(p.name) + '</span>' +
     '<span class="kind">' + esc(p.trade || 'customer') +
     (p.after ? ' · wants ' + esc(p.after) : '') + '</span></span>' +
@@ -22228,7 +23531,7 @@ function shopCounterOutcome(event) {
     '<div class="stamp' + (booked ? ' booked' : sold ? '' : ' lost') + '">' +
     (sold ? lineSprite(event.key, 'xl')
       : special ? itemSprite(event.special, specialDef(event.special).material, 'xl')
-        : booked ? contractSprite('xl') : portrait(event.type)) +
+        : booked ? contractSprite('xl') : portrait(event.type, '', event.who != null ? 'c' + event.who : null)) +
     '<span class="word">' + (sold ? 'Sold' : booked ? 'Accepted' : 'No sale') + '</span>' +
     (sold ? '<span class="sum">+' + coin(event.price) + 'g</span>' : '') +
     (booked && !special ? '<span class="sum">+' + coin(event.advance) + 'g</span>' : '') +
@@ -22928,7 +24231,7 @@ function shopOpenMine(id) {
       html += placeSec('Applicants', 'hiring costs ' + SHOP.mining.hireWeeks + ' weeks of wages') + '<div class="dlg-apps">';
       for (const one of list) {
         const fee = one.wage * SHOP.mining.hireWeeks;
-        html += '<div class="applicant">' + portrait(one.face) +
+        html += '<div class="applicant">' + portrait(one.face, '', 'h' + one.id + '|' + one.name) +
           '<span class="nm"><span class="rank" data-r="' + one.rank + '">' + one.rank +
           '</span> ' + esc(one.name) + '</span>' +
           '<button data-takeon="' + one.id + '"' +
@@ -26297,7 +27600,9 @@ window.CHECKSMITH = { core: CHECKSMITH_CORE, app: App, sound: Sound, sounds: SOU
   shopOpenSettings: shopOpenSettings, shopSpendPhase: shopSpendPhase, sceneJump: sceneJump,
   shopOpenTownsfolk: shopOpenTownsfolk, shopTownHtml: shopTownHtml,
   shopOpenStand: shopOpenStand, standSprite: standSprite,
-  itemSprite: itemSprite, portrait: portrait, ingotSprite: ingotSprite,
+  itemSprite: itemSprite, portrait: portrait, ingotSprite: ingotSprite, oreSprite: oreSprite,
+  vehicleSprite: vehicleSprite, mineSprite: mineSprite, pickSprite: pickSprite, contractSprite: contractSprite,
+  blueprintSprite: blueprintSprite, staffPortrait: staffPortrait,
   intro: INTRO, introSkip: introSkip, music: Music, musicFor: musicFor };
 </script>
 </body>
