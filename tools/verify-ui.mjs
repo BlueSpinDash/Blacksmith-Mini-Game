@@ -6323,7 +6323,7 @@ async function run() {
       await tick();
       out[id] = { title: document.getElementById('shDrawerTitle').textContent,
         tabs: Array.from(document.querySelectorAll('#shTabs [data-tab]')).map((b) => b.textContent.replace(/\d+$/, '').trim()),
-        open: !document.getElementById('shDrawer').hidden, art: !!document.querySelector('#shDrawerArt svg'),
+        open: !document.getElementById('shDrawer').hidden, art: !!document.querySelector('#shDrawerArt svg, #shDrawerArt img'),
         view: F.shopUi.view };
       document.getElementById('shDrawerClose').click();
       await tick();

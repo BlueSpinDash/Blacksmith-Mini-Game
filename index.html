@@ -2362,6 +2362,8 @@ body{min-height:0;overscroll-behavior:none;}
   color:var(--ember);font-size:20px;
 }
 .win-art svg{width:34px;height:34px;}
+/* a fixture's crest is its room art, made small: smoothed, since it is shrunk */
+.win-art img.px-thumb,.dlg-hero img.px-thumb{max-width:34px;max-height:34px;image-rendering:auto;}
 .win-art:empty{display:none;}
 .win-x{background:#211e1c;border-color:var(--bronze-d);}
 .win-tab[aria-selected="true"]{background:linear-gradient(180deg,#3a2415,#241a12);border-color:var(--bronze);color:var(--gold);}
@@ -14836,6 +14838,19 @@ function pxDraw(key, w, h, draw, ox, oy) {
 function pxOff(v) { return ((Math.round(v) % 2) + 2) % 2; }
 /* A station's art, to hand to sceneStation, which knows where it stands. */
 function pxArt(key, draw, extra) { return { px: true, key: key, draw: draw, extra: extra || '' }; }
+/* The size each fixture's art is drawn at, in a place's units. */
+const PX_STATION_SIZE = { forge: [166, 240], anvil: [64, 64], store: [104, 154], supply: [108, 108],
+  table: [104, 124], plans: [100, 120], ledger: [56, 104], counter: [176, 102], sign: [190, 58],
+  board: [94, 182], commissions: [92, 144], door: [116, 178] };
+/* A fixture's art as a small picture for a window's crest: the same image
+   as in the room, without its moving parts. */
+function pxThumb(art, id) {
+  if (!art || !art.px) return art || '';
+  const size = PX_STATION_SIZE[id] || [64, 64];
+  const aw = Math.ceil(size[0] / 2), ah = Math.ceil(size[1] / 2);
+  const url = pxDraw(art.key + '|' + aw + 'x' + ah, aw, ah, function (b) { art.draw(b, aw, ah); });
+  return '<img class="px px-thumb" alt="" draggable="false" src="' + url + '">';
+}
 /* The <img> for one, placed so its pixels fall on the place's grid: a box
    that starts on an odd unit is drawn from one unit before it. */
 function pxStationImg(art, x, y, w, h) {
@@ -17874,15 +17889,15 @@ function placeById(id) {
   return SHOP_PLACES.find(function (p) { return p.id === id; }) || null;
 }
 function placeArt(sh, id) {
-  if (id === 'forge') return sceneForgeArt(growthLevel(sh, 'forge'));
-  if (id === 'store') return sceneStoreArt(sh);
-  if (id === 'supply') return sceneSupplyArt();
-  if (id === 'counter') return sceneCounterArt();
-  if (id === 'ledger') return sceneLedgerArt();
-  if (id === 'plans') return scenePlansArt(sh);
-  if (id === 'board') return sceneBoardArt(sh);
-  if (id === 'commissions') return sceneCommissionArt(sh);
-  if (id === 'door') return sceneDoorArt(!!SHOPUI.sceneOpen);
+  if (id === 'forge') return pxThumb(sceneForgeArt(growthLevel(sh, 'forge')), id);
+  if (id === 'store') return pxThumb(sceneStoreArt(sh), id);
+  if (id === 'supply') return pxThumb(sceneSupplyArt(), id);
+  if (id === 'counter') return pxThumb(sceneCounterArt(), id);
+  if (id === 'ledger') return pxThumb(sceneLedgerArt(), id);
+  if (id === 'plans') return pxThumb(scenePlansArt(sh), id);
+  if (id === 'board') return pxThumb(sceneBoardArt(sh), id);
+  if (id === 'commissions') return pxThumb(sceneCommissionArt(sh), id);
+  if (id === 'door') return pxThumb(sceneDoorArt(!!SHOPUI.sceneOpen), id);
   return '';
 }
 /* What is waiting on a page, said on its tab. */
@@ -20009,7 +20024,7 @@ function shopOpenBuy(runner) {
           disabled: total <= 0 || short,
           onClick: function () { shopConfirmBuy(runner); } },
         { label: 'Back', ghost: true, onClick: shopSheetClose }
-      ], runner ? staffPortrait(runner) : sceneSupplyArt());
+      ], runner ? staffPortrait(runner) : pxThumb(sceneSupplyArt(), 'supply'));
   };
   SHOPUI.redraw = redraw;
   redraw();
@@ -20214,7 +20229,7 @@ function shopOpenForge(smith) {
         { label: smith ? 'Assign Order' : 'Start Puzzle', primary: true, disabled: !check.ok,
           onClick: function () { smith ? shopGiveSmithOrder(smith) : shopStartForge(); } },
         { label: 'Back', ghost: true, onClick: shopSheetClose }
-      ], d.item ? itemSprite(d.item, d.material || 'bronze', 'lg') : sceneAnvilArt());
+      ], d.item ? itemSprite(d.item, d.material || 'bronze', 'lg') : pxThumb(sceneAnvilArt(), 'anvil'));
   };
   SHOPUI.redraw = redraw;
   redraw();
