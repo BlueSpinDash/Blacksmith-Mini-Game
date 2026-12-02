@@ -329,6 +329,10 @@ async function run() {
   // a blow on a hardened square breaks crust rather than working the metal, so
   // what a plain strike does is read on a plain square
   const hit = await page.evaluate(() => window.CHECKSMITH.app.game.crust.findIndex((c) => c === 0));
+  const opening = await page.evaluate(() => ({ choosing: document.getElementById('board').dataset.choosing,
+    dimmed: Array.from(document.querySelectorAll('#board .tile')).filter((t) => /brightness/.test(getComputedStyle(t).filter)).length }));
+  ok('before the first square is chosen nothing is dimmed', opening.choosing === '0' && opening.dimmed === 0,
+    JSON.stringify(opening));
   await page.click(`.tile[data-i="${hit}"]`);
   ok('a hammer appears during the swing', (await page.locator('.hammer').count()) > 0);
   await page.screenshot({ path: path.join(SHOTS, '02-hammer-midswing.png') });
@@ -339,6 +343,22 @@ async function run() {
   ok('struck square renders the shaped state', (await page.getAttribute(`.tile[data-i="${hit}"]`, 'data-s')) === '1');
   ok('current square is marked', (await page.getAttribute(`.tile[data-i="${hit}"]`, 'data-current')) === '1');
   ok('legal destinations are marked', (await page.locator('.tile[data-legal="1"]').count()) > 0);
+  // 1.54: the squares you can strike next have to stand out from hot metal:
+  // a pale-gold frame on each, and everything else on the board dimmed
+  await page.waitForTimeout(250);   // the frame eases in over .16s
+  const lit = await page.evaluate(() => {
+    const board = document.getElementById('board');
+    const legal = board.querySelector('.tile[data-legal="1"]');
+    const other = board.querySelector('.tile[data-legal="0"][data-current="0"]');
+    const cur = board.querySelector('.tile[data-current="1"]');
+    return { choosing: board.dataset.choosing, frame: getComputedStyle(legal).boxShadow,
+      legalFilter: getComputedStyle(legal).filter, otherFilter: other ? getComputedStyle(other).filter : 'none',
+      curFilter: getComputedStyle(cur).filter, ring: getComputedStyle(legal, '::after').borderTopWidth };
+  });
+  ok('a square you can strike next is framed in pale gold', lit.choosing === '1' &&
+    /rgb\(255, 240, 192\)/.test(lit.frame) && lit.legalFilter === 'none' && lit.ring === '3px', JSON.stringify(lit));
+  ok('and the squares you cannot strike from here fall back, the chosen one does not',
+    /brightness\(0\.52\)/.test(lit.otherFilter) && lit.curFilter === 'none', JSON.stringify(lit));
   ok('movement hint names the symbol',
     /King|Rook|Bishop|Knight|Queen|Two|Three|Four|Five/.test(await page.textContent('#promptText')),
     await page.textContent('#promptText'));

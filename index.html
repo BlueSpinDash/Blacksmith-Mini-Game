@@ -562,31 +562,46 @@ body.at-anvil #pxAmbient{display:block;}
   font-size:calc(20cqw / var(--n,4));line-height:1;color:var(--brass);
   text-shadow:0 1px 2px #000;
 }
+/* 1.54: hot metal is orange already, so a square you can strike is framed in
+   pale gold with a dark keyline either side of the frame - it reads on hot,
+   worked, finished or crusted metal alike - and lifted over its neighbours. */
 .tile[data-legal="1"]{
-  border-color:rgba(255,138,61,.85);
-  box-shadow:0 0 0 2px rgba(255,138,61,.55), inset 0 0 10px rgba(255,138,61,.20);
+  border-color:#fff0c0;
+  box-shadow:
+    inset 0 0 0 3px #fff0c0,
+    inset 0 0 0 4px rgba(26,12,6,.75),
+    0 0 0 2px #1a0d07,
+    0 0 14px 3px rgba(255,214,140,.6);
+  z-index:5;
 }
 /* Versus only: a legal square you have never struck pays in full, so it is
    lit brighter and ringed solid rather than dashed. Worked ground stays the
    ordinary ember; the difference is what the rule is asking you to see. */
 .tile[data-fresh="1"]{
-  border-color:rgba(243,215,145,.95);
-  box-shadow:0 0 0 2px rgba(243,215,145,.7), 0 0 14px rgba(243,215,145,.4),
-    inset 0 0 12px rgba(243,215,145,.22);
+  border-color:#ffe28a;
+  box-shadow:
+    inset 0 0 0 3px #ffe28a,
+    inset 0 0 0 4px rgba(26,12,6,.75),
+    0 0 0 2px #1a0d07,
+    0 0 18px 4px rgba(255,214,110,.75);
 }
 .tile[data-fresh="1"]::after{
   border-style:solid !important;
-  border-color:rgba(255,238,190,.95) !important;
+  border-color:#fff0b8 !important;
 }
+/* the ring that says "here" by its shape: dashed, outlined in dark inside
+   and out so the dashes show on light metal too, and never fading below
+   most of its strength */
 .tile[data-legal="1"]::after{
   content:"";position:absolute;z-index:4;
   left:50%;top:50%;width:64%;height:64%;
   transform:translate(-50%,-50%);
-  border:2px dashed rgba(255,214,170,.9);
+  border:3px dashed #fff4d6;
   border-radius:50%;
-  animation:target-pulse 1.9s ease-in-out infinite;
+  box-shadow:0 0 0 1px rgba(26,12,6,.7), inset 0 0 0 1px rgba(26,12,6,.7);
+  animation:target-pulse 1.9s steps(3,end) infinite;
 }
-@keyframes target-pulse{0%,100%{opacity:.45;} 50%{opacity:1;}}
+@keyframes target-pulse{0%,100%{opacity:.72;} 50%{opacity:1;}}
 .tile[data-target="1"]{
   box-shadow:inset 0 0 0 2px var(--focus), 0 0 0 2px rgba(111,211,255,.55), 0 0 12px rgba(111,211,255,.4);
   cursor:crosshair;
@@ -600,6 +615,12 @@ body.at-anvil #pxAmbient{display:block;}
    the valid targets are the only lit things on either board. */
 .board[data-aiming="1"] .tile[data-target="0"]{opacity:.38;cursor:default;}
 .tile[data-legal="0"][data-current="0"]{opacity:.82;}
+/* While a square is chosen, everything you cannot strike from it falls back,
+   so the lit squares are the only bright metal on the board. (Versus damage
+   stays at full strength: it is information, not background.) */
+.board[data-choosing="1"] .tile[data-legal="0"][data-current="0"]:not([data-vs="cracked"]):not([data-vs="armed"]){
+  opacity:.9;filter:brightness(.52) saturate(.55);
+}
 /* damaged squares stay at full strength: they are information, not background */
 .tile[data-vs="cracked"],.tile[data-vs="armed"]{opacity:1;}
 .board[data-frozen="1"] .tile{cursor:default;}
@@ -12983,6 +13004,8 @@ function render() {
   const st = gameStats(g);
   const board = $('board');
   board.dataset.frozen = isOver(g) ? '1' : '0';
+  // a square is chosen and there is somewhere to go from it: the rest dims
+  board.dataset.choosing = !isOver(g) && board.querySelector('.tile[data-legal="1"]') ? '1' : '0';
   pxForgeSkin(board);
   pxForgeScene();
   board.dataset.mode = g.mode;
@@ -13529,6 +13552,7 @@ function vsRenderBoard(who) {
   $(who + 'Piece').textContent = side.current < 0
     ? 'no square struck yet'
     : PIECES[side.pieces[side.current]].name + ' — ' + PIECES[side.pieces[side.current]].move;
+  host.dataset.choosing = host.querySelector('.tile[data-legal="1"]') ? '1' : '0';
   pxForgeSkin(host);
 }
 

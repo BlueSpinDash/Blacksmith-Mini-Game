@@ -2646,6 +2646,27 @@ paper and seal are new drawings. The SVG sprite sheet is gone (about 99 KB of
 symbols); the drawing code that replaces it is smaller, so the page is about
 24 KB lighter.
 
+## The squares you can strike, lit (1.54)
+
+On the 1.52 pixel boards the squares you could strike next wore an orange
+ring on orange metal, and were hard to pick out. Now:
+
+- **Each one is framed in pale gold** with a dark keyline inside and out, so
+  the frame reads on hot, worked, finished or crusted metal, and it sits a
+  little forward with a soft glow.
+- **The dashed ring inside** is thicker, outlined in dark so its dashes show
+  on light metal too, and its pulse never fades below about three quarters.
+  In Versus an unstruck square's ring is still solid and a worked one's still
+  dashed, so the two differ by shape as well as colour.
+- **While a square is chosen, everything you cannot strike from it falls
+  back** to about half brightness. Its symbols stay readable for planning
+  ahead, but the lit squares are the only bright metal on the board. Before
+  the first square is chosen, and once a board is finished or lost, nothing
+  dims; Versus damage stays at full strength.
+
+The board carries `data-choosing` while this is so; nothing about which
+squares are legal changed.
+
 ## Fair boards
 
 Symbols are never scattered at random. Generation is solution-first: a bounded
@@ -2789,7 +2810,7 @@ terms, with the numbers the code actually uses (1.37 audit). The conventions:
 
 ```sh
 node tools/verify-core.mjs                                  # 1143 rule/generation checks
-node tools/verify-ui.mjs                                    # 1103 browser checks (Playwright)
+node tools/verify-ui.mjs                                    # 1107 browser checks (Playwright)
 node tools/design-specials.mjs <id> [seeds]                 # lay out a special commission's puzzle
 PW_PATH=/path/to/playwright node tools/verify-ui.mjs        # if Playwright is installed globally
 ```
