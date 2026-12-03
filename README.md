@@ -121,9 +121,11 @@ cd android && ./gradlew assembleRelease
 
 Min SDK 24 (Android 7.0), target SDK 35. The build copies the root
 `index.html` into the APK every time, so the game has one source of truth —
-edit it at the root and rebuild. See [android/README.md](android/README.md) for
-installing, signing for Play, regenerating the icon, and what is and is not
-verified about the build.
+edit it at the root and rebuild. Every APK is signed with one fixed key, kept
+out of this public repository, so each build installs over the last. See
+[android/README.md](android/README.md) for installing, the signing key, signing
+for Play, regenerating the icon, and what is and is not verified about the
+build.
 
 ## Playing
 

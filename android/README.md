@@ -41,30 +41,50 @@ Never edit a copy inside `android/`.
 
 ## Signing
 
-Release builds fall back to the local debug key when no keystore is configured.
-That is fine for sideloading, but it is not a publishable key, and a build made
-on another machine will use a *different* debug key — Android then refuses to
-install it over the existing app, so uninstall first.
+Every APK is signed with one fixed key, so each build installs over the one
+before it and keeps the save. Debug and release builds both use it.
 
-For anything real, create your own key and keep it safe forever (losing it means
-you can never update the app on Play):
+- **Key:** `checksmith` in `android/signing/checksmith-sideload.keystore`
+  (PKCS12), certificate SHA-256
+  `34:EE:50:EA:7D:32:AB:EA:85:D5:54:CB:B2:4D:63:AD:B7:F4:47:6D:1D:EB:30:7E:AE:F5:64:F0:76:3F:9A:65`.
+  It is the key that signed 1.52.0 to 1.55.0, kept as it was, so those
+  installs update in place with nothing to uninstall.
+- **Never in git.** The repository is public, and anyone holding the key could
+  sign an APK that installs over the app. `android/keystore.properties` and
+  `android/signing/` are gitignored. The owner keeps the two files and puts
+  them back before building:
 
-```sh
-keytool -genkeypair -v -keystore checksmith.jks -alias forge \
-        -keyalg RSA -keysize 4096 -validity 10000
+```text
+android/keystore.properties
+android/signing/checksmith-sideload.keystore
 ```
 
-Then create `android/keystore.properties` — already gitignored:
+`keystore.properties` holds the password and points at the keystore
+(`storeFile` is absolute, or relative to `android/`):
 
 ```properties
-storeFile=/absolute/path/to/checksmith.jks
+storeFile=signing/checksmith-sideload.keystore
 storePassword=...
-keyAlias=forge
+keyAlias=checksmith
 keyPassword=...
 ```
 
-`assembleRelease` picks it up automatically. For Play, build `bundleRelease`
-(an `.aab`) instead and upload that.
+Without `keystore.properties` the build still works, signed with that
+machine's own debug key, and Gradle prints a warning: that APK will **not**
+install over the app on the phone. If `keystore.properties` names a keystore
+that is not there, the build stops rather than sign with the wrong key. Check
+any APK before sending it out:
+
+```sh
+apksigner verify --print-certs app/build/outputs/apk/debug/app-debug.apk
+# Signer #1 certificate SHA-256 digest: 34ee50ea7d32abea...
+```
+
+The sideloaded app is the debug variant, `com.bluespindash.checksmith.debug`.
+A release build (`com.bluespindash.checksmith`) is signed with the same key
+but is a separate app with its own save. The certificate's name is the
+Android debug one, which Play does not accept: for Play, make a separate upload
+key with `keytool -genkeypair` and build `bundleRelease` (an `.aab`).
 
 ## The launcher icon
 

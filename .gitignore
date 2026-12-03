@@ -7,10 +7,12 @@ android/app/build/
 android/.gradle/
 android/local.properties
 
-# Signing material never belongs in version control
+# Signing material never belongs in version control (this repository is public)
 android/keystore.properties
+android/signing/
 *.jks
 *.keystore
+*.p12
 
 # Built apps and generated previews are distributed as releases, not committed
 dist/
