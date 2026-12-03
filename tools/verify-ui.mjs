@@ -92,6 +92,25 @@ const installStock = (page) => page.evaluate(() => {
       : price;
     return stand;
   };
+  /* 1.55: customers come on the morning's draw, on their Loyalty, three a
+     phase. A check about what happens AT the counter sends people itself,
+     drawn the way the day draws them but without the Loyalty roll - and,
+     like testStock's deep stands, not bound by the phase's capacity, so a
+     check can watch as many customers as it needs. `ids` names them. */
+  window.CHECKSMITH.testArrivals = function (sh, n, ids) {
+    const C = window.CHECKSMITH.core;
+    const phase = C.shopPhase(sh);
+    if (!sh.arrivals || sh.arrivals.day !== sh.day) {
+      sh.arrivals = { day: sh.day, list: [], draws: 0, came: 0, full: 0, cap: C.phaseCapacity(sh) };
+    }
+    const busy = {};
+    for (const a of sh.arrivals.list) if (a.state === 'due' || a.state === 'taken') busy[a.id] = true;
+    const pool = sh.town.filter((one) => C.purseFor(one) >= 1 && !busy[one.id]);
+    const people = ids ? ids.map((id) => C.townsfolkById(sh, id)).filter(Boolean)
+      : C.drawVisitors(sh, pool, n || 6);
+    for (const one of people) sh.arrivals.list.push({ id: one.id, phase: phase, state: 'due' });
+    return people.map((one) => one.id);
+  };
   window.CHECKSMITH.testClearFloor = function (sh) {
     for (const stand of sh.stands) { stand.key = null; stand.qty = 0; stand.price = 0; }
   };
@@ -2807,6 +2826,7 @@ async function run() {
     // a floor deeper than a real shop's, so the queue never simply runs dry
     F.testStock(sh, C.lineKey('longsword', 'bronze'), 30, 95, 62);
     F.testStock(sh, C.lineKey('buckler', 'bronze'), 30, 88, 40);
+    F.testArrivals(sh, 10);
     F.shopRender();
   });
   await shopAction(page, 'tend');
@@ -3409,6 +3429,7 @@ async function run() {
         sh.reputation = 70;
         for (const one of sh.town) one.gold = 4000;
         F.testStock(sh, C.lineKey('shortsword', 'bronze'), 200, 94, 20);
+        F.testArrivals(sh, 4);
         F.shopUi.tab = 'shelf';
         F.shopRender();
       });
@@ -3762,6 +3783,7 @@ async function run() {
     F.testStock(sh, C.lineKey('longsword', 'bronze'), 20, 95, 62);
     F.testStock(sh, C.lineKey('shortsword', 'bronze'), 20, 90, 14);
     F.testStock(sh, C.lineKey('pan', 'bronze'), 20, 90, 9);
+    F.testArrivals(sh, 10);
     F.shopUi.tab = 'shelf';
     F.shopRender();
   });
@@ -5505,6 +5527,10 @@ async function run() {
       sh.staff = roles.map((role) => ({ id: all[role].id, name: all[role].name, role: role,
         rank: 'C', power: 3, wage: 20, xp: 0, face: all[role].face }));
       for (const role of roles) C.shopAssign(sh, all[role].id, all[role].job, C.SHOP.phases[0]);
+      // somebody at the door for a Salesperson to serve: a clean day of three,
+      // which a save reloads exactly (it holds a phase to its capacity)
+      sh.arrivals = null;
+      if (roles.indexOf('salesperson') >= 0) F.testArrivals(sh, 3);
       F.shopSheetClose();
       F.shopRender();
     };
@@ -6286,6 +6312,7 @@ async function run() {
       if (sh.assignments[id].phase === C.shopPhase(sh) && !sh.assignments[id].done) delete sh.assignments[id];
     }
     const res = C.shopAssign(sh, sal.id, {}, C.shopPhase(sh));
+    F.testArrivals(sh, 8);
     F.shopRender();
     const gold = sh.gold;
     F.shopSpendPhase(null);
@@ -6574,6 +6601,7 @@ async function run() {
     const seen = [];
     for (let i = 0; i < 3; i++) {
       F.testStock(sh, C.lineKey('longsword', 'bronze'), 40, 95, 20);
+      F.testArrivals(sh, 3);
       F.shopRender();
       const before = { phase: sh.phaseIndex, day: sh.day };
       F.shopSpendPhase(null);
@@ -7607,6 +7635,8 @@ async function run() {
     F.core.addStorage(F.app.shop, F.core.lineKey('longsword', 'bronze'), 0, 100);
     F.testStock(F.app.shop, F.core.lineKey('longsword', 'bronze'), 20, 95, 60);
     F.app.shop.reputation = 70;
+    // more at the door than the three clicks below will get through
+    F.testArrivals(F.app.shop, 8);
     F.shopRender();
   });
   await page.waitForTimeout(200);
@@ -7626,8 +7656,9 @@ async function run() {
     midSale = await page.evaluate(() => ({ gold: window.CHECKSMITH.app.shop.gold,
       open: !!window.CHECKSMITH.shopUi.session }));
     if (midSale.gold === beforeSelling.gold) {
-      // nobody bought: drop this session on the floor and open up again
-      await page.evaluate(() => { window.CHECKSMITH.shopUi.session = null; });
+      // nobody bought: drop this session on the floor and open up again, with
+      // people at the door again
+      await page.evaluate(() => { const F = window.CHECKSMITH; F.shopUi.session = null; F.testArrivals(F.app.shop, 8); });
       await page.click('#shopSheet [data-at-last]');
       await page.waitForTimeout(200);
       if (await page.isVisible('#shopSheet')) await page.evaluate(() =>
@@ -8102,6 +8133,7 @@ async function run() {
       let cook = sh.town.find((o) => o.type === 'cook') || C.makeTownsfolk(sh, 'cook');
       cook.gold = 800;
       sh.town.splice(sh.town.indexOf(cook), 1); sh.town.unshift(cook);
+      F.testArrivals(sh, 1, [cook.id]);
       F.shopRender();
     });
 
@@ -8158,6 +8190,8 @@ async function run() {
       sh.day += C.SHOP.special.cooldown;
       sh.phaseIndex = 0;
       sh.assignments = {};
+      // the cook comes back in
+      F.testArrivals(sh, 1, [sh.town.find((o) => o.type === 'cook').id]);
       window.__keep = sh.rnd; sh.rnd = () => 0;
       F.shopUi.tab = null; F.shopRender();
     });
@@ -9491,6 +9525,168 @@ async function run() {
     }
     ok('a three-line instruction never pushes the Forge’s buttons off a 320×568 screen',
       fits.every((f) => f.bottom <= f.vh && f.sq >= 14), JSON.stringify(fits));
+    await ctx.close();
+  }
+
+  /* 1.55: the Salesperson rework on screen, on a small phone - the customer's
+     Loyalty, a Salesperson's lines and flaw, the counter's word on Loyalty,
+     the door, and a phase nobody minded the counter for. */
+  section('Open Your Forge: the Salesperson rework on screen');
+  {
+    ctx = await browser.newContext({ viewport: { width: 360, height: 640 } });
+    page = paged(await ctx.newPage());
+    const errs = [];
+    page.on('pageerror', (e) => errs.push(String(e)));
+    await page.goto(FILE);
+    await page.waitForSelector('#titleScreen:not([hidden])', { timeout: 8000 });
+    await page.click('.mode-card[data-mode="shop"]');
+    await page.click('#beginBtn');
+    if (await page.isVisible('#nameForge')) {
+      await page.fill('#nameForgeInput', 'Counting House');
+      await page.click('#nameForgeGo');
+    }
+    await page.waitForFunction(() => !document.getElementById('shopView').hidden, null, { timeout: 15000 });
+    await page.waitForTimeout(250);
+    await chooseCrafts(page);
+    await installStock(page);
+    await page.evaluate(() => { window.CHECKSMITH.setPhaseAnim(false); });
+    // whether the open window's body holds all its content (none of them scroll)
+    const fits = () => page.evaluate(() => {
+      const b = document.getElementById('shopSheetBody');
+      return b.scrollHeight <= b.clientHeight + 2 && b.scrollWidth <= b.clientWidth + 2;
+    });
+
+    const page1 = await page.evaluate(() => {
+      const F = window.CHECKSMITH, C = F.core, sh = F.app.shop;
+      const one = sh.town[0];
+      one.loyalty = 64; one.visits = 3;
+      F.shopOpenTownsfolk(one.id);
+      const bar = document.querySelector('#shopSheetBody .loyal-row .xp-bar i');
+      return { text: document.getElementById('shopSheetBody').innerText.replace(/\s+/g, ' '),
+        width: bar ? bar.style.width : null };
+    });
+    ok('a customer’s page shows their Loyalty as a bar out of 100', /Loyalty/i.test(page1.text) &&
+      /64 \/ 100/.test(page1.text) && page1.width === '64%', JSON.stringify(page1).slice(0, 200));
+    ok('without giving away a single taste not yet learned', /\?\?\?, \?\?\?, \?\?\?/.test(page1.text) &&
+      /Visits served so far/.test(page1.text), page1.text.slice(0, 300));
+    ok('and it fits a small phone', await fits());
+
+    const hand = await page.evaluate(() => {
+      const F = window.CHECKSMITH, C = F.core, sh = F.app.shop;
+      sh.staff.push({ id: 9551, name: 'Odile Larkin', role: 'salesperson', rank: 'C', power: 3, wage: 30, xp: 0,
+        face: 'merchant', flaw: 'pushy', found: {}, uses: {},
+        specs: [{ id: 'sales:all', xp: 20, picks: 1, paths: { wealth: 1 } },
+          { id: 'merch:swords', xp: 0, picks: 0, paths: {} }] });
+      F.shopOpenHand(9551);
+      return document.getElementById('shopSheetBody').innerText.replace(/\s+/g, ' ');
+    });
+    ok('a Salesperson’s card shows their lines and their flaw, plainly',
+      /Sales/.test(hand) && /Sword Expertise/.test(hand) && /Pushy/.test(hand) && /50% of the time/.test(hand) &&
+      /3 of 3 slots used/.test(hand), hand.slice(0, 300));
+    ok('and fits a small phone', await fits());
+    await page.click('#shopSheetBody [data-spec="sales:all"]');
+    await page.waitForTimeout(120);
+    const tree = await page.evaluate(() => {
+      const b = document.getElementById('shopSheetBody');
+      return { heads: Array.from(b.querySelectorAll('.sp-head')).map((h) => h.textContent),
+        open: Array.from(b.querySelectorAll('.sp-node.open')).map((n) => n.dataset.perk),
+        text: b.innerText.replace(/\s+/g, ' ') };
+    });
+    ok('the Sales tree has its three paths, its levels said as visits', tree.heads.join() ===
+      'Wealth Assessment,Preferences,Customer Loyalty' && /6 visits/.test(tree.text) && /4 \/ 6/.test(tree.text),
+      JSON.stringify(tree).slice(0, 300));
+    ok('a waiting choice offers the next level of every path, and only those',
+      tree.open.slice().sort().join() === 'loyalty,preferences,wealth', tree.open.join());
+    ok('no bonus is promised before the first perk', /No bonus until the first perk/.test(tree.text) ||
+      /Reading the people/.test(tree.text), tree.text.slice(0, 200));
+    ok('the tree fits a small phone', await fits());
+    await page.click('#shopSheetBody .sp-node.open[data-perk="wealth"]');
+    await page.waitForTimeout(100);
+    await page.click('#shopSheet [data-at="0"]');
+    await page.waitForTimeout(150);
+    const chosen = await page.evaluate(() => {
+      const F = window.CHECKSMITH, C = F.core, sh = F.app.shop;
+      const e = sh.staff.find((x) => x.id === 9551);
+      const rec = C.handSpecialty(e, 'sales:all');
+      return { wealth: rec.paths.wealth, picks: rec.picks, xp: rec.xp, need: C.readNeeds(e).wealth,
+        open: document.querySelectorAll('#shopSheetBody .sp-node.open').length };
+    });
+    ok('choosing Wealth Assessment II replaces I and closes the choice until it is earned again',
+      chosen.wealth === 2 && chosen.picks === 2 && chosen.xp === 0 && chosen.need === 4 && chosen.open === 0,
+      JSON.stringify(chosen));
+    await page.evaluate(() => window.CHECKSMITH.shopSheetClose());
+
+    // the door, before anybody has come
+    const door = await page.evaluate(() => {
+      const F = window.CHECKSMITH;
+      F.shopOpenPlace('counter', 'counter');
+      return document.getElementById('shPanel').innerText.replace(/\s+/g, ' ');
+    });
+    ok('the counter says how many a phase holds, and that the morning decides who comes',
+      /Up to 3 customers a phase/.test(door) && /Loyalty/.test(door), door.slice(0, 300));
+    await page.evaluate(() => { const d = document.getElementById('shDrawer'); if (!d.hidden) document.getElementById('shDrawerClose').click(); });
+
+    // at the counter: the risk before it is taken, and the Loyalty on the stamp
+    await page.evaluate(() => {
+      const F = window.CHECKSMITH, C = F.core, sh = F.app.shop;
+      sh.staff = sh.staff.filter((e) => e.id !== 9551);
+      sh.reputation = 60;
+      for (const one of sh.town) { one.gold = 5000; one.standards = 0; }
+      // dear enough to be haggled over, not so dear that they walk before offering
+      F.testStock(sh, C.lineKey('longsword', 'bronze'), 30, 95,
+        Math.round(C.recommendedPrice('longsword', 'bronze', 95) * 1.3));
+      F.testArrivals(sh, 8);
+      F.shopRender();
+    });
+    await shopAction(page, 'tend');
+    await page.waitForTimeout(250);
+    let risk = null, stamp = null;
+    for (let i = 0; i < 14 && !(risk && stamp); i++) {
+      const st = await page.evaluate(() => ({
+        title: document.getElementById('shopSheetTitle').textContent,
+        haggle: Array.from(document.querySelectorAll('#shopSheetActions .btn')).some((b) => /^Haggle$/.test(b.textContent)),
+        loyal: (document.querySelector('#shopSheetBody .cust-loyal') || {}).textContent || null }));
+      if (st.loyal && !stamp) stamp = st.loyal;
+      if (st.haggle && !risk) {
+        risk = await page.evaluate(() => {
+          Array.from(document.querySelectorAll('#shopSheetActions .btn')).find((b) => /^Haggle$/.test(b.textContent)).click();
+          return document.getElementById('shopSheetBody').innerText.replace(/\s+/g, ' ');
+        });
+        await page.click('#shopSheet [data-at="0"]');            // make the counteroffer
+        await page.waitForTimeout(150);
+        continue;
+      }
+      const next = await page.$('#shopSheetActions .btn.primary');
+      if (!next) break;
+      await next.click();
+      await page.waitForTimeout(150);
+    }
+    ok('haggling says what it risks before it is done', !!risk && /risks 1 Loyalty \(35% chance\)/.test(risk),
+      (risk || '').slice(0, 300));
+    ok('every outcome says what it did to the customer’s Loyalty', !!stamp && /Loyalty/.test(stamp) &&
+      /\/ 100/.test(stamp), String(stamp));
+    for (let k = 0; k < 20 && !(await page.isHidden('#shopSheet')); k++) {
+      const b = await page.$('#shopSheetActions .btn.primary');
+      if (!b) break;
+      await b.click();
+      await page.waitForTimeout(120);
+    }
+
+    // a phase nobody minds: they come, they go, and the shop is told
+    const gone = await page.evaluate(async () => {
+      const F = window.CHECKSMITH, C = F.core, sh = F.app.shop;
+      F.shopSheetClose();
+      const ids = F.testArrivals(sh, 2);
+      const before = ids.map((id) => C.townsfolkById(sh, id).loyalty);
+      F.shopSpendPhase(null);
+      await new Promise((r) => setTimeout(r, 300));
+      return { toast: document.getElementById('shPromptText').textContent,
+        after: ids.map((id) => C.townsfolkById(sh, id).loyalty), before: before,
+        sheet: !document.getElementById('shopSheet').hidden };
+    });
+    ok('customers who find nobody at the counter leave, and the shop is told so', /found the counter unattended/.test(gone.toast) &&
+      gone.after.every((v, i) => v === gone.before[i] - 2), JSON.stringify(gone));
+    ok('nothing on screen broke along the way', errs.length === 0, errs.slice(0, 3).join(' | '));
     await ctx.close();
   }
 

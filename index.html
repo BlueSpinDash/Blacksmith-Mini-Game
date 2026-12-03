@@ -1488,6 +1488,20 @@ img.px,image.px,.px-anim,.fig-spr,.scene .glow{image-rendering:-moz-crisp-edges;
 }
 .xp-bar i{display:block;height:100%;background:var(--muted);border-radius:999px;}
 .xp-bar.full i{background:var(--ember);}
+/* 1.55: a customer's Loyalty, out of 100 */
+.loyal-row{display:flex;align-items:center;gap:8px;margin:10px 0 2px;}
+.loyal-row .lr-k{flex:0 0 auto;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
+.loyal-row .xp-bar{height:8px;}
+.xp-bar.loyal i{background:var(--gold);}
+.loyal-row.high .xp-bar.loyal i{background:#7fbf6a;}
+.loyal-row.low .xp-bar.loyal i,.loyal-row.gone .xp-bar.loyal i{background:var(--danger);}
+.loyal-row .lr-v{flex:0 0 auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;}
+.loyal-row .lr-v b{color:var(--text);font-size:14px;}
+.lr-sub{margin:0 0 8px;font-size:11px;color:var(--muted);}
+.cust-loyal{margin:0 0 8px;font-size:12.5px;color:var(--muted);text-align:center;}
+.cust-loyal.up{color:#8fcf7a;}
+.cust-loyal.down{color:var(--ember);}
+.cust-loyal span{color:var(--muted);}
 .xp-fig{flex:0 0 auto;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums;}
 .xp-wrap.big{margin:10px 0 4px;}
 .xp-wrap.big .xp-bar{height:8px;}
@@ -6087,12 +6101,84 @@ const SHOP = {
       { id: 'affluent',    name: 'Affluent',    upTo: Infinity }
     ],
     tastes: 3,              // how many likes, and how many dislikes, are learnable
-    playerOdds: 0.34,       // your own eye over the counter
-    playerTries: 1,
-    staffOdds: 0.14,        // what an E-rank salesperson manages
-    staffPerPower: 0.12,    // ...and what each rank above that adds
-    triesPerPower: 3,       // a rank this much higher gets another go
-    maxTries: 3
+    /* 1.55: what the shop finds out is COUNTED, not rolled. Every visit served
+       at the counter is one interaction on the customer's own page, shared by
+       whoever serves them; a fact is learned on the visit the count reaches
+       its threshold. The thresholds are the serving Salesperson's, by their
+       Sales perk level (index 0 = no perk). After the first like (or
+       dislike) each further one is due `next` visits after the one before.
+       Forgetful adds `forgetful` to every threshold. The player serving
+       uses the no-perk figures. */
+    reads: {
+      wealth: [8, 6, 4, 2],
+      like: [8, 6, 4, 2],
+      dislike: [12, 9, 6, 3],
+      next: 2,
+      forgetful: 2
+    }
+  },
+
+  /* ---------- Customer Loyalty (1.55) ------------------------------------
+     Each customer's own standing with the shop, 0 to 100, apart from the
+     shop's Reputation. It is also the chance in a hundred that they come in
+     when the day's visitors are drawn, so at 0 they stop coming (their page
+     is kept). A sale earns `sale`, `liked` more if what they bought is one of
+     their likes, and the serving Salesperson's Customer Loyalty perk on top,
+     once per transaction. A shopping visit by somebody who came for something
+     and left without it or a substitute costs `unfulfilled` (somebody only
+     browsing, with no request, loses nothing); arriving to an unattended counter costs `closed`.
+     Haggling and offering an alternative each risk `riskLoss` with a
+     `risk`% chance (Pushy: its own figure instead), rolled when it is done,
+     whether or not a sale follows. A commission or special commission put
+     across the counter is neither a sale nor a request turned away, and
+     leaves Loyalty as it was, as answering one has always been free. */
+  loyalty: {
+    start: 50, min: 0, max: 100,
+    sale: 1, liked: 1, unfulfilled: -3, closed: -2,
+    risk: 35, riskLoss: -1
+  },
+
+  /* ---------- the day's visitors (1.55) -----------------------------------
+     Decided every morning, per phase. A phase holds `perPhase` customers,
+     and every level of the Painted Signboard adds `perSignage` to each
+     phase. The day draws a number of customers to roll for: the day's places
+     (phase capacity x 3 phases) times the rate for the shop's star rating -
+     its Store Rank. Each drawn customer comes with a chance equal to their
+     Loyalty, at a phase picked from their job's weights; a phase already
+     full turns them away for today, with no penalty and no cooldown, and
+     nobody is drawn to replace them. A visit starts the job's cooldown: the
+     customer is not drawn again for that many days.
+
+     BALANCING ASSUMPTIONS: `drawsPerStar` and every job's `cooldown` and
+     `phases` below are not figures from the design; they are set here, in
+     one place, to be tuned. */
+  traffic: {
+    perPhase: 3,
+    perSignage: 1,
+    drawsPerStar: [1.2, 1.35, 1.5, 1.65, 1.8],
+    // cooldown in days; phases = [morning, afternoon, evening] weights
+    jobs: {
+      adventurer: { cooldown: 1, phases: [2, 3, 4] },
+      soldier:    { cooldown: 2, phases: [2, 2, 3] },
+      knight:     { cooldown: 3, phases: [3, 3, 1] },
+      mercenary:  { cooldown: 1, phases: [1, 2, 4] },
+      rogue:      { cooldown: 1, phases: [1, 2, 5] },
+      traveler:   { cooldown: 2, phases: [3, 3, 2] },
+      hunter:     { cooldown: 2, phases: [4, 2, 1] },
+      guard:      { cooldown: 2, phases: [1, 2, 4] },
+      militia:    { cooldown: 2, phases: [2, 2, 3] },
+      cleric:     { cooldown: 3, phases: [4, 3, 1] },
+      scout:      { cooldown: 1, phases: [4, 2, 2] },
+      farmer:     { cooldown: 2, phases: [5, 2, 1] },
+      miner:      { cooldown: 2, phases: [1, 2, 4] },
+      laborer:    { cooldown: 2, phases: [2, 1, 4] },
+      craftsman:  { cooldown: 2, phases: [3, 3, 2] },
+      cook:       { cooldown: 2, phases: [4, 2, 1] },
+      merchant:   { cooldown: 1, phases: [3, 4, 2] },
+      noble:      { cooldown: 4, phases: [1, 4, 3] },
+      collector:  { cooldown: 5, phases: [2, 4, 2] }
+    },
+    fallback: { cooldown: 2, phases: [1, 1, 1] }
   },
 
   /* ---------- the supply chain --------------------------------------
@@ -6195,8 +6281,9 @@ const SHOP = {
                 qualifies for is never simply left to luck
        max      the most that chance can climb to
        cooldown days after a decline before the same commission is put again
-       patience selling phases a commission may stay eligible without being
-                put; on the next one its customer comes in and asks */
+       patience days a commission may stay eligible without being put
+                (1.55: counted at each morning's draw); after that somebody of
+                its trade comes in without their Loyalty roll, and asks */
   special: { odds: 0.25, step: 0.15, max: 1, cooldown: 5, patience: 8 },
 
   /* The eight, gentlest first. `id` is permanent and is also the id of the
@@ -6426,7 +6513,12 @@ const SHOP = {
        metal, made or failed, or a phase smelting its ore is one use, and
        every `uses` uses is 1 XP. A Production piece or a bonus ingot is
        never an attempt or a use of its own. */
-    xp: { made: 2, failed: 1, uses: 3 },
+    xp: { made: 2, failed: 1, uses: 3,
+      /* A Salesperson: 1 Sales XP for every customer they serve, whatever came
+         of it; 2 Merchandise XP to a craft for a sale of it in a visit, 1 for a
+         genuine offer of it that did not sell. One award a line a visit, so
+         haggling or offering twice earns nothing twice. */
+      served: 1, sold: 2, tried: 1 },
     kinds: {
       item: {
         role: 'smith', label: 'Item',
@@ -6453,6 +6545,51 @@ const SHOP = {
           { id: 'metallurgy', name: 'Metallurgy', stat: 'metal', levels: [3, 6, 9],
             unit: ' quality', blurb: 'Finer work in this metal.' }
         ]
+      },
+      /* 1.55: a Salesperson's two lines. Sales is about the customer, so a
+         hand has at most one of it; Merchandise is about one craft's goods,
+         so there is one per category. Neither gives anything the moment it
+         is accepted: every figure is a perk level's own. The Sales paths
+         that are thresholds name their figure in `say` (the level's label)
+         and `long` (what it means), because "+4" would read wrong for
+         "learned after 4 visits"; the thresholds themselves live in
+         SHOP.intel.reads, which is what the counter uses. */
+      sales: {
+        role: 'salesperson', label: 'Sales',
+        blurb: 'Reading the people across the counter, whatever they buy.',
+        passive: {},
+        paths: [
+          { id: 'wealth', name: 'Wealth Assessment', stat: 'wealthTier', levels: [6, 4, 2],
+            say: ['6 visits', '4 visits', '2 visits'],
+            long: ['wealth learned after 6 visits', 'wealth learned after 4 visits', 'wealth learned after 2 visits'],
+            unit: ' visits', blurb: 'Fewer visits before a customer’s wealth is known (8 without the perk).' },
+          { id: 'preferences', name: 'Preferences', stat: 'prefTier', levels: [6, 4, 2],
+            say: ['6 / 9', '4 / 6', '2 / 3'],
+            long: ['first like after 6 visits, first dislike after 9', 'first like after 4 visits, first dislike after 6',
+              'first like after 2 visits, first dislike after 3'],
+            unit: ' visits', blurb: 'Fewer visits before likes and dislikes are known (8 and 12 without the perk); ' +
+              'each further one 2 visits after the last.' },
+          { id: 'loyalty', name: 'Customer Loyalty', stat: 'loyalty', levels: [1, 2, 3],
+            unit: ' Loyalty per sale', blurb: 'Every sale they make earns the customer’s Loyalty faster.' }
+        ]
+      },
+      merch: {
+        role: 'salesperson', label: 'Merchandise',
+        blurb: 'Knows one craft’s goods: what they are for, how to sell them and what they are worth.',
+        passive: {},
+        // "Sword Expertise", from the category it is about
+        names: { swords: 'Sword', daggers: 'Dagger', axes: 'Axe', spears: 'Spear', maces: 'Mace',
+          hammers: 'Hammer', shields: 'Shield', helmets: 'Helmet', armor: 'Armor', gauntlets: 'Gauntlet',
+          boots: 'Boot', ranged: 'Ranged', tools: 'Tool', farming: 'Farming', household: 'Household',
+          specialty: 'Specialty' },
+        paths: [
+          { id: 'knowledge', name: 'Product Knowledge', stat: 'altOdds', levels: [5, 10, 15],
+            unit: ' pp alternative acceptance', blurb: 'An alternative from this craft is likelier to be taken.' },
+          { id: 'salesmanship', name: 'Salesmanship', stat: 'haggleOdds', levels: [5, 10, 15],
+            unit: ' pp haggle success', blurb: 'A counter-offer on this craft is likelier to be met.' },
+          { id: 'valuation', name: 'Valuation', stat: 'payout', levels: [3, 6, 9],
+            unit: '% sale payout', blurb: 'A sale of this craft brings the shop more than the agreed price.' }
+        ]
       }
     },
     flaws: [
@@ -6467,7 +6604,21 @@ const SHOP = {
       { id: 'poorsmelter', name: 'Poor Smelter', role: 'smith', stat: 'oreWaste', amount: 10,
         blurb: 'Each ingot smelted: 10% chance to waste one more ore.' },
       { id: 'shoddy', name: 'Shoddy Workmanship', role: 'smith', stat: 'value', amount: -5,
-        blurb: '\u22125% value on every item they make.' }
+        blurb: '\u22125% value on every item they make.' },
+      /* 1.55: a Salesperson's. Pushy's figure replaces the usual risk rather
+         than adding to it; the rest add to the perks' own stats, so Poor
+         Negotiator and Salesmanship III come to +5 points, never one taken
+         off the other by a percentage. */
+      { id: 'pushy', name: 'Pushy', role: 'salesperson', stat: 'pushy', amount: 50,
+        blurb: 'Haggling and offering an alternative each risk 1 Loyalty 50% of the time (normally 35%).' },
+      { id: 'forgetful', name: 'Forgetful', role: 'salesperson', stat: 'forget', amount: 2,
+        blurb: '2 more visits before a customer\u2019s wealth, likes or dislikes are learned.' },
+      { id: 'poornegotiator', name: 'Poor Negotiator', role: 'salesperson', stat: 'haggleOdds', amount: -10,
+        blurb: '\u221210 percentage points to haggling success.' },
+      { id: 'unconvincing', name: 'Unconvincing', role: 'salesperson', stat: 'altOdds', amount: -10,
+        blurb: '\u221210 percentage points to alternative acceptance.' },
+      { id: 'undervaluing', name: 'Undervaluing', role: 'salesperson', stat: 'payout', amount: -5,
+        blurb: '\u22125% on every sale\u2019s payout.' }
     ]
   },
 
@@ -6544,7 +6695,7 @@ const SHOP = {
     { id: 'ledger',   name: "Haggler's Ledger", max: 3, cost: [320, 880, 2200],
       blurb: '+10% haggle acceptance per level, for you and your Salespeople.' },
     { id: 'signage',  name: 'Painted Signboard', max: 3, cost: [280, 760, 1900],
-      blurb: 'About 1 more customer per selling phase, per level.' }
+      blurb: '+1 customer place in every phase, per level.' }
   ],
 
   firstNames: ['Mara', 'Tovin', 'Hal', 'Bryn', 'Silla', 'Garrek', 'Ondra', 'Pell', 'Rusk',
@@ -7365,8 +7516,9 @@ function countStorage(shop) {
 
 /* ---------- reputation and stars --------------------------------------
    Reputation is a 0-100 running figure so it can be nudged from many places
-   later - quality, satisfaction, filled orders - while the only thing the
-   shop reads today is how many customers a selling phase draws. */
+   later - quality, satisfaction, filled orders. Its stars are the shop's
+   standing (its Store Rank): the rate the morning's draw rolls at, which
+   trades are in town, and how far a purse will stretch. */
 function shopStars(shop) {
   return Math.max(1, Math.min(5, 1 + Math.floor(shop.reputation / 20)));
 }
@@ -7488,6 +7640,8 @@ function createShop(opts) {
   for (const id in start) shop.materials[id] = start[id];
   // the town exists before the shop opens; these are the people already here
   growTown(shop);
+  // and the first day's visitors are decided before the doors open
+  scheduleDay(shop, 0);
   return shop;
 }
 
@@ -7588,9 +7742,13 @@ function serializeShop(shop) {
       const copy = Object.assign({}, one);
       const known = knownOf(one);
       copy.known = { wealth: known.wealth === true,
-        likes: known.likes.slice(), dislikes: known.dislikes.slice() };
+        likes: known.likes.slice(), dislikes: known.dislikes.slice(), talks: talksWith(one) };
+      copy.loyalty = loyaltyOf(one);
       return copy;
     }),
+    // today's visitors and where each one has got to
+    arrivals: shop.arrivals ? { day: shop.arrivals.day,
+      list: arrivalsToday(shop).map(function (a) { return { id: a.id, phase: a.phase, state: a.state }; }) } : null,
     ore: Object.assign({}, shop.ore),
     mines: shop.mines.map(function (m) {
       return { id: m.id, def: m.def, name: m.name, ore: m.ore, lastDug: m.lastDug,
@@ -7971,7 +8129,14 @@ function restoreShop(data, rnd) {
       spent: whole(raw.spent, 0, 1e9, 0),
       contracts: whole(raw.contracts, 0, 1e6, 0),
       lastSeen: whole(raw.lastSeen, 0, 100000, 0),
-      known: { wealth: false, likes: [], dislikes: [] }
+      /* 1.55. A person saved before there was Loyalty starts at the usual 50;
+         one saved with it keeps theirs. A visit cooldown or count that is not
+         there is none. */
+      loyalty: whole(raw.loyalty, SHOP.loyalty.min, SHOP.loyalty.max, SHOP.loyalty.start),
+      nextVisit: whole(raw.nextVisit, 0, 1e6, 0),
+      visits: whole(raw.visits, 0, 1e7, 0),
+      missed: whole(raw.missed, 0, 1e7, 0),
+      known: { wealth: false, likes: [], dislikes: [], talks: 0 }
     };
     /* What was found out about them, kept only where it could really have
        been found out: a category that has since gone, or one this trade was
@@ -7979,6 +8144,8 @@ function restoreShop(data, rnd) {
     const taste = customerTaste(type.id);
     const found = raw.known && typeof raw.known === 'object' ? raw.known : {};
     one.known.wealth = found.wealth === true;
+    // the shop's interactions with them; an older save counted none
+    one.known.talks = whole(found.talks, 0, 1e7, 0);
     for (const cat of Array.isArray(found.likes) ? found.likes : []) {
       if (taste.likes.indexOf(cat) >= 0 && one.known.likes.indexOf(cat) < 0) {
         one.known.likes.push(cat);
@@ -8168,6 +8335,29 @@ function restoreShop(data, rnd) {
   for (const v of shop.vehicles) top = Math.max(top, v.id + 1);
   for (const c of shop.commissions.concat(shop.commissionOffers)) top = Math.max(top, c.id + 1);
   shop.nextId = top;
+
+  /* Today's visitors (1.55). Kept as saved where the save is of this day and
+     names real people, each once; a save from before the daily draw - or one
+     whose day has no draw - has today's remaining phases drawn now. */
+  const arr = data.arrivals;
+  const states = { due: 1, taken: 1, served: 1, missed: 1 };
+  if (arr && typeof arr === 'object' && whole(arr.day, 0, 1e6, 0) === shop.day && Array.isArray(arr.list)) {
+    const list = [];
+    const seenIds = {};
+    const per = {};
+    for (const raw of arr.list) {
+      if (!raw || seenIds[raw.id] || !townsfolkById(shop, raw.id) || SHOP.phases.indexOf(raw.phase) < 0) continue;
+      if ((per[raw.phase] || 0) >= phaseCapacity(shop)) continue;
+      seenIds[raw.id] = true;
+      per[raw.phase] = (per[raw.phase] || 0) + 1;
+      // nobody is half-served across a reload: taken but not served is due again
+      const state = states[raw.state] ? (raw.state === 'taken' ? 'due' : raw.state) : 'due';
+      list.push({ id: raw.id, phase: raw.phase, state: state });
+    }
+    shop.arrivals = { day: shop.day, list: list, draws: 0, came: list.length, full: 0, cap: phaseCapacity(shop) };
+  } else {
+    scheduleDay(shop, shop.phaseIndex);
+  }
   return shop;
 }
 
@@ -8568,16 +8758,6 @@ function shopFinishForge(shop, itemId, materialId, qty, quality, maker) {
    answers each haggle; an employee runs the same queue with their own rank
    standing in for the player's judgement. Nothing diverges between them but
    who answers. */
-function trafficFor(shop) {
-  const stars = shopStars(shop);
-  const base = 2 + stars * 1.6 + 1.1 * shopUpgradeLevel(shop, 'signage');
-  const stocked = countShelf(shop);
-  if (stocked === 0) return 0;
-  // a bare shelf turns people away before they are even counted
-  const fill = Math.min(1, 0.35 + stocked / Math.max(1, shelfCapacity(shop)));
-  return Math.max(1, Math.round(base * fill));
-}
-
 /* Who walks in is decided by what is on the shelves: each stocked category
    pulls on every customer type by that type's own weighting. A shop is never
    asked to declare a specialism - it simply acquires one. */
@@ -8601,52 +8781,277 @@ function pickWeighted(entries, rnd) {
   return entries[entries.length - 1].value;
 }
 
-/* Who is in today. The trade weighting decides the mix, as it always has,
-   but the queue is named people drawn out of the town: somebody with an
-   empty purse or a want the shop cannot touch stays home, and nobody is in
-   the queue twice. */
-function openCounter(shop, seller) {
-  const count = trafficFor(shop);
-  const weights = customerWeights(shop);
+/* ---------- who comes in, and when (1.55) ---------------------------------
+   Every morning the day's visitors are decided, phase by phase (see
+   SHOP.traffic). The counter no longer draws anybody: whoever serves a phase
+   serves the people the morning sent to it, and a phase nobody serves still
+   has them walk in - and walk out again, thinking less of the place. */
+function loyaltyOf(one) {
+  if (!one) return 0;
+  if (typeof one.loyalty !== 'number' || !isFinite(one.loyalty)) one.loyalty = SHOP.loyalty.start;
+  return one.loyalty;
+}
+/* Move somebody's Loyalty, kept between the ends of the scale. */
+function changeLoyalty(one, delta) {
+  const L = SHOP.loyalty;
+  const was = loyaltyOf(one);
+  one.loyalty = Math.max(L.min, Math.min(L.max, Math.round(was + (Number(delta) || 0))));
+  return { from: was, to: one.loyalty, change: one.loyalty - was };
+}
+/* A job's cooldown and the phases it favours. */
+function customerJob(typeId) {
+  return SHOP.traffic.jobs[typeId] || SHOP.traffic.fallback;
+}
+/* How many customers one phase can hold. */
+function phaseCapacity(shop) {
+  const T = SHOP.traffic;
+  return T.perPhase + T.perSignage * shopUpgradeLevel(shop, 'signage');
+}
+/* How many customers the day rolls for: the day's places times the rate for
+   the shop's star rating (its Store Rank). The one formula, in one place. */
+function dailyDraws(shop) {
+  const T = SHOP.traffic;
+  const stars = Math.max(1, Math.min(T.drawsPerStar.length, shopStars(shop)));
+  return Math.round(phaseCapacity(shop) * SHOP.phases.length * T.drawsPerStar[stars - 1]);
+}
+/* Whether somebody can be drawn today: some Loyalty left, past their job's
+   cooldown, and money to spend - somebody with an empty purse stays home, as
+   they always have. */
+function canVisit(shop, one, day) {
+  return !!one && loyaltyOf(one) > 0 && (one.nextVisit || 0) <= day && purseFor(one) >= 1;
+}
+/* Today's arrivals, each { id, phase, state }: 'due' until somebody takes
+   them, 'taken' by a seller, 'served', or 'missed' at an unattended counter. */
+function arrivalsToday(shop) {
+  return shop.arrivals && shop.arrivals.day === shop.day && Array.isArray(shop.arrivals.list)
+    ? shop.arrivals.list : [];
+}
+function dueArrivals(shop, phase) {
+  return arrivalsToday(shop).filter(function (a) { return a.phase === phase && a.state === 'due'; });
+}
+/* Hand up to `n` of a phase's arrivals to one seller to serve. */
+function takeArrivals(shop, phase, n) {
+  const due = dueArrivals(shop, phase).slice(0, n == null ? Infinity : Math.max(0, n));
+  for (const a of due) a.state = 'taken';
+  return due.map(function (a) { return a.id; });
+}
+function markArrival(shop, id, state) {
+  for (const a of arrivalsToday(shop)) {
+    if (a.id === id && a.phase === shopPhase(shop) && (a.state === 'due' || a.state === 'taken')) {
+      a.state = state;
+      return a;
+    }
+  }
+  return null;
+}
+
+/* The morning's draw. Customers who can come are drawn, without repeats, as
+   many as dailyDraws allows - weighted, as the queue always was, by what is on
+   the stands and by whether what they want is on them. Each one drawn comes
+   with a chance equal to their Loyalty, at a phase picked from their job's
+   weights. A phase already full turns them away for today: no penalty, no
+   cooldown, and nobody is drawn in their place. A day turned part-way through
+   (an older save) books only the phases still to come. */
+function scheduleDay(shop, fromPhase) {
+  const first = Math.max(0, Math.min(SHOP.phases.length, fromPhase || 0));
+  const cap = phaseCapacity(shop);
+  const plan = { day: shop.day, list: [], draws: 0, came: 0, full: 0, cap: cap };
+  shop.arrivals = plan;
+  if (shop.closed) return plan;
   // a commission the forge now qualifies for has somebody in town to put it
   seatSpecialPatrons(shop);
-  const asking = specialTrades(shop);
-  const queue = [];
+  const pool = shop.town.filter(function (one) { return canVisit(shop, one, shop.day); });
+  const chosen = drawVisitors(shop, pool, dailyDraws(shop));
   const taken = {};
-  let guard = 0;
-  while (queue.length < count && guard++ < count * 12) {
-    const entries = [];
-    for (const one of shop.town) {
-      if (taken[one.id]) continue;
-      if (purseFor(one) < 1) continue;                    // nothing to spend
-      const pull = (weights[one.type] || 0.4);
-      // somebody looking for what is actually on the floor comes in sooner
-      const wanted = one.want && standHoldsWant(shop, one) ? 2.2 : 1;
-      entries.push({ value: one.id, weight: pull * wanted });
-    }
-    if (!entries.length) break;
-    const id = pickWeighted(entries, shop.rnd);
-    if (!id) break;
-    taken[id] = true;
-    queue.push(id);
-  }
-  /* A commission the forge has qualified for through more selling phases
-     than its patience is not left to the draw any longer: somebody of its
-     trade is in today, in place of the last name drawn. */
+  for (const one of chosen) taken[one.id] = true;
+  /* A special commission that has waited out its patience is not left to
+     luck, as it never was: somebody of its trade comes in today - the one who
+     likes the shop best - without their Loyalty roll. They still need some
+     Loyalty, to be off their cooldown and to find room in their phase. */
+  const asking = specialTrades(shop);
+  const sure = {};
   for (const type in asking) {
     const rec = specialRec(shop, asking[type]);
     rec.waited += 1;
-    if (!queue.length || rec.waited <= SHOP.special.patience) continue;
-    if (queue.some(function (id) { const one = townsfolkById(shop, id); return one && one.type === type; })) continue;
-    const patron = shop.town.find(function (one) { return one.type === type && !taken[one.id]; });
-    if (patron) { taken[patron.id] = true; queue[queue.length - 1] = patron.id; }
+    if (rec.waited <= SHOP.special.patience) continue;
+    const trade = pool.filter(function (one) { return one.type === type; })
+      .sort(function (a, b) { return loyaltyOf(b) - loyaltyOf(a) || a.id - b.id; });
+    if (!trade.length) continue;
+    const patron = trade.find(function (one) { return taken[one.id]; }) || trade[0];
+    sure[patron.id] = true;
+    if (!taken[patron.id]) { taken[patron.id] = true; chosen.push(patron); }
+  }
+  plan.draws = chosen.length;
+  const count = {};
+  for (const ph of SHOP.phases) count[ph] = 0;
+  for (const one of chosen) {
+    // their Loyalty is the chance, in a hundred, that they come at all
+    if (!sure[one.id] && shop.rnd() * 100 >= loyaltyOf(one)) continue;
+    plan.came += 1;
+    const job = customerJob(one.type);
+    const phase = pickWeighted(SHOP.phases.map(function (ph, i) {
+      return { value: ph, weight: job.phases[i] || 0 };
+    }), shop.rnd) || SHOP.phases[0];
+    if (SHOP.phases.indexOf(phase) < first || count[phase] >= cap) { plan.full += 1; continue; }
+    count[phase] += 1;
+    plan.list.push({ id: one.id, phase: phase, state: 'due' });
+  }
+  return plan;
+}
+
+/* Up to `n` people out of `pool`, no one twice, weighted as the queue always
+   was: by what is on the stands, and twice over for somebody whose want is
+   on them. */
+function drawVisitors(shop, pool, n) {
+  const weights = customerWeights(shop);
+  const taken = {};
+  const chosen = [];
+  const draws = Math.min(pool.length, Math.max(0, n));
+  for (let k = 0; k < draws; k++) {
+    const entries = [];
+    for (const one of pool) {
+      if (taken[one.id]) continue;
+      const pull = weights[one.type] || 0.4;
+      // somebody looking for what is actually on the floor comes in sooner
+      const wanted = one.want && standHoldsWant(shop, one) ? 2.2 : 1;
+      entries.push({ value: one, weight: pull * wanted });
+    }
+    const one = pickWeighted(entries, shop.rnd);
+    if (!one) break;
+    taken[one.id] = true;
+    chosen.push(one);
+  }
+  return chosen;
+}
+
+/* Salespeople booked into this phase and still to work it. */
+function countersToRun(shop, phase) {
+  return shop.staff.filter(function (e) {
+    const a = e.role === 'salesperson' && phase === shopPhase(shop) ? assignmentFor(shop, e.id) : null;
+    return !!a && !a.done;
+  }).length;
+}
+
+/* The counter for one seller. `ids` are the customers they serve, in the
+   order they came; without it, the player takes this phase's arrivals not
+   yet served, sharing evenly with any Salesperson still to work the phase. */
+function openCounter(shop, seller, ids) {
+  const who = seller || { kind: 'player', power: 0, name: 'You' };
+  let queue;
+  if (Array.isArray(ids)) queue = ids.slice();
+  else {
+    const phase = shopPhase(shop);
+    const due = dueArrivals(shop, phase).length;
+    const others = who.kind === 'staff' ? 0 : countersToRun(shop, phase);
+    queue = takeArrivals(shop, phase, Math.ceil(due / (others + 1)));
   }
   return {
-    seller: seller || { kind: 'player', power: 0, name: 'You' },
-    queue: queue, at: 0, pending: null,
-    report: { customers: queue.length, sold: 0, revenue: 0, bonus: 0, haggles: 0, won: 0, left: 0,
-      lines: {}, learned: [] }
+    seller: who,
+    queue: queue, at: 0, pending: null, visit: null,
+    report: { customers: queue.length, sold: 0, revenue: 0, bonus: 0, valuation: 0, haggles: 0, won: 0,
+      left: 0, lines: {}, learned: [], loyalty: 0, spec: [] }
   };
+}
+
+/* A customer stepping up to the counter: the one interaction this visit
+   counts for, their cooldown started, and a note of what the visit is about
+   for when it ends. */
+function beginVisit(session, shop, one) {
+  markArrival(shop, one.id, 'served');
+  one.lastSeen = shop.day;
+  one.nextVisit = shop.day + customerJob(one.type).cooldown;
+  one.visits = (one.visits || 0) + 1;
+  knownOf(one).talks = talksWith(one) + 1;
+  session.visit = { who: one.id, kind: 'shop', want: one.want ? Object.assign({}, one.want) : null,
+    cats: [], tried: {}, hits: 0, closed: false };
+  return session.visit;
+}
+/* What the visit put in front of them, for the preference it may reveal and
+   the Merchandise line it may teach. `sold` marks a sale of it. */
+function visitTouch(session, key, sold) {
+  const v = session.visit;
+  const it = key ? shopItem(splitKey(key).item) : null;
+  if (!v || !it) return;
+  if (v.cats.indexOf(it.cat) < 0) v.cats.push(it.cat);
+  v.tried[it.cat] = sold ? 'sold' : (v.tried[it.cat] || 'tried');
+}
+/* Haggling or offering something else: its own chance of costing Loyalty,
+   rolled now, whatever comes of the sale. */
+function visitRisk(session, shop) {
+  const v = session.visit;
+  if (!v) return false;
+  const hit = shop.rnd() * 100 < loyaltyRisk(sellerHand(shop, session.seller));
+  if (hit) v.hits += 1;
+  return hit;
+}
+/* The end of a visit, however it ended: Loyalty moved once by everything the
+   visit did, what the shop has now learned about them, and the serving
+   Salesperson's specialization XP. Called with the event that ends the visit
+   and returns it, with `learned` and `loyalty` on it. A visit is closed once;
+   a second call does nothing. */
+function closeVisit(session, shop, event) {
+  const v = session.visit;
+  if (!v || v.closed || !event) return event;
+  v.closed = true;
+  session.visit = null;
+  const one = townsfolkById(shop, v.who);
+  if (!one) return event;
+  const e = sellerHand(shop, session.seller);
+  const L = SHOP.loyalty;
+  let delta = 0;
+  if (event.kind === 'sale') {
+    delta += L.sale;
+    const it = shopItem(splitKey(event.key).item);
+    if (it && customerTaste(one.type).likes.indexOf(it.cat) >= 0) delta += L.liked;
+    delta += Math.max(0, sellerStat(e, 'loyalty', null));
+  } else if (v.kind === 'shop' && v.want) {
+    // came for something and left without it, or anything in its place;
+    // somebody only browsing has nothing to be let down about
+    delta += L.unfulfilled;
+  }
+  delta += v.hits * L.riskLoss;
+  const loyalty = changeLoyalty(one, delta);
+  session.report.loyalty = (session.report.loyalty || 0) + loyalty.change;
+  const found = discoverOnVisit(shop, one, e, v);
+  const lines = found.map(function (fact) { return factLine(one, fact); });
+  session.report.learned = (session.report.learned || []).concat(lines);
+  if (e) {
+    const X = SHOP.specialties.xp;
+    const add = function (g) { if (g) mergeSpecGain(session.report, g); };
+    add(gainSpecialtyXp(e, 'sales:all', X.served));
+    for (const cat in v.tried) add(gainSpecialtyXp(e, 'merch:' + cat, v.tried[cat] === 'sold' ? X.sold : X.tried));
+  }
+  return Object.assign(event, { learned: lines, loyalty: loyalty,
+    wealth: knowsWealth(one) ? wealthBandOf(one).name : event.wealth || null });
+}
+/* One line's XP across a whole phase, as one entry on its report. */
+function mergeSpecGain(report, g) {
+  if (!report.spec) report.spec = [];
+  const had = report.spec.find(function (x) { return x.id === g.id; });
+  if (!had) { report.spec.push(Object.assign({}, g)); return; }
+  had.gained += g.gained;
+  had.xp = g.xp; had.need = g.need;
+  if (g.found) had.found = true;
+  if (g.ready) had.ready = true;
+}
+
+/* The arrivals a phase never served: they came, found nobody at the counter,
+   and left. Their cooldown runs and they think less of the shop; nobody
+   learned anything and nobody earned anything. */
+function settleArrivals(shop, phase) {
+  const out = { kind: 'unattended', ok: true, day: shop.day, phase: phase, people: [], lost: 0 };
+  for (const a of arrivalsToday(shop)) {
+    if (a.phase !== phase || (a.state !== 'due' && a.state !== 'taken')) continue;
+    a.state = 'missed';
+    const one = townsfolkById(shop, a.id);
+    if (!one) continue;
+    one.nextVisit = shop.day + customerJob(one.type).cooldown;
+    one.missed = (one.missed || 0) + 1;
+    const res = changeLoyalty(one, SHOP.loyalty.closed);
+    out.lost -= res.change;
+    out.people.push({ id: one.id, name: one.name, type: one.type, loyalty: res.to });
+  }
+  return out.people.length ? out : null;
 }
 
 /* Whether anything on the floor answers what this person came for. */
@@ -8710,7 +9115,11 @@ function makeTownsfolk(shop, typeId) {
     standards: Math.max(0, Math.min(100,
       Math.round(type.standards + (shop.rnd() * 2 - 1) * t.standardsJitter))),
     want: null, wantDay: 1,
-    bought: 0, spent: 0, lastSeen: 0
+    bought: 0, spent: 0, lastSeen: 0,
+    // 1.55: their standing with the shop, when they may next come, and how
+    // often they have
+    loyalty: SHOP.loyalty.start, nextVisit: 0, visits: 0, missed: 0,
+    known: { wealth: false, likes: [], dislikes: [], talks: 0 }
   };
   shop.town.push(one);
   rollWant(shop, one);
@@ -8877,9 +9286,10 @@ function customerTaste(typeId) {
 /* The record of what this forge has found out. Older saves have none, and a
    person made before there was one is simply a stranger. */
 function knownOf(one) {
-  if (!one.known) one.known = { wealth: false, likes: [], dislikes: [] };
+  if (!one.known) one.known = { wealth: false, likes: [], dislikes: [], talks: 0 };
   if (!Array.isArray(one.known.likes)) one.known.likes = [];
   if (!Array.isArray(one.known.dislikes)) one.known.dislikes = [];
+  if (typeof one.known.talks !== 'number' || !(one.known.talks >= 0)) one.known.talks = 0;
   return one.known;
 }
 function knowsWealth(one) { return knownOf(one).wealth === true; }
@@ -8924,32 +9334,70 @@ function learnFact(one, fact) {
   return true;
 }
 
-/* How well somebody behind the counter reads a customer. The player has their
-   own eye; a salesperson has their rank, which buys both better odds and more
-   chances to use them. */
-function readSkill(seller) {
-  const c = SHOP.intel;
-  if (!seller || seller.kind !== 'staff') {
-    return { odds: c.playerOdds, tries: c.playerTries };
-  }
-  const power = Math.max(1, seller.power || 1);
-  return {
-    odds: Math.min(0.95, c.staffOdds + c.staffPerPower * power),
-    tries: Math.min(c.maxTries, 1 + Math.floor(power / c.triesPerPower))
-  };
+/* ---------- a Salesperson's lines at the counter (1.55) ------------------
+   Every figure here is read off the hand actually serving, at the moment
+   they serve: their perk levels and their flaw. The player has neither. */
+function sellerHand(shop, seller) {
+  return seller && seller.kind === 'staff' && seller.id != null ? staffById(shop, seller.id) : null;
 }
+/* A Sales path's level (0 before it is taken). */
+function salesPerk(e, pathId) {
+  return e ? specialtyPathLevel(handSpecialty(e, 'sales:all'), pathId) : 0;
+}
+/* A stat over one craft: Merchandise perks of that craft plus the flaw, in
+   the stat's own units (percentage points, or percent of a payout). */
+function sellerStat(e, stat, cat) {
+  return e ? specialtyStat(e, stat, { cat: cat }) : 0;
+}
+/* The chance in a hundred that haggling, or offering an alternative, costs
+   the customer's Loyalty: the usual figure, or Pushy's in its place. */
+function loyaltyRisk(e) {
+  const flaw = flawDef(e && e.flaw);
+  return flaw && flaw.stat === 'pushy' ? flaw.amount : SHOP.loyalty.risk;
+}
+/* How many interactions this hand needs before each fact is learned: the
+   first like and the first dislike, every further one `next` after. */
+function readNeeds(e) {
+  const R = SHOP.intel.reads;
+  const extra = Math.max(0, flawAmount(e, 'forget'));
+  const w = salesPerk(e, 'wealth'), p = salesPerk(e, 'preferences');
+  return { wealth: R.wealth[w] + extra, like: R.like[p] + extra, dislike: R.dislike[p] + extra, next: R.next };
+}
+/* The interactions the shop has had with somebody: one a visit served at the
+   counter, whoever served it, kept on their page and never reset. */
+function talksWith(one) { return Math.max(0, knownOf(one).talks || 0); }
 
-/* A conversation over the counter. Whatever is learned is written into the
-   customer's page there and then and is never unlearned. */
-function learnAboutCustomer(shop, one, seller) {
-  const skill = readSkill(seller);
+/* What one visit turns up, read off the shop's count with them against the
+   serving hand's thresholds. Wealth when its count is reached; at most one
+   new like and one new dislike a visit, each due `next` interactions after
+   the one before, so a long history is never all spent at once and never
+   thrown away either. Which preference comes out is the one the visit was
+   about, if it is one of theirs: what they came for, then what was put to
+   them or bought; otherwise one still unknown. Only their real tastes are
+   ever revealed, and nothing is revealed twice. */
+function discoverOnVisit(shop, one, e, visit) {
+  const known = knownOf(one);
+  const need = readNeeds(e);
+  const talks = talksWith(one);
+  const taste = customerTaste(one.type);
   const found = [];
-  for (let go = 0; go < skill.tries; go++) {
-    const left = unknownFacts(one);
-    if (!left.length) break;
-    if (shop.rnd() >= skill.odds) continue;
-    const fact = left[Math.floor(shop.rnd() * left.length)];
-    if (learnFact(one, fact)) found.push(fact);
+  if (!known.wealth && talks >= need.wealth && learnFact(one, { kind: 'wealth' })) found.push({ kind: 'wealth' });
+  const pick = function (list, have) {
+    const left = list.filter(function (c) { return have.indexOf(c) < 0; });
+    if (!left.length) return null;
+    const about = [];
+    if (visit && visit.want && visit.want.cat) about.push(visit.want.cat);
+    for (const c of (visit && visit.cats) || []) about.push(c);
+    for (const c of about) if (left.indexOf(c) >= 0) return c;
+    return left[Math.floor(shop.rnd() * left.length)];
+  };
+  if (talks >= need.like + need.next * known.likes.length) {
+    const cat = pick(taste.likes, known.likes);
+    if (cat && learnFact(one, { kind: 'like', cat: cat })) found.push({ kind: 'like', cat: cat });
+  }
+  if (talks >= need.dislike + need.next * known.dislikes.length) {
+    const cat = pick(taste.dislikes, known.dislikes);
+    if (cat && learnFact(one, { kind: 'dislike', cat: cat })) found.push({ kind: 'dislike', cat: cat });
   }
   return found;
 }
@@ -9026,24 +9474,17 @@ function counterNext(session, shop) {
   const one = townsfolkById(shop, session.queue[session.at++]);
   if (!one) return counterNext(session, shop);             // they moved away
   const type = shopCustomerType(one.type);
-  one.lastSeen = shop.day;
-
-  /* Serving somebody is how a forge comes to know them. It happens on the
-     visit rather than on the sale, because you learn as much from the one who
-     walks out. Whatever is found goes straight into their page. */
-  const learned = learnAboutCustomer(shop, one, session.seller);
-  if (learned.length) {
-    session.report.learned = (session.report.learned || []).concat(
-      learned.map(function (fact) { return factLine(one, fact); }));
-  }
+  /* Serving somebody is how a forge comes to know them: the visit counts,
+     whether or not they buy. What it turns up is settled when it ends
+     (closeVisit), once the visit has shown what it was about. */
+  const visit = beginVisit(session, shop, one);
   // what they came in for, said plainly, so a walkout means something
   const after = wantName(one);
   const face = { who: one.id, type: one.type, name: one.name,
-    trade: type.name, after: after,
-    learned: learned.map(function (fact) { return factLine(one, fact); }),
+    trade: type.name, after: after, learned: [],
     // what they are carrying is theirs to know; the screen is told only what
     // this forge has found out about them
-    wealth: knowsWealth(one) ? wealthBandOf(one).name : null };
+    wealth: knowsWealth(one) ? wealthBandOf(one).name : null, loyalty: null };
 
   /* A special commission comes first: one named piece, made once, for this
      customer. The player answers it there and then; an employee writes it
@@ -9052,10 +9493,11 @@ function counterNext(session, shop) {
   const special = rollSpecial(shop, one);
   if (special) {
     session.report.specials = (session.report.specials || 0) + 1;
+    visit.kind = 'special';
     if (session.seller.kind === 'staff') {
       queueSpecial(shop, special);
-      return Object.assign({}, face, { kind: 'leave',
-        why: 'left a special commission offer in the Ledger', special: special.special, quiet: true });
+      return closeVisit(session, shop, Object.assign({}, face, { kind: 'leave',
+        why: 'left a special commission offer in the Ledger', special: special.special, quiet: true }));
     }
     session.pending = Object.assign({}, face, { kind: 'special', offer: special });
     return session.pending;
@@ -9069,10 +9511,11 @@ function counterNext(session, shop) {
   const contract = rollCommission(shop, one);
   if (contract) {
     session.report.commissions = (session.report.commissions || 0) + 1;
+    visit.kind = 'commission';
     if (session.seller.kind === 'staff') {
       queueCommission(shop, contract);
-      return Object.assign({}, face, { kind: 'leave', why: 'left a commission offer in the Ledger',
-        commission: contract.id, quiet: true });
+      return closeVisit(session, shop, Object.assign({}, face, { kind: 'leave',
+        why: 'left a commission offer in the Ledger', commission: contract.id, quiet: true }));
     }
     session.pending = Object.assign({}, face, { kind: 'commission', offer: contract });
     return session.pending;
@@ -9086,7 +9529,7 @@ function counterNext(session, shop) {
     const why = standHoldsWant(shop, one)
       ? 'item quality below their standards'
       : 'nothing they wanted on your stands';
-    return Object.assign({}, face, { kind: 'leave', why: why });
+    return closeVisit(session, shop, Object.assign({}, face, { kind: 'leave', why: why }));
   }
   const line = shelfLine(shop, key);
   const parts = splitKey(key);
@@ -9104,6 +9547,7 @@ function counterNext(session, shop) {
   // the player never saw, which made a selling phase feel as though it ended
   // after the first haggle.
   if (line.price <= budget) {
+    visitTouch(session, key, false);
     session.pending = Object.assign({}, face, { kind: 'offer', key: key,
       price: line.price, offer: line.price, budget: budget, recommended: rec,
       spread: spread, keen: keen, full: true });
@@ -9114,11 +9558,12 @@ function counterNext(session, shop) {
   if (gap > 1.7 || shop.rnd() > type.haggle + 0.30) {
     session.report.left++;
     nudgeReputation(shop, -0.12);
-    return Object.assign({}, face, { kind: 'leave',
+    return closeVisit(session, shop, Object.assign({}, face, { kind: 'leave',
       why: line.price > purseFor(one) ? 'could not afford it' : 'price too high',
-      key: key, price: line.price });
+      key: key, price: line.price }));
   }
   const offer = Math.max(1, Math.round(Math.min(budget, line.price * (0.72 + shop.rnd() * 0.16))));
+  visitTouch(session, key, false);
   session.pending = Object.assign({}, face, { kind: 'offer', key: key,
     price: line.price, offer: offer, budget: budget, recommended: rec,
     spread: spread, keen: keen, full: false });
@@ -9142,8 +9587,13 @@ function counterOdds(shop, session, pending, ask) {
   const reach = (ask - bounds.min) / span;                 // 0 at their offer, 1 at your price
   const over = Math.max(0, (ask - pending.budget) / Math.max(1, pending.budget));
   const skill = haggleSkill(shop) + 0.05 * (session.seller.power || 0);
-  return Math.max(0.03, Math.min(0.97,
+  const base = Math.max(0.03, Math.min(0.97,
     0.92 - reach * 0.5 - over * 2.4 + skill - type.haggle * 0.2));
+  // the serving hand's Salesmanship on this craft and any Poor Negotiator,
+  // as percentage points on top of that, the sum kept to a real chance
+  const it = shopItem(splitKey(pending.key || '').item);
+  const points = sellerStat(sellerHand(shop, session.seller), 'haggleOdds', it ? it.cat : null);
+  return Math.max(0, Math.min(1, base + points / 100));
 }
 
 function settleSale(session, shop, key, price, how) {
@@ -9165,6 +9615,18 @@ function settleSale(session, shop, key, price, how) {
     shop.gold += bonus;
     session.report.bonus = (session.report.bonus || 0) + bonus;
   }
+  /* Valuation and Undervaluing (1.55): the serving hand's figure for this
+     craft, added together, taken once on the price agreed. It is what the
+     shop takes in; the customer pays the price, and the item's own value is
+     never touched. */
+  const soldItem = shopItem(splitKey(key).item);
+  const pct = sellerStat(sellerHand(shop, session.seller), 'payout', soldItem ? soldItem.cat : null);
+  const valuation = pct ? Math.round(price * pct / 100) : 0;
+  if (valuation) {
+    shop.gold += valuation;
+    session.report.valuation = (session.report.valuation || 0) + valuation;
+  }
+  visitTouch(session, key, true);
   // the money comes out of a real purse, and a purse that is empty stays
   // empty until wages land at the turn of the week
   let got = null;
@@ -9185,7 +9647,7 @@ function settleSale(session, shop, key, price, how) {
   // a fair price on good work is what builds a name
   nudgeReputation(shop, 0.18 + (price <= rec ? 0.09 : 0) + (quality >= 90 ? 0.07 : 0));
   return { kind: 'sale', who: p.who, type: p.type, name: p.name, trade: p.trade,
-    key: key, price: price, bonus: bonus, how: how, quality: quality, got: got };
+    key: key, price: price, bonus: bonus, valuation: valuation, how: how, quality: quality, got: got };
 }
 
 /* The Salesperson Earnings share, as a fraction, and what it comes to on one
@@ -9207,17 +9669,17 @@ function counterAnswerCommission(session, shop, take) {
   const offer = p.offer;
   if (!take) {
     session.report.declined = (session.report.declined || 0) + 1;
-    return Object.assign({}, p, { kind: 'leave', why: 'commission declined' });
+    return closeVisit(session, shop, Object.assign({}, p, { kind: 'leave', why: 'commission declined' }));
   }
   // the offer has to be in the book before it can be taken out of it
   shop.commissionOffers.push(offer);
   const res = acceptCommission(shop, offer.id);
   if (!res.ok) {
     shop.commissionOffers = shop.commissionOffers.filter(function (c) { return c.id !== offer.id; });
-    return Object.assign({}, p, { kind: 'leave', why: res.why });
+    return closeVisit(session, shop, Object.assign({}, p, { kind: 'leave', why: res.why }));
   }
   session.report.taken = (session.report.taken || 0) + 1;
-  return Object.assign({}, p, { kind: 'contract', commission: offer, advance: res.advance });
+  return closeVisit(session, shop, Object.assign({}, p, { kind: 'contract', commission: offer, advance: res.advance }));
 }
 
 /* Answer a special commission put across the counter. Taking it costs
@@ -9230,12 +9692,12 @@ function counterAnswerSpecial(session, shop, take) {
   if (!take) {
     declineSpecial(shop, p.offer.special);
     session.report.declined = (session.report.declined || 0) + 1;
-    return Object.assign({}, p, { kind: 'leave', why: 'special commission declined' });
+    return closeVisit(session, shop, Object.assign({}, p, { kind: 'leave', why: 'special commission declined' }));
   }
   const res = acceptSpecial(shop, p.offer);
-  if (!res.ok) return Object.assign({}, p, { kind: 'leave', why: res.why });
+  if (!res.ok) return closeVisit(session, shop, Object.assign({}, p, { kind: 'leave', why: res.why }));
   session.report.specialTaken = (session.report.specialTaken || 0) + 1;
-  return Object.assign({}, p, { kind: 'special-taken', special: p.offer.special });
+  return closeVisit(session, shop, Object.assign({}, p, { kind: 'special-taken', special: p.offer.special }));
 }
 
 /* Answer a haggle. 'accept' takes the offer, 'reject' sends them away, and
@@ -9249,7 +9711,7 @@ function counterRespond(session, shop, choice, ask) {
     const done = settleSale(session, shop, p.key, p.offer,
       p.full ? 'full price' : p.countered ? 'their final offer' : 'their offer');
     session.pending = null;
-    return done;
+    return closeVisit(session, shop, done);
   }
 
   if (choice === 'reject') {
@@ -9257,24 +9719,26 @@ function counterRespond(session, shop, choice, ask) {
     if (!p.full && shop.rnd() < 0.18) {
       const done = settleSale(session, shop, p.key, p.price, 'paid full price after you refused');
       session.pending = null;
-      return done;
+      return closeVisit(session, shop, done);
     }
     session.pending = null;
     session.report.left++;
     nudgeReputation(shop, -0.1);
-    return { kind: 'leave', who: p.who, type: p.type, name: p.name, trade: p.trade,
-      after: p.after, why: 'you refused their offer' };
+    return closeVisit(session, shop, { kind: 'leave', who: p.who, type: p.type, name: p.name, trade: p.trade,
+      after: p.after, why: 'you refused their offer' });
   }
 
   // a haggle: one counter per customer, and it must sit inside the band
   const bounds = counterBounds(p);
   const named = Math.max(bounds.min, Math.min(bounds.max, Math.round(ask || bounds.max)));
   session.report.haggles++;
+  // pressing them is not free, whatever they answer
+  const pressed = visitRisk(session, shop);
   if (shop.rnd() < counterOdds(shop, session, p, named)) {
     session.report.won++;
     const done = settleSale(session, shop, p.key, named, 'accepted your counteroffer');
     session.pending = null;
-    return done;
+    return closeVisit(session, shop, Object.assign(done, { pressed: pressed }));
   }
 
   // they will not go that far: walk out, or hold what they first said
@@ -9283,12 +9747,12 @@ function counterRespond(session, shop, choice, ask) {
     session.pending = null;
     session.report.left++;
     nudgeReputation(shop, -0.14);
-    return { kind: 'leave', who: p.who, type: p.type, name: p.name, trade: p.trade,
-      after: p.after, why: 'refused your counteroffer', asked: named };
+    return closeVisit(session, shop, { kind: 'leave', who: p.who, type: p.type, name: p.name, trade: p.trade,
+      after: p.after, why: 'refused your counteroffer', asked: named, pressed: pressed });
   }
   // their last word: the same offer again, and no more haggling
   session.pending = Object.assign({}, p, { kind: 'offer', countered: true,
-    refused: named, final: true });
+    refused: named, final: true, pressed: pressed });
   return session.pending;
 }
 
@@ -9322,8 +9786,12 @@ function alternativeOdds(shop, session, key) {
   const over = Math.max(0, (line.price - budget) / budget);
   const skill = haggleSkill(shop) + 0.05 * (session.seller.power || 0);
   const reach = purseAppeal(shop, type, line.price);
-  return Math.max(0, Math.min(0.95,
+  const base = Math.max(0, Math.min(0.95,
     (0.10 + taste * 0.74 - over * 1.4 + skill) * reach));
+  // the serving hand's Product Knowledge of this craft and any Unconvincing,
+  // as percentage points on top, the sum kept to a real chance
+  const points = sellerStat(sellerHand(shop, session.seller), 'altOdds', it.cat);
+  return Math.max(0, Math.min(1, base + points / 100));
 }
 
 /* Everything on the floor that could be put to them instead, likeliest
@@ -9361,15 +9829,17 @@ function counterOfferAlternative(session, shop, key) {
   const odds = alternativeOdds(shop, session, key);
   p.offered = true;
   session.report.offers = (session.report.offers || 0) + 1;
+  visitTouch(session, key, false);
+  const pressed = visitRisk(session, shop);
   if (shop.rnd() < odds) {
     session.report.swapped = (session.report.swapped || 0) + 1;
     const done = settleSale(session, shop, key, line.price, 'accepted an alternative');
     session.pending = null;
-    return done;
+    return closeVisit(session, shop, Object.assign(done, { pressed: pressed }));
   }
   // pressing something they never wanted is not free
   nudgeReputation(shop, -0.04);
-  return { kind: 'refused', who: p.who, type: p.type, name: p.name, key: key, odds: odds };
+  return { kind: 'refused', who: p.who, type: p.type, name: p.name, key: key, odds: odds, pressed: pressed };
 }
 
 /* An employee works the same queue, answering their own haggles. A better
@@ -9398,14 +9868,16 @@ function autoCounterPrice(session, shop) {
   return Math.round(bounds.min + (bounds.max - bounds.min) * Math.min(0.9, nerve));
 }
 
-function runCounter(shop, seller) {
-  const session = openCounter(shop, seller);
+function runCounter(shop, seller, ids) {
+  const session = openCounter(shop, seller, ids);
   let guard = 0;
   while (guard++ < 600) {
     const event = counterNext(session, shop);
     if (!event) break;
-    // a contract an employee took down is queued, never answered by them
-    if (event.kind === 'commission') { session.pending = null; continue; }
+    // a contract an employee took down is queued, never answered by them; one
+    // put to an automated player counter is turned down, which is free, so
+    // the visit still ends properly
+    if (event.kind === 'commission') { counterAnswerCommission(session, shop, false); continue; }
     // a special commission put to an automated counter is turned down, as a
     // player who did not want it would; an employee never sees one here
     if (event.kind === 'special') { counterAnswerSpecial(session, shop, false); continue; }
@@ -9541,6 +10013,14 @@ function specialtyDefs(roleId) {
         out.push({ id: 'material:' + m.id, kind: kindId, of: m.id, role: kind.role,
           name: m.name + ' Smith', target: m.name });
       }
+    } else if (kindId === 'sales') {
+      // about the customer, not the goods: one line, whatever is sold
+      out.push({ id: 'sales:all', kind: kindId, of: null, role: kind.role, name: 'Sales', target: 'Customers' });
+    } else if (kindId === 'merch') {
+      for (const c of SHOP.categories) {
+        out.push({ id: 'merch:' + c.id, kind: kindId, of: c.id, role: kind.role,
+          name: (kind.names[c.id] || c.name) + ' Expertise', target: c.name });
+      }
     }
   }
   return out;
@@ -9608,7 +10088,10 @@ function specialtyBonus(e, stat, ctx) {
   for (const rec of specialtiesOf(e)) {
     const def = specialtyDef(rec.id);
     if (!def) continue;
-    if (def.kind === 'item' ? def.of !== c.cat : def.of !== c.material) continue;
+    // a craft's line (a Smith's, or a Salesperson's Merchandise) is about that
+    // craft, a metal's about that metal; Sales is about every customer
+    if (def.kind === 'item' || def.kind === 'merch') { if (def.of !== c.cat) continue; }
+    else if (def.kind === 'material') { if (def.of !== c.material) continue; }
     const kind = specialtyKind(def.kind);
     total += kind.passive[stat] || 0;
     for (const path of kind.paths) {
@@ -10518,8 +11001,10 @@ function runStoreHand(shop, employee, order) {
     moved: moved, lines: lines, capacity: capacity };
 }
 
-function runSalesperson(shop, employee) {
-  const report = runCounter(shop, { kind: 'staff', power: employee.power, name: employee.name });
+/* A Salesperson serves their share of the phase's arrivals. */
+function runSalesperson(shop, employee, ids) {
+  const report = runCounter(shop, { kind: 'staff', power: employee.power, name: employee.name, id: employee.id },
+    Array.isArray(ids) ? ids : undefined);
   report.kind = 'sales';
   report.who = employee.name;
   report.rank = employee.rank;
@@ -10601,12 +11086,25 @@ function payCrewXp(shop, employee, report) {
 
 function runAssignments(shop) {
   const reports = [];
+  /* The phase's arrivals the player has not taken are shared out between the
+     Salespeople working it, in turn, so two at the counter split the door
+     rather than each drawing their own. */
+  const phase = shopPhase(shop);
+  const sellers = shop.staff.filter(function (e) {
+    const a = e.role === 'salesperson' ? assignmentFor(shop, e.id) : null;
+    return !!a && !a.done;
+  });
+  const door = sellers.length ? takeArrivals(shop, phase) : [];
+  const share = {};
+  sellers.forEach(function (e, i) {
+    share[e.id] = door.filter(function (id, j) { return j % sellers.length === i; });
+  });
   for (const e of shop.staff) {
     const a = assignmentFor(shop, e.id);
     if (!a || a.done) continue;
     a.done = true;
     let report = null;
-    if (e.role === 'salesperson') report = runSalesperson(shop, e);
+    if (e.role === 'salesperson') report = runSalesperson(shop, e, share[e.id] || []);
     else if (e.role === 'runner') report = runRunner(shop, e, a.job.order || {});
     else if (e.role === 'smith') report = runSmith(shop, e, a.job.order || {});
     else if (e.role === 'storehand') report = runStoreHand(shop, e, a.job.order || {});
@@ -10625,6 +11123,9 @@ function runAssignments(shop) {
 function shopAdvancePhase(shop) {
   if (shop.closed) return { ok: false, why: 'the forge has closed' };
   const reports = runAssignments(shop);
+  // whoever came in and found nobody at the counter has gone again
+  const missed = settleArrivals(shop, shopPhase(shop));
+  if (missed) reports.push(shopLog(shop, missed));
   if (shop.phaseIndex < SHOP.phases.length - 1) {
     shop.phaseIndex++;
     // what was made in the phase just ended has cooled, and is ready now
@@ -10692,7 +11193,10 @@ function shopEndDay(shop) {
      by how it stood last night. */
   const roster = shop.closed ? [] : applyStanding(shop);
 
-  const report = { kind: 'day', delivered: delivered, bill: bill, learned: learned,
+  // the day's visitors are decided once the morning has fully turned
+  const visitors = scheduleDay(shop, 0);
+
+  const report = { kind: 'day', delivered: delivered, bill: bill, learned: learned, visitors: visitors.list.length,
     wages: wages, drifted: drifted.length, dug: dug, failed: failed,
     roster: roster, research: studied, newDay: true, day: shop.day };
   if (delivered.length || bill || learned.length || failed.length ||
@@ -11026,7 +11530,7 @@ function nextCommissionDue(shop) {
      attempt   the attempt on the anvil right now, with what it committed,
                or null - which is what stops a reload charging it twice
      missed/waited/coolUntil   for the roll: eligible visits that did not
-               ask, selling phases it has been eligible without being put,
+               ask, days it has been eligible without being put,
                and the day a declined commission may be asked again */
 function specialDef(id) {
   return SHOP.specials.find(function (s) { return s.id === id; }) || null;
@@ -11733,7 +12237,7 @@ const CHECKSMITH_CORE = {
   purchaseCost: purchaseCost, shopBuyMaterials: shopBuyMaterials, forgeCheck: forgeCheck,
   batchDifficulty: batchDifficulty, harderDifficulty: harderDifficulty,
   materialDifficultyStep: materialDifficultyStep, forgeDifficulty: forgeDifficulty,
-  forgeBoardSpec: forgeBoardSpec, shopFinishForge: shopFinishForge, trafficFor: trafficFor,
+  forgeBoardSpec: forgeBoardSpec, shopFinishForge: shopFinishForge,
   customerWeights: customerWeights, pickWeighted: pickWeighted, openCounter: openCounter,
   chooseGoods: chooseGoods, counterNext: counterNext, counterRespond: counterRespond,
   qualityBand: qualityBand, qualityBandName: qualityBandName,
@@ -11744,7 +12248,12 @@ const CHECKSMITH_CORE = {
   wealthBandOf: wealthBandOf, customerTaste: customerTaste, knownOf: knownOf,
   knowsWealth: knowsWealth, knowsLike: knowsLike, knowsDislike: knowsDislike,
   unknownFacts: unknownFacts, customerRead: customerRead, learnFact: learnFact,
-  readSkill: readSkill, learnAboutCustomer: learnAboutCustomer, factLine: factLine,
+  factLine: factLine, discoverOnVisit: discoverOnVisit, readNeeds: readNeeds, talksWith: talksWith,
+  sellerHand: sellerHand, salesPerk: salesPerk, sellerStat: sellerStat, loyaltyRisk: loyaltyRisk,
+  loyaltyOf: loyaltyOf, changeLoyalty: changeLoyalty, customerJob: customerJob, phaseCapacity: phaseCapacity,
+  dailyDraws: dailyDraws, canVisit: canVisit, arrivalsToday: arrivalsToday, dueArrivals: dueArrivals,
+  takeArrivals: takeArrivals, scheduleDay: scheduleDay, drawVisitors: drawVisitors, settleArrivals: settleArrivals,
+  countersToRun: countersToRun, beginVisit: beginVisit, closeVisit: closeVisit, visitRisk: visitRisk,
   rollCommission: rollCommission, queueCommission: queueCommission,
   commissionById: commissionById, commissionOfferById: commissionOfferById,
   acceptCommission: acceptCommission, declineCommission: declineCommission,
@@ -19410,14 +19919,16 @@ function shopSkipPhase() {
 function phaseTotals(reports) {
   const t = { revenue: 0, bonus: 0, sold: 0, customers: 0, ingots: 0, spent: 0, ore: 0, made: 0,
     smelted: 0, shelved: 0, trips: 0, carried: 0, paid: 0, offers: 0, xp: [], ready: [], failed: [],
-    spoilt: 0, news: [] };
+    spoilt: 0, news: [], valuation: 0, loyalty: 0, unattended: 0 };
   for (const r of reports) {
     if (!r) continue;
     if (!r.ok) { t.failed.push((r.who || 'An employee') + ': ' + (r.why || 'could not do the job')); continue; }
     if (r.kind === 'sales') {
       t.revenue += r.revenue || 0; t.sold += r.sold || 0; t.customers += r.customers || 0;
       t.offers += r.offers || 0; t.bonus += r.bonus || 0;
+      t.valuation += r.valuation || 0; t.loyalty += r.loyalty || 0;
     }
+    if (r.kind === 'unattended') { t.unattended += (r.people || []).length; t.loyalty -= r.lost || 0; }
     if (r.kind === 'runner') { t.ingots += r.ingots || 0; t.spent += r.actual || 0; }
     if (r.kind === 'haul') t.ore += r.load || 0;
     if (r.kind === 'smith') {
@@ -19444,6 +19955,10 @@ function phaseSummaryHtml(replay) {
   const row = function (k, v, good) { rows.push('<dt>' + k + '</dt><dd' + (good ? ' class="good"' : '') + '>' + v + '</dd>'); };
   if (t.revenue || t.sold) row('Sales', coin(t.revenue) + 'g', true);
   if (t.bonus) row('Salesperson Earnings', '+' + coin(t.bonus) + 'g', true);
+  if (t.valuation) row('Valuation', (t.valuation > 0 ? '+' : '\u2212') + coin(Math.abs(t.valuation)) + 'g', t.valuation > 0);
+  if (t.unattended) row('Counter unattended', t.unattended + (t.unattended === 1 ? ' customer' : ' customers') +
+    ' left, ' + Math.abs(SHOP.loyalty.closed) + ' Loyalty each');
+  if (t.loyalty) row('Customer Loyalty', (t.loyalty > 0 ? '+' : '\u2212') + Math.abs(t.loyalty) + ' in all', t.loyalty > 0);
   if (t.sold) row('Items sold', t.sold);
   if (t.ingots) row('Metal bought', t.ingots + ' ingots for ' + coin(t.spent) + 'g');
   if (t.ore) row('Ore collected', t.ore);
@@ -19456,7 +19971,7 @@ function phaseSummaryHtml(replay) {
   if (t.trips) row('Delivered', t.carried + ' items' + (t.paid ? ', ' + coin(t.paid) + 'g paid' : ''), true);
   if (t.xp.length) row('Employee XP', esc(t.xp.join(', ')));
   let html = '';
-  const took = t.revenue + t.bonus + t.paid;
+  const took = t.revenue + t.bonus + t.valuation + t.paid;
   if (rows.length) {
     html += dlgHero(placeArt(sh, 'ledger'), (replay.closing || 'The phase') + ' is over',
       [t.sold ? t.sold + ' sold' : '', t.made ? t.made + ' forged' : '', t.trips ? t.carried + ' delivered' : '']
@@ -19521,7 +20036,10 @@ function phaseSummaryHtml(replay) {
 function shopShowSummary(replay, done) {
   const reports = replay.reports || [];
   const offers = (shop().commissionOffers || []).length + (shop().specialOffers || []).length;
-  if (!reports.length && !offers && !(replay.lost || []).length) { if (done) done(); return; }
+  // customers who found nobody at the counter are told in a line, not a
+  // window of their own: a sheet every unstaffed phase would bury the rest
+  const worth = reports.filter(function (r) { return r && r.kind !== 'unattended'; });
+  if (!worth.length && !offers && !(replay.lost || []).length) { if (done) done(); return; }
   const draw = function () {
     shopSheet((replay.closing || 'Phase') + ' summary', phaseSummaryHtml(replay),
       [{ label: 'Close', primary: true,
@@ -19533,16 +20051,26 @@ function shopShowSummary(replay, done) {
 /* Hand the phase over to whatever comes next, and forget the playback once
    it has been seen - saved first, so a game closed before this point opens
    again on the same summary. */
+/* "3 customers found the counter unattended and left." - or nothing. */
+function unattendedLine(reports) {
+  let n = 0;
+  for (const r of reports || []) if (r && r.kind === 'unattended') n += (r.people || []).length;
+  return n ? n + (n === 1 ? ' customer' : ' customers') + ' found the counter unattended and left (\u2212' +
+    Math.abs(SHOP.loyalty.closed) + ' Loyalty each).' : '';
+}
 function shopAfterPhase(replay) {
   const sh = shop();
   shopRender();
   shopShowSummary(replay, function () {
     SHOPUI.replay = null;
     saveShop();
-    if (replay.result && replay.result.newDay) shopDayBreak(replay.result);
-    else {
+    const gone = unattendedLine(replay.reports);
+    if (replay.result && replay.result.newDay) {
+      shopDayBreak(replay.result);
+      if (gone) shopToast(gone);
+    } else {
       shopRender();
-      if (!replay.note) shopToast(shopPhaseName(sh) + ' has started.');
+      if (!replay.note || gone) shopToast((replay.note ? '' : shopPhaseName(sh) + ' has started. ') + gone);
     }
   });
 }
@@ -19856,6 +20384,7 @@ function placeCounter(sh) {
     placeStat('Customers', String(sh.town.length), 'in town'),
     placeStat('Rating', shopStars(sh) + ' &#9733;', 'reputation ' + Math.round(sh.reputation))
   ]);
+  html += doorHtml(sh);
   html += placeSec('Behind the counter this ' + shopPhaseName(sh).toLowerCase());
   html += dutyHtml(sh, 'salesperson', 'serves customers and takes offers of commissions');
   html += '<p class="ledger-note">Serving yourself, you choose each price and haggle. ' +
@@ -19865,6 +20394,25 @@ function placeCounter(sh) {
     { label: 'Tend the Store', primary: true, act: 'tend', disabled: !!why,
       note: why ? 'Unavailable: ' + why + '.' : 'Uses this phase.' }
   ] };
+}
+/* How the day's customers have come so far: per phase gone by, how many
+   were served and how many found nobody there. The phases still to come are
+   not told - who comes is the day's to decide, and staffing is a bet. */
+function doorHtml(sh) {
+  const list = arrivalsToday(sh);
+  const here = sh.phaseIndex;
+  const bits = [];
+  SHOP.phases.forEach(function (ph, i) {
+    if (i >= here) return;
+    const at = list.filter(function (a) { return a.phase === ph; });
+    const served = at.filter(function (a) { return a.state === 'served'; }).length;
+    const missed = at.filter(function (a) { return a.state === 'missed'; }).length;
+    bits.push(SHOP.phaseName[ph] + ': ' + (at.length ? served + ' served' + (missed ? ', ' + missed + ' left unserved' : '') : 'nobody'));
+  });
+  return '<p class="ledger-note">Up to ' + phaseCapacity(sh) + ' customers a phase' +
+    (shopUpgradeLevel(sh, 'signage') < (shopUpgradeDef('signage') || { max: 0 }).max ? ' (the Painted Signboard adds more)' : '') +
+    '. Who comes, and when, is decided each morning by their Loyalty and their trade; anyone who arrives while ' +
+    'nobody is at the counter leaves, and thinks less of the shop.' + (bits.length ? ' Today so far: ' + bits.join(' · ') + '.' : '') + '</p>';
 }
 function placeShelf(sh) {
   const cap = standCap(sh);
@@ -20534,13 +21082,13 @@ function rankPerks(roleId, power) {
   const p = Math.max(1, power);
   if (roleId === 'salesperson') {
     // the same figures the counter itself uses
-    const read = readSkill({ kind: 'staff', power: p });
-    const odds = Math.round(read.odds * 100);
     const push = Math.round(Math.min(0.9, 0.25 + 0.1 * p) * 100);
+    const R = SHOP.intel.reads;
     return ['Haggling: +' + (5 * p) + '% acceptance; counter-offers ' + push +
       '% of the way from the customer\u2019s offer to your price',
-      odds + '% chance to learn a customer detail, ' + read.tries +
-      (read.tries === 1 ? ' try' : ' tries') + ' per customer'];
+      'Alternatives: +' + (5 * p) + '% acceptance',
+      'Learns a customer\u2019s wealth after ' + R.wealth[0] + ' visits, first like after ' + R.like[0] +
+      ', first dislike after ' + R.dislike[0] + ' (fewer with the Sales specialization)'];
   }
   if (roleId === 'apprentice') {
     return ['+' + Math.ceil(p / 2) + ' maximum batch size in the assigned phase'];
@@ -20677,6 +21225,8 @@ function shopOpenHand(id) {
 function specArt(def, extra) {
   if (!def) return '';
   if (def.kind === 'material') return ingotSprite(def.of, extra);
+  // Sales is about people: a customer's face
+  if (def.kind === 'sales') return portrait('merchant', extra ? extra + ' spec-face' : 'spec-face');
   return itemSprite(disciplineRoot(def.of) || 'shortsword', 'bronze', extra);
 }
 /* Where a specialisation is on its road to the next perk, in a few words. */
@@ -20738,9 +21288,13 @@ function specSectionHtml(e) {
       return esc(d.name) + ' ' + ((e.found || {})[d.id] || 0) + '/' + S.discover + ' XP' + specUsesText(e, d.id);
     }).join(', ') + '.');
   } else if (!specialtiesOf(e).length && !found.length && !flaw) {
-    html += dlgNote('A Smith discovers specializations by working. Each attempt gives its craft ' +
-      S.xp.made + ' XP if it comes off, ' + S.xp.failed + ' if not. Every ' + S.xp.uses + ' uses of a metal ' +
-      '(an attempt in it, or a phase smelting it) give that metal 1 XP.');
+    html += e.role === 'salesperson'
+      ? dlgNote('A Salesperson discovers specializations by serving at the counter. Every customer served gives ' +
+        'Sales ' + S.xp.served + ' XP; a sale gives that craft\u2019s Expertise ' + S.xp.sold + ' XP, an offer of it ' +
+        'that does not sell ' + S.xp.tried + '. ' + S.discover + ' XP discovers a line.')
+      : dlgNote('A Smith discovers specializations by working. Each attempt gives its craft ' +
+        S.xp.made + ' XP if it comes off, ' + S.xp.failed + ' if not. Every ' + S.xp.uses + ' uses of a metal ' +
+        '(an attempt in it, or a phase smelting it) give that metal 1 XP.');
   }
   return html;
 }
@@ -20769,8 +21323,12 @@ function shopOpenSpecialty(employeeId, specId) {
     esc(kind.label) + ' specialization · ' + esc(e.name) + ' · ' +
       (rec ? 'accepted, permanent' : 'discovered, not accepted'),
     rec ? '<b>' + rec.picks + ' / 3</b>perks' : '<b>' + slotsFree(e) + '</b>slots free');
-  html += dlgNote((rec ? 'Always on: ' : 'On accepting: ') + esc(passive) + ' on ' +
-    (def.kind === 'item' ? esc(def.target.toLowerCase()) + ' they make.' : 'work in ' + esc(def.target.toLowerCase()) + '.'));
+  html += passive
+    ? dlgNote((rec ? 'Always on: ' : 'On accepting: ') + esc(passive) + ' on ' +
+      (def.kind === 'item' ? esc(def.target.toLowerCase()) + ' they make.' : 'work in ' + esc(def.target.toLowerCase()) + '.'))
+    // a Salesperson's lines give nothing until a perk is chosen
+    : dlgNote(esc(kind.blurb) + ' No bonus until the first perk is chosen' +
+      (def.kind === 'merch' ? '; every perk applies only to ' + esc(def.target.toLowerCase()) + '.' : '.'));
 
   // the tree
   html += '<div class="sp-tree" role="group" aria-label="' + esc(def.name) + ' perk tree">';
@@ -20781,9 +21339,10 @@ function shopOpenSpecialty(employeeId, specId) {
     path.levels.forEach(function (v, i) {
       const got = i < level;
       const open = ready && i === level;
-      // the column head names the stat, so a level only needs its figure
-      const label = roman(i + 1) + ' · +' + v + (path.unit.charAt(0) === '%' ? '%' : '');
-      const total = 'total +' + (base + v) + path.unit;
+      // the column head names the stat, so a level only needs its figure; a
+      // threshold perk says its figure rather than adding it
+      const label = roman(i + 1) + ' · ' + (path.say ? path.say[i] : '+' + v + (path.unit.charAt(0) === '%' ? '%' : ''));
+      const total = path.long ? path.long[i] : 'total +' + (base + v) + path.unit;
       const why = got ? 'acquired' : open ? 'choose' : !rec ? 'accept first'
         : !ms ? 'no choices left' : i > level ? 'needs ' + roman(i) + ' first'
           : !specialtyRankOk(e, ms) ? 'needs ' + ms.rank + '-rank' : (ms.xp - (rec.xp || 0)) + ' XP to go';
@@ -20870,7 +21429,8 @@ function shopConfirmPerk(employeeId, specId, pathId) {
   const total = (specialtyKind(def.kind).passive[path.stat] || 0) + path.levels[level - 1];
   shopSheet(path.name + ' ' + roman(level) + '?',
     dlgHero(specArt(def, 'lg'), esc(path.name) + ' ' + roman(level), esc(def.name) + ' · ' + esc(e.name),
-      '<b>+' + total + '</b>' + esc(path.unit.trim())) +
+      path.say ? '<b>' + esc(path.say[level - 1]) + '</b>' + esc(path.long ? path.long[level - 1].split(' after')[0] : '')
+        : '<b>+' + total + '</b>' + esc(path.unit.trim())) +
     dlgNote(esc(path.blurb) + ' ' + (level > 1 ? 'Raises ' + esc(path.name) + ' from ' + roman(level - 1) +
       ' to ' + roman(level) + '. ' : '') + 'Perk choices are permanent.', 'warn'),
     [{ label: 'Choose ' + path.name + ' ' + roman(level), primary: true, onClick: function () {
@@ -21180,7 +21740,7 @@ function rankBenefit(roleId, e) {
     const rank = shopRank(e.rank) || SHOP.ranks[0];
     return rank.craft + '% success, quality ' + rank.quality.join('–');
   }
-  if (roleId === 'salesperson') return 'haggling improves with rank';
+  if (roleId === 'salesperson') return 'haggling and alternatives improve with rank';
   if (roleId === 'storehand') return 'moves ' + (4 + power * 2) + ' items per phase';
   return '';
 }
@@ -22432,6 +22992,20 @@ function shopTownHtml(sh) {
   return html + '</div>';
 }
 
+/* A customer's Loyalty, as a bar out of 100, with what it means. */
+function loyaltyBarHtml(one) {
+  const v = loyaltyOf(one), max = SHOP.loyalty.max;
+  const tone = v <= 0 ? 'gone' : v < 25 ? 'low' : v >= 75 ? 'high' : '';
+  return '<div class="loyal-row' + (tone ? ' ' + tone : '') + '" role="img" aria-label="Loyalty ' + v + ' of ' + max + '">' +
+    '<span class="lr-k">Loyalty</span>' +
+    '<span class="xp-bar loyal"><i style="width:' + Math.round(100 * v / max) + '%"></i></span>' +
+    '<span class="lr-v"><b>' + v + '</b> / ' + max + '</span></div>' +
+    '<p class="lr-sub">' + (v <= 0 ? 'They no longer come to the shop.'
+      : v + ' in 100 chance they come in when drawn' + (one.visits ? ' · ' + one.visits +
+        (one.visits === 1 ? ' visit' : ' visits') + ' served' : '') +
+        (one.missed ? ' · ' + one.missed + ' found the counter unattended' : '')) + '</p>';
+}
+
 /* One person: what they earn, what they are carrying, what they will look at
    and what they have bought here. */
 function shopOpenTownsfolk(id) {
@@ -22450,6 +23024,7 @@ function shopOpenTownsfolk(id) {
   let body = dlgHero(portrait(one.type, 'lg', 'c' + one.id), esc(one.name), esc(type.name) +
     (one.lastSeen ? ' · last seen day ' + one.lastSeen : ''),
     '<b>' + got.got + ' / ' + got.total + '</b>details known' + (got.whole ? ' (all)' : ''));
+  body += loyaltyBarHtml(one);
 
   const listTaste = function (label, cats, seen, blank) {
     const found = cats.filter(function (c) { return seen.indexOf(c) >= 0; });
@@ -22485,8 +23060,10 @@ function shopOpenTownsfolk(id) {
   ]);
 
   if (!got.whole) {
-    body += dlgNote('Serving them at the counter can reveal more; higher-ranked Salespeople ' +
-      'reveal details more often.');
+    const R = SHOP.intel.reads;
+    body += dlgNote('Visits served so far: ' + talksWith(one) + '. Wealth is learned after ' + R.wealth[0] +
+      ', the first like after ' + R.like[0] + ' and the first dislike after ' + R.dislike[0] +
+      ' (fewer with a Salesperson\u2019s Sales perks).');
   }
   shopSheet(one.name, body, [{ label: 'Back', ghost: true, onClick: shopSheetClose }], portrait(one.type, '', 'c' + one.id));
 }
@@ -23446,7 +24023,8 @@ function shopCounterAlternatives() {
       '</button>';
   }
   html += '</div><p style="margin:9px 0 0;font-size:11.5px;color:var(--muted)">You can offer ' +
-    'one alternative per customer. If they decline, their original offer still stands.</p>';
+    'one alternative per customer. If they decline, their original offer still stands. Offering one ' +
+    'risks 1 Loyalty (' + loyaltyRisk(sellerHand(sh, session.seller)) + '% chance), whatever they answer.</p>';
   shopSheet('Offer Alternative', html,
     [{ label: 'Back', ghost: true,
       onClick: function () { SHOPUI.redraw = null; shopCounterStep(); } }]);
@@ -23508,7 +24086,8 @@ function shopCounterHaggle() {
       '</div>' +
       '<p class="odds" data-read="' + read + '"><b>' + words[read] + '</b></p>' +
       '<p class="band">If they refuse, they either leave or make one final offer. ' +
-      'You can haggle once per customer.</p>' +
+      'You can haggle once per customer. Haggling risks 1 Loyalty (' +
+      loyaltyRisk(sellerHand(sh, session.seller)) + '% chance), whatever they answer.</p>' +
       '</div>',
       [
         { label: 'Make Counteroffer', primary: true,
@@ -23546,7 +24125,14 @@ function shopCounterOutcome(event) {
   if (sold) SOUNDS.coins(Math.min(3, event.price / 60));
   else if (!booked) SOUNDS.walkout();
   const learned = (event.learned || []);
+  const lo = event.loyalty;
   const body = custLine(session) +
+    (lo && lo.change != null
+      ? '<p class="cust-loyal' + (lo.change > 0 ? ' up' : lo.change < 0 ? ' down' : '') + '">Loyalty ' +
+        (lo.change > 0 ? '+' + lo.change : lo.change < 0 ? '\u2212' + Math.abs(lo.change) : 'unchanged') +
+        ' <span>(' + lo.to + ' / ' + SHOP.loyalty.max + ')</span>' +
+        (event.pressed ? ' <span>· pressing them cost 1</span>' : '') + '</p>'
+      : '') +
     (learned.length
       ? '<div class="learned"><b>Customer details learned</b>' +
         learned.map(function (line) { return '<span>' + esc(line) + '</span>'; }).join('') +
@@ -23615,11 +24201,16 @@ function reportBody(r) {
       '<dt>Customers</dt><dd>' + r.customers + '</dd>' +
       '<dt>Items sold</dt><dd>' + r.sold + '</dd>' +
       '<dt>Revenue</dt><dd class="good">' + coin(r.revenue) + 'g</dd>' +
-      (r.bonus > 0 ? '<dt>Salesperson Earnings</dt><dd class="good">+' + coin(r.bonus) + 'g</dd>' +
-        '<dt>Total income</dt><dd class="good">' + coin(r.revenue + r.bonus) + 'g</dd>' : '') +
+      (r.bonus > 0 ? '<dt>Salesperson Earnings</dt><dd class="good">+' + coin(r.bonus) + 'g</dd>' : '') +
+      (r.valuation ? '<dt>Valuation</dt><dd' + (r.valuation > 0 ? ' class="good">+' : '>\u2212') +
+        coin(Math.abs(r.valuation)) + 'g</dd>' : '') +
+      (r.bonus > 0 || r.valuation ? '<dt>Total income</dt><dd class="good">' +
+        coin(r.revenue + (r.bonus || 0) + (r.valuation || 0)) + 'g</dd>' : '') +
       '<dt>Haggles attempted</dt><dd>' + r.haggles + '</dd>' +
       '<dt>Haggles won</dt><dd>' + r.won + '</dd>' +
       '<dt>Left without buying</dt><dd>' + r.left + '</dd>' +
+      (r.loyalty ? '<dt>Customer Loyalty</dt><dd' + (r.loyalty > 0 ? ' class="good">+' : '>\u2212') +
+        Math.abs(r.loyalty) + '</dd>' : '') +
       '</dl>';
     const keys = Object.keys(r.lines || {});
     if (keys.length) {
@@ -23636,7 +24227,7 @@ function reportBody(r) {
         learned.map(function (line) { return '<span>' + esc(line) + '</span>'; }).join('') +
         '</div>';
     }
-    return html + '</div>';
+    return html + specReportHtml(r) + '</div>';
   }
   if (r.kind === 'runner') {
     const better = r.diff <= 0;
@@ -23700,6 +24291,14 @@ function reportBody(r) {
       '<dt>Ore remaining</dt><dd>' + r.left + '</dd>' +
       '</dl>' + specReportHtml(r) + '</div>';
   }
+  if (r.kind === 'unattended') {
+    return '<div class="report"><p style="margin:0 0 6px;font-size:12px;color:var(--muted)">Nobody was at the ' +
+      'counter. Each left without buying and lost ' + Math.abs(SHOP.loyalty.closed) + ' Loyalty.</p><dl>' +
+      (r.people || []).map(function (p) {
+        const type = shopCustomerType(p.type);
+        return '<dt>' + esc(p.name) + (type ? ' (' + esc(type.name) + ')' : '') + '</dt><dd>Loyalty ' + p.loyalty + '</dd>';
+      }).join('') + '</dl></div>';
+  }
   if (r.kind === 'storehand') {
     const keys = Object.keys(r.lines || {});
     return '<div class="report"><dl>' +
@@ -23719,6 +24318,8 @@ function reportTitle(r) {
   if (r.kind === 'runner') return r.who + '’s Purchase Report';
   if (r.kind === 'smith') return r.who + '’s Production Report';
   if (r.kind === 'storehand') return r.who + '’s Stocking Report';
+  if (r.kind === 'unattended') return 'Counter Unattended: ' + (r.people || []).length +
+    ((r.people || []).length === 1 ? ' customer left' : ' customers left');
   if (r.kind === 'haul') return r.who + '’s Ore Collection Report';
   if (r.kind === 'delivery') return r.who + '’s Delivery Report';
   if (r.kind === 'smelt') return r.who + '’s Smelting Report';
@@ -23771,6 +24372,11 @@ function reportHero(r) {
   if (r.kind === 'smelt') {
     return dlgHero(ingotSprite(r.material, 'lg'), r.made + ' ' + esc(shopMaterial(r.material).name) + ' ingots',
       r.left + ' ore remaining', '<b>' + r.rate + '</b>a phase');
+  }
+  if (r.kind === 'unattended') {
+    const first = (r.people || [])[0];
+    return dlgHero(first ? portrait(first.type, 'lg', 'c' + first.id) : '', 'Nobody at the counter',
+      (r.people || []).length + ' left without buying', '<b>\u2212' + (r.lost || 0) + '</b>Loyalty');
   }
   if (r.kind === 'storehand') {
     return dlgHero(sold.length ? lineSprite(sold[0], 'lg') : standSprite('weapon', 'lg'),
@@ -27104,12 +27710,24 @@ function helpHtml() {
     'Selling a stand refunds ' + pct(SHOP.standRefund) + ' of its price.');
   html += P('Stock stands yourself (uses the phase) or assign a Store Hand. Items start at ' +
     'their recommended price; tap a stand to change it. Higher prices sell more slowly.');
-  html += P('Tend Store, or assign a Salesperson, to serve customers. Each customer offers a ' +
+  const T = SHOP.traffic, LY = SHOP.loyalty, RD = SHOP.intel.reads;
+  html += P('Customers are decided every morning: each phase holds up to ' + T.perPhase + ' (the Painted ' +
+    'Signboard adds ' + T.perSignage + ' per level), a better star rating draws more of them to roll for, and ' +
+    'each comes with a chance equal to their <b>Loyalty</b>, at a phase their trade favours. After a visit ' +
+    'they stay away for a few days, by trade. Anyone who arrives while nobody is at the counter leaves ' +
+    '(' + LY.closed + ' Loyalty).');
+  html += P('Tend Store, or assign a Salesperson, to serve the phase\u2019s customers. Each customer offers a ' +
     'price for an item they want. You can Accept, Haggle once (counteroffer between their ' +
-    'offer and your price), Offer Alternative once (another item on your stands), or Refuse.');
+    'offer and your price), Offer Alternative once (another item on your stands), or Refuse. Haggling and ' +
+    'offering an alternative each risk 1 Loyalty (' + LY.risk + '% chance).');
+  html += P('<b>Loyalty</b> (0\u2013100, new customers ' + LY.start + ') rises by ' + LY.sale + ' on a sale and ' +
+    LY.liked + ' more if they like what they bought; it falls by ' + Math.abs(LY.unfulfilled) + ' when a ' +
+    'customer leaves without what they came for or something in its place. At 0 they stop coming. It is separate from Reputation.');
   html += P('Each customer has a wealth level, a minimum quality, likes and dislikes. These ' +
-    'stay hidden until learned by serving the customer at the counter, and are shown on the ' +
-    'counter\u2019s Customers page. Customers receive income every week. Reputation (shown as stars) rises ' +
+    'stay hidden until learned: every visit served counts, and wealth is known after ' + RD.wealth[0] +
+    ' visits, the first like after ' + RD.like[0] + ' and the first dislike after ' + RD.dislike[0] +
+    ' (each further one ' + RD.next + ' visits later), fewer with a Salesperson\u2019s Sales perks. They are ' +
+    'shown on the counter\u2019s Customers page. Customers receive income every week. Reputation (shown as stars) rises ' +
     'with sales, paid weekly costs and completed commissions, falls when customers leave ' +
     'without buying, and decides which customer types visit.');
 
@@ -27157,6 +27775,11 @@ function helpHtml() {
       return (i ? '+' : '') + m.xp + ' XP' + (m.rank !== 'E' ? ' at ' + m.rank + '-rank' : '');
     }).join(', ') + '. Each choice opens or raises one of three paths, up to level III. Some applicants ' +
     'come with a permanent flaw, shown before hiring.');
+  html += P('A <b>Salesperson</b> grows into <b>Sales</b> (' + sp.xp.served + ' XP for every customer served: ' +
+    'Wealth Assessment, Preferences, Customer Loyalty) and one <b>Expertise</b> per craft (' + sp.xp.sold +
+    ' XP for a sale of it, ' + sp.xp.tried + ' for an offer of it that did not sell: Product Knowledge, ' +
+    'Salesmanship, Valuation), with the same slots, choices and ranks. Neither gives anything until its first ' +
+    'perk. Their flaws: Pushy, Forgetful, Poor Negotiator, Unconvincing, Undervaluing.');
 
   html += H('Commissions');
   html += P('From ' + com.minRep + ' reputation, some customers offer commissions: a quantity ' +

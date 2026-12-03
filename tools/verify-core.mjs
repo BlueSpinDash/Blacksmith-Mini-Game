@@ -14,6 +14,15 @@ function ok(name, cond, detail) {
   else { failures.push(name + (detail ? ' -> ' + detail : '')); console.log('  FAIL  ' + name + (detail ? ' -> ' + detail : '')); }
 }
 function section(t) { console.log('\n' + t); }
+/* 1.55: the counter serves whoever the morning sent to the phase. A test of
+   what happens AT the counter sends people itself, drawn the way the day
+   draws them (but not put to their Loyalty), so a mechanic is tested on a
+   phase that actually has customers in it. */
+function door(s, n) {
+  // anyone with money to spend, as the old queue drew: cooldowns and Loyalty
+  // are the morning's business and are tested on their own
+  return C.drawVisitors(s, s.town.filter((one) => C.purseFor(one) >= 1), n || 6).map((one) => one.id);
+}
 
 /* ---------- movement ---------- */
 section('Movement rules');
@@ -2891,7 +2900,9 @@ section('Open Your Forge: researching a craft');
     C.shopAssign(s, 901, { order: { item: 'shortsword', material: 'bronze', qty: 1 } }, 'morning');
     C.shopResearch(s, 'axes');
     const res = C.shopAdvancePhase(s);
-    return res.reports.length === 1 && res.reports[0].kind === 'smith' && res.reports[0].attempted;
+    // (1.55: anybody who came to the unattended counter has a report of their own)
+    const work = res.reports.filter((r) => r.kind !== 'unattended');
+    return work.length === 1 && work[0].kind === 'smith' && work[0].attempted;
   })());
 
   ok('a study survives a save, and only today’s commitment counts as today', (() => {
@@ -3672,7 +3683,7 @@ section('Open Your Forge: the board you worked is what it is worth');
     knight.standards = 80;
     knight.want = { cat: 'swords', item: null };
     stock(s, C.lineKey('longsword', 'bronze'), 6, 20, 10);
-    const session = C.openCounter(s, null);
+    const session = C.openCounter(s, null, door(s));
     session.queue = [knight.id];
     session.at = 0;
     const e = C.counterNext(session, s);
@@ -3693,7 +3704,7 @@ section('Open Your Forge: the board you worked is what it is worth');
     knight.standards = 70;
     stock(s, C.lineKey('longsword', 'bronze'), 6, 95, 40);
     stock(s, C.lineKey('buckler', 'bronze'), 6, 20, 5);
-    const session = C.openCounter(s, null);
+    const session = C.openCounter(s, null, door(s));
     session.queue = [knight.id];
     session.at = 0;
     const e = C.counterNext(session, s);
@@ -3765,7 +3776,7 @@ section('Open Your Forge: the town is people, not rolls');
     one.want = { cat: 'swords', item: null };
     one.standards = 0;
     stock(s, C.lineKey('shortsword', 'bronze'), 6, 100, 4);
-    const session = C.openCounter(s, null);
+    const session = C.openCounter(s, null, door(s));
     session.queue = [one.id];
     session.at = 0;
     const offer = C.counterNext(session, s);
@@ -3780,7 +3791,7 @@ section('Open Your Forge: the town is people, not rolls');
     const one = townsperson(s, 'guard');
     one.gold = 400; one.standards = 0;
     stock(s, C.lineKey('shortsword', 'bronze'), 6, 100, 30);
-    const session = C.openCounter(s, null);
+    const session = C.openCounter(s, null, door(s));
     session.queue = [one.id];
     session.at = 0;
     C.counterNext(session, s);
@@ -3794,7 +3805,7 @@ section('Open Your Forge: the town is people, not rolls');
     const one = townsperson(s, 'noble');
     one.gold = 40; one.standards = 0;
     stock(s, C.lineKey('plate', 'bronze'), 6, 100, 30);
-    const session = C.openCounter(s, null);
+    const session = C.openCounter(s, null, door(s));
     session.queue = [one.id];
     session.at = 0;
     const e = C.counterNext(session, s);
@@ -3806,7 +3817,7 @@ section('Open Your Forge: the town is people, not rolls');
     const s = C.createShop({ rnd: C.mulberry32(609) });
     stock(s, C.lineKey('shortsword', 'bronze'), 6, 100, 4);
     for (const one of s.town) one.gold = 0;
-    const session = C.openCounter(s, null);
+    const session = C.openCounter(s, null, door(s));
     return session.queue.length === 0;
   })());
 
@@ -3815,7 +3826,7 @@ section('Open Your Forge: the town is people, not rolls');
     enrich(s);
     s.reputation = 100;
     stock(s, C.lineKey('shortsword', 'bronze'), 400, 100, 20);
-    const session = C.openCounter(s, null);
+    const session = C.openCounter(s, null, door(s));
     return session.queue.length > 1 &&
       new Set(session.queue).size === session.queue.length;
   })());
@@ -3838,7 +3849,7 @@ section('Open Your Forge: the town is people, not rolls');
     const purse = s.town.reduce((a, o) => a + o.gold, 0);
     stock(s, C.lineKey('shortsword', 'bronze'), 4000, 100, 1);
     let taken = 0;
-    for (let i = 0; i < 40; i++) taken += C.runCounter(s, null).revenue;
+    for (let i = 0; i < 40; i++) taken += C.runCounter(s, null, door(s)).revenue;
     return taken > 0 && taken <= purse;
   })());
 
@@ -3910,18 +3921,25 @@ section('Open Your Forge: pricing and customers');
 
   ok('undercutting draws more interest', C.priceAppeal(70, 100) > 1);
 
-  ok('a bare shop draws nobody', (() => {
+  // 1.55: who comes is the morning's draw on Loyalty, not the stock; a bare
+  // shop still has visitors, and they leave with nothing
+  ok('a bare shop still has visitors, who find nothing and leave', (() => {
     const s = C.createShop({ rnd: C.mulberry32(18) });
-    return C.trafficFor(s) === 0;
+    for (const one of s.town) one.loyalty = 100;
+    C.scheduleDay(s, 0);
+    const ids = C.dueArrivals(s, C.shopPhase(s)).map((a) => a.id);
+    if (!ids.length) return false;
+    const r = C.runCounter(s, null, ids);
+    return r.customers === ids.length && r.sold === 0 && r.left === ids.length;
   })());
 
-  ok('more stars means more customers', (() => {
+  ok('a higher Store Rank rolls for more customers a day', (() => {
     const s = C.createShop({ rnd: C.mulberry32(19) });
     stock(s, C.lineKey('longsword', 'bronze'), 10, 100, 52);
     s.reputation = 5;
-    const low = C.trafficFor(s);
+    const low = C.dailyDraws(s);
     s.reputation = 95;
-    return C.trafficFor(s) > low && C.shopStars(s) === 5;
+    return C.dailyDraws(s) > low && C.shopStars(s) === 5;
   })());
 
   ok('what is on the shelves decides who walks in', (() => {
@@ -3956,15 +3974,16 @@ section('Open Your Forge: the counter');
     const s = C.createShop({ rnd: C.mulberry32(23) });
     stock(s, C.lineKey('longsword', 'bronze'), 4, 100, 20);
     const gold = s.gold;
-    const r = C.runCounter(s, { kind: 'player', power: 2, name: 'You' });
+    const r = C.runCounter(s, { kind: 'player', power: 2, name: 'You' }, door(s));
     return r.sold > 0 && s.gold === gold + r.revenue &&
       C.countShelf(s) === 4 - r.sold;
   })());
 
   ok('nothing is ever sold that was not stocked', (() => {
     const s = C.createShop({ rnd: C.mulberry32(24) });
-    const r = C.runCounter(s, { kind: 'player', power: 2, name: 'You' });
-    return r.customers === 0 && r.sold === 0 && r.revenue === 0;
+    const r = C.runCounter(s, { kind: 'player', power: 2, name: 'You' }, door(s));
+    // (1.55: people still come to a bare shop; they find nothing to buy)
+    return r.sold === 0 && r.revenue === 0 && r.left === r.customers;
   })());
 
   ok('a wild price drives customers off without breaking the shop', (() => {
@@ -3973,7 +3992,7 @@ section('Open Your Forge: the counter');
     stock(s, C.lineKey('longsword', 'bronze'), 20, 100, rec * 8);
     let sold = 0, seen = 0;
     for (let i = 0; i < 30; i++) {
-      const r = C.runCounter(s, { kind: 'player', power: 2, name: 'You' });
+      const r = C.runCounter(s, { kind: 'player', power: 2, name: 'You' }, door(s));
       sold += r.sold; seen += r.customers;
     }
     return seen > 0 && sold < seen * 0.25;
@@ -3982,7 +4001,7 @@ section('Open Your Forge: the counter');
   ok('the report accounts for everyone who came in', (() => {
     const s = C.createShop({ rnd: C.mulberry32(26) });
     stock(s, C.lineKey('mace', 'bronze'), 30, 90, 34);
-    const r = C.runCounter(s, { kind: 'player', power: 2, name: 'You' });
+    const r = C.runCounter(s, { kind: 'player', power: 2, name: 'You' }, door(s));
     return r.customers === r.sold + r.left && r.won <= r.haggles;
   })());
 
@@ -3991,7 +4010,7 @@ section('Open Your Forge: the counter');
     enrich(s);
     for (let round = 0; round < 60; round++) {
       stock(s, C.lineKey('plate', 'bronze'), 60, 100, 400);
-      const session = C.openCounter(s, { kind: 'player', power: 2, name: 'You' });
+      const session = C.openCounter(s, { kind: 'player', power: 2, name: 'You' }, door(s));
       let guard = 0;
       while (guard++ < 200) {
         const e = C.counterNext(session, s);
@@ -4011,7 +4030,7 @@ section('Open Your Forge: the counter');
     // nothing may settle itself inside counterNext: each one has to surface
     const s = C.createShop({ rnd: C.mulberry32(60) });
     stock(s, C.lineKey('dagger', 'bronze'), 99, 100, 1);
-    const session = C.openCounter(s, { kind: 'player', power: 2, name: 'You' });
+    const session = C.openCounter(s, { kind: 'player', power: 2, name: 'You' }, door(s));
     let offers = 0, guard = 0;
     while (guard++ < 200) {
       const e = C.counterNext(session, s);
@@ -4024,7 +4043,7 @@ section('Open Your Forge: the counter');
   ok('a customer happy with the price offers exactly that', (() => {
     const s = noContracts(C.createShop({ rnd: C.mulberry32(61) }));
     stock(s, C.lineKey('dagger', 'bronze'), 99, 100, 1);
-    const session = C.openCounter(s, { kind: 'player', power: 2, name: 'You' });
+    const session = C.openCounter(s, { kind: 'player', power: 2, name: 'You' }, door(s));
     const e = C.counterNext(session, s);
     return e.kind === 'offer' && e.full === true && e.offer === 1;
   })());
@@ -4037,14 +4056,14 @@ section('Open Your Forge: the counter');
 
   ok('naming their own offer back is always taken', (() => {
     const s = C.createShop({ rnd: C.mulberry32(62) });
-    const session = C.openCounter(s, { kind: 'player', power: 2, name: 'You' });
+    const session = C.openCounter(s, { kind: 'player', power: 2, name: 'You' }, door(s));
     const p = { type: 'adventurer', offer: 40, price: 100, budget: 60 };
     return C.counterOdds(s, session, p, 40) === 1;
   })());
 
   ok('asking nearer your own price is likelier to lose them', (() => {
     const s = C.createShop({ rnd: C.mulberry32(63) });
-    const session = C.openCounter(s, { kind: 'player', power: 2, name: 'You' });
+    const session = C.openCounter(s, { kind: 'player', power: 2, name: 'You' }, door(s));
     const p = { type: 'adventurer', offer: 40, price: 100, budget: 60 };
     const low = C.counterOdds(s, session, p, 45);
     const mid = C.counterOdds(s, session, p, 60);
@@ -4068,7 +4087,7 @@ section('Open Your Forge: the counter');
     enrich(s);
     stock(s, C.lineKey('plate', 'bronze'), 200, 100, 400);
     for (let round = 0; round < 80; round++) {
-      const session = C.openCounter(s, { kind: 'player', power: 6, name: 'You' });
+      const session = C.openCounter(s, { kind: 'player', power: 6, name: 'You' }, door(s));
       let guard = 0;
       while (guard++ < 200) {
         const e = C.counterNext(session, s);
@@ -4094,7 +4113,7 @@ section('Open Your Forge: the counter');
     let walked = 0, held = 0, sold = 0, tries = 0;
     for (let round = 0; round < 200 && tries < 40; round++) {
       stock(s, C.lineKey('plate', 'bronze'), 400, 100, 400);
-      const session = C.openCounter(s, { kind: 'player', power: 1, name: 'You' });
+      const session = C.openCounter(s, { kind: 'player', power: 1, name: 'You' }, door(s));
       let guard = 0;
       while (guard++ < 200) {
         const e = C.counterNext(session, s);
@@ -4119,7 +4138,7 @@ section('Open Your Forge: the counter');
     enrich(s);
     for (let round = 0; round < 200; round++) {
       stock(s, C.lineKey('plate', 'bronze'), 400, 100, 400);
-      const session = C.openCounter(s, { kind: 'player', power: 1, name: 'You' });
+      const session = C.openCounter(s, { kind: 'player', power: 1, name: 'You' }, door(s));
       let guard = 0;
       while (guard++ < 200) {
         const e = C.counterNext(session, s);
@@ -4148,7 +4167,7 @@ section('Open Your Forge: the counter');
       stock(s, C.lineKey('longsword', 'bronze'), 4000, 100, 92);
       let won = 0, tried = 0;
       for (let i = 0; i < 200; i++) {
-        const session = C.openCounter(s, { kind: 'staff', power: power, name: 'X' });
+        const session = C.openCounter(s, { kind: 'staff', power: power, name: 'X' }, door(s));
         let guard = 0;
         while (guard++ < 200) {
           const e = C.counterNext(session, s);
@@ -4183,7 +4202,7 @@ section('Open Your Forge: offering something else');
       s.gold = 9999;
       enrich(s);
       for (const line of stockLines) stock(s, C.lineKey(line[0], 'bronze'), 6, 100, line[1]);
-      const session = C.openCounter(s, null);
+      const session = C.openCounter(s, null, door(s));
       session.queue = [townsperson(s, typeId).id];
       session.at = 0;
       const event = C.counterNext(session, s);
@@ -4262,7 +4281,7 @@ section('Open Your Forge: offering something else');
     const s = C.createShop({ rnd: C.mulberry32(506) });
     stock(s, C.lineKey('longsword', 'bronze'), 6, 100, 52);
     stock(s, C.lineKey('shortsword', 'bronze'), 6, 100, 12);
-    const session = C.openCounter(s, { kind: 'staff', power: 5, name: 'Hand' });
+    const session = C.openCounter(s, { kind: 'staff', power: 5, name: 'Hand' }, door(s));
     // an offer far under what the work is worth: a poor hand argues, a good
     // one reaches for something else first, and only then gives up
     const poor = { kind: 'offer', type: 'guard', name: 'Town Guard',
@@ -4281,7 +4300,7 @@ section('Open Your Forge: offering something else');
   ok('a hand never offers what the floor does not hold', (() => {
     const s = C.createShop({ rnd: C.mulberry32(507) });
     stock(s, C.lineKey('longsword', 'bronze'), 6, 100, 52);
-    const session = C.openCounter(s, { kind: 'staff', power: 5, name: 'Hand' });
+    const session = C.openCounter(s, { kind: 'staff', power: 5, name: 'Hand' }, door(s));
     session.pending = { kind: 'offer', type: 'guard', name: 'Town Guard',
       key: C.lineKey('longsword', 'bronze'), price: 52, offer: 26, budget: 30,
       recommended: 52, spread: 1, full: false };
@@ -4632,7 +4651,8 @@ section('Open Your Forge: employees do the work, not the maths');
     C.shopAssign(s, 1, { order: { silver: 2 } });
     C.shopAssign(s, 2, { order: { keys: [] } });
     const res = C.shopAdvancePhase(s);
-    return res.reports.length === 2 && s.materials.silver === 2 && C.countShelf(s) > 0;
+    const work = res.reports.filter((r) => r.kind !== 'unattended');
+    return work.length === 2 && s.materials.silver === 2 && C.countShelf(s) > 0;
   })());
 }
 
@@ -4848,7 +4868,7 @@ section('Commissions: a lot, a deadline and a price');
     C.declineSpecial(s, 'harvestmoon'); C.declineSpecial(s, 'embercleaver');
     for (let i = 0; i < 6; i++) { const one = C.makeTownsfolk(s, 'farmer'); one.gold = 4000; }
     s.rnd = () => 0.05;                            // under the odds, every time
-    const session = C.openCounter(s, { kind: 'player', power: 0, name: 'You' });
+    const session = C.openCounter(s, { kind: 'player', power: 0, name: 'You' }, door(s));
     const event = C.counterNext(session, s);
     if (!event || event.kind !== 'commission') return false;
     const res = C.counterAnswerCommission(session, s, true);
@@ -4866,7 +4886,7 @@ section('Commissions: a lot, a deadline and a price');
     C.declineSpecial(s, 'harvestmoon'); C.declineSpecial(s, 'embercleaver');
     for (let i = 0; i < 6; i++) { const one = C.makeTownsfolk(s, 'farmer'); one.gold = 4000; }
     s.rnd = () => 0.05;
-    const session = C.openCounter(s, { kind: 'player', power: 0, name: 'You' });
+    const session = C.openCounter(s, { kind: 'player', power: 0, name: 'You' }, door(s));
     C.counterNext(session, s);
     const res = C.counterAnswerCommission(session, s, false);
     return res.kind === 'leave' && s.commissions.length === 0 &&
@@ -4884,7 +4904,7 @@ section('Commissions: a lot, a deadline and a price');
     for (let i = 0; i < 6; i++) { const one = C.makeTownsfolk(s, 'farmer'); one.gold = 4000; }
     s.rnd = () => 0.05;
     const e = { id: 1, name: 'Sal', role: 'salesperson', rank: 'C', power: 3, wage: 30 };
-    const report = C.runSalesperson(s, e);
+    const report = C.runSalesperson(s, e, door(s));
     // nothing taken on your behalf: the only money that moved was over the
     // counter, never an advance on a contract they had no business accepting
     return report.commissions > 0 && s.commissionOffers.length > 0 &&
@@ -4906,7 +4926,7 @@ section('Commissions: a lot, a deadline and a price');
     for (let i = 0; i < 12; i++) { const one = C.makeTownsfolk(s, 'farmer'); one.gold = 4000; }
     s.rnd = () => 0.05;
     const e = { id: 1, name: 'Sal', role: 'salesperson', rank: 'S', power: 6, wage: 30 };
-    C.runSalesperson(s, e);
+    C.runSalesperson(s, e, door(s));
     return s.commissionOffers.length <= C.SHOP.commission.maxOffers;
   })());
 
@@ -6572,58 +6592,79 @@ section('Open Your Forge: a customer is a stranger until you serve them');
   })());
 }
 
+/* 1.55: one customer served once, by `seller` (the player if none), every
+   offer answered with `answer` (a refusal unless said) so the visit always
+   ends; contracts and special commissions are turned down. */
+function serveOnce(s, one, seller, answer) {
+  const session = C.openCounter(s, seller || null, [one.id]);
+  let guard = 0, last = null;
+  while (guard++ < 10) {
+    const e = C.counterNext(session, s);
+    if (!e) break;
+    if (e.kind === 'offer') { last = C.counterRespond(session, s, answer || 'reject'); continue; }
+    if (e.kind === 'commission') { last = C.counterAnswerCommission(session, s, false); continue; }
+    if (e.kind === 'special') { last = C.counterAnswerSpecial(session, s, false); continue; }
+    last = e;
+  }
+  return { report: session.report, event: last, session: session };
+}
+/* A Salesperson on the books, with whatever lines and flaw a check needs. */
+function salesHand(s, o) {
+  o = o || {};
+  const e = { id: 900 + s.staff.length, name: 'Sal ' + s.staff.length, role: 'salesperson',
+    rank: o.rank || 'A', power: 5, wage: 10, xp: 0, specs: o.specs || [], found: {}, uses: {},
+    flaw: o.flaw || null };
+  s.staff.push(e);
+  return { e: e, seller: { kind: 'staff', power: e.power, name: e.name, id: e.id } };
+}
+
 section('Open Your Forge: the counter is how a forge learns');
 {
-  const serve = function (seed, seller, days) {
+  /* Serve one new customer of `typeId` again and again. */
+  const visitMany = function (seed, typeId, seller, visits, prep) {
     const s = C.createShop({ rnd: C.mulberry32(seed) });
     apprenticed(s);
     stock(s, C.lineKey('shortsword', 'bronze'), 40, 100);
-    let found = 0;
-    for (let d = 0; d < (days || 12); d++) {
-      const session = C.openCounter(s, seller);
-      let guard = 0;
-      while (guard++ < 40) {
-        const event = C.counterNext(session, s);
-        if (!event) break;
-        if (session.pending) session.pending = null;
-      }
-      found += (session.report.learned || []).length;
-    }
-    return { shop: s, found: found };
+    noContracts(s);
+    const one = C.makeTownsfolk(s, typeId || 'knight');
+    one.gold = 1e6;
+    const who = prep ? prep(s, one) : null;
+    const per = [];
+    for (let v = 0; v < visits; v++) per.push(serveOnce(s, one, who || seller).report.learned.length);
+    return { shop: s, one: one, per: per, found: per.reduce((a, b) => a + b, 0) };
   };
 
-  ok('serving somebody can teach you something about them', (() =>
-    serve(1010, { kind: 'player', power: 0, name: 'You' }).found > 0));
-
-  ok('a salesperson learns about the people they serve', (() =>
-    serve(1011, { kind: 'staff', power: 3, name: 'Sal' }).found > 0));
-
-  ok('a better salesperson learns more', (() => {
-    const poor = serve(1012, { kind: 'staff', power: 1, name: 'E' }).found;
-    const good = serve(1012, { kind: 'staff', power: 6, name: 'S' }).found;
-    return good > poor;
+  ok('every visit served is one interaction on their page, whatever came of it', (() => {
+    const r = visitMany(1010, 'knight', null, 3);
+    return C.talksWith(r.one) === 3;
   })());
 
-  ok('rank buys both better odds and more chances at them', (() => {
-    const low = C.readSkill({ kind: 'staff', power: 1 });
-    const high = C.readSkill({ kind: 'staff', power: 6 });
-    return high.odds > low.odds && high.tries > low.tries &&
-      high.tries <= C.SHOP.intel.maxTries;
-  })());
-
-  ok('nothing is ever discovered twice', (() => {
-    const s = C.createShop({ rnd: C.mulberry32(1013) });
+  ok('wealth is learned on the visit the count reaches it, never by chance', (() => {
+    const s = C.createShop({ rnd: C.mulberry32(1011) });
+    apprenticed(s);
+    stock(s, C.lineKey('shortsword', 'bronze'), 40, 100);
+    noContracts(s);
     const one = C.makeTownsfolk(s, 'knight');
-    const seller = { kind: 'staff', power: 6, name: 'S' };
-    let guard = 0;
-    while (C.unknownFacts(one).length && guard++ < 400) {
-      C.learnAboutCustomer(s, one, seller);
+    one.gold = 1e6;
+    const need = C.SHOP.intel.reads.wealth[0];
+    let at = 0;
+    for (let v = 1; v <= need + 2 && !at; v++) {
+      serveOnce(s, one, null);
+      if (C.knowsWealth(one)) at = v;
     }
-    const known = C.knownOf(one);
-    const likes = known.likes.slice().sort().join(',');
-    const uniq = known.likes.slice().sort().filter((v, i, a) => a.indexOf(v) === i).join(',');
-    return likes === uniq && C.customerRead(one).whole &&
-      C.learnAboutCustomer(s, one, seller).length === 0;
+    return at === need;
+  })());
+
+  ok('serving somebody teaches you about them, and a salesperson the same', (() =>
+    visitMany(1012, 'knight', null, 12).found > 0 &&
+    visitMany(1012, 'knight', null, 12, (s) => salesHand(s).seller).found > 0));
+
+  ok('nothing is ever discovered twice, and a known customer has nothing left to find', (() => {
+    const r = visitMany(1013, 'knight', null, 40);
+    const known = C.knownOf(r.one);
+    const uniq = (list) => list.slice().sort().filter((v, i, a) => a.indexOf(v) === i).length === list.length;
+    return uniq(known.likes) && uniq(known.dislikes) && C.customerRead(r.one).whole &&
+      serveOnce(r.shop, r.one, null).report.learned.length === 0;
   })());
 
   ok('a fact learned is a fact kept', (() => {
@@ -6676,7 +6717,7 @@ section('Open Your Forge: the counter is how a forge learns');
     apprenticed(s);
     stock(s, C.lineKey('shortsword', 'bronze'), 40, 100);
     noContracts(s);
-    const session = C.openCounter(s, { kind: 'player', power: 0, name: 'You' });
+    const session = C.openCounter(s, { kind: 'player', power: 0, name: 'You' }, door(s));
     let guard = 0;
     while (guard++ < 30) {
       const event = C.counterNext(session, s);
@@ -9160,7 +9201,7 @@ section('Open Your Forge: special commissions');
       s.town.unshift(s.town.pop());               // first through the door
     }
     s.rnd = () => 0.01;
-    for (let k = 0; k < 6; k++) C.runCounter(s, { kind: 'staff', power: 2, name: 'S' });
+    for (let k = 0; k < 6; k++) C.runCounter(s, { kind: 'staff', power: 2, name: 'S' }, door(s));
     return s.specialOffers.length === 1 && s.specialOffers[0].special === 'harvestmoon' &&
       !C.queueSpecial(s, Object.assign({}, s.specialOffers[0])) && s.specialOffers.length === 1;
   });
@@ -9178,15 +9219,25 @@ section('Open Your Forge: special commissions');
         const s = ready(d.id, 6000 + seed);
         C.growTown(s);
         const key = C.lineKey(C.disciplineRoot(C.shopItem(d.id).cat), 'bronze');
+        // 1.55: day by day, every phase's arrivals served
         let n = 0;
         for (; n < 30 && !C.specialOfferById(s, d.id); n++) {
           stock(s, key, 30, 90);
-          C.runCounter(s, { kind: 'staff', power: 2, name: 'S' });
+          C.scheduleDay(s, 0);
+          for (const ph of C.SHOP.phases) {
+            const ids = C.arrivalsToday(s).filter((a) => a.phase === ph && a.state === 'due').map((a) => a.id);
+            C.runCounter(s, { kind: 'staff', power: 2, name: 'S' }, ids);
+            if (C.specialOfferById(s, d.id)) break;
+          }
+          s.day += 1;
+          for (const one of s.town) one.gold = Math.max(one.gold, 3000);
         }
         worst = Math.max(worst, n);
       }
     }
-    return worst <= C.SHOP.special.patience + 1;
+    // patience is counted in days now; a day whose patron's phase is full
+    // turns them away for the day, so allow a day or two past it
+    return worst <= C.SHOP.special.patience + 3;
   });
   ok('a forge that qualifies has somebody of that trade in town to ask', () => SP.every((d) => {
     const s = ready(d.id, 5107);
@@ -9415,7 +9466,7 @@ section('Open Your Forge: special commissions');
     for (let i = 0; i < 5; i++) { const one = C.makeTownsfolk(s, 'cook'); one.gold = 5000; }
     let sold = 0;
     for (let k = 0; k < 6 && !sold; k++) {
-      const r = C.runCounter(s, { kind: 'staff', power: 4, name: 'S' });
+      const r = C.runCounter(s, { kind: 'staff', power: 4, name: 'S' }, door(s));
       sold += (r.lines && r.lines[key]) || 0;
       stock(s, key, 6, 90);
     }
@@ -9510,6 +9561,642 @@ section('Open Your Forge: special commissions');
     delete data.blueprints.embercleaver;
     const back = C.restoreShop(data, C.mulberry32(1));
     return C.recipeKnown(back, 'embercleaver') && C.specialStage(back, 'embercleaver') === 'done';
+  });
+}
+
+
+/* ======================================================================
+   1.55: the Salesperson rework - specializations, flaws, what the shop
+   learns, Customer Loyalty and the daily schedule.
+   ====================================================================== */
+{
+  const R = C.SHOP.intel.reads;
+  const L = C.SHOP.loyalty;
+  const T = C.SHOP.traffic;
+  /* A forge with blades on its stands, a customer who can pay for anything
+     and will look at anything, and no bulk orders in the way. */
+  const counterShop = (seed, key, price) => {
+    const s = C.createShop({ rnd: C.mulberry32(seed) });
+    apprenticed(s);
+    noContracts(s);
+    stock(s, key || C.lineKey('shortsword', 'bronze'), 40, 100, price);
+    return s;
+  };
+  const buyer = (s, typeId) => {
+    const one = C.makeTownsfolk(s, typeId || 'knight');
+    one.gold = 1e6; one.standards = 0;
+    return one;
+  };
+  const spec = (id, paths) => {
+    const picks = Object.values(paths || {}).reduce((a, b) => a + b, 0);
+    return { id: id, xp: 0, picks: picks, paths: paths || {} };
+  };
+  // a die that says what it is told, then says 0.5
+  const seq = (...vals) => { let i = 0; return () => (i < vals.length ? vals[i++] : 0.5); };
+  /* Serve until wealth is known; the visit it came on. */
+  const visitsToWealth = (seed, seller, hand) => {
+    const s = counterShop(seed);
+    const who = hand ? hand(s) : null;
+    const one = buyer(s);
+    for (let v = 1; v <= 20; v++) {
+      serveOnce(s, one, who || seller);
+      if (C.knowsWealth(one)) return v;
+    }
+    return 0;
+  };
+
+  section('Salesperson rework: specializations');
+  ok('a Salesperson grows into Sales and one Merchandise line per category', () => {
+    const defs = C.specialtyDefs('salesperson');
+    const merch = defs.filter((d) => d.kind === 'merch');
+    return defs.filter((d) => d.kind === 'sales').length === 1 && merch.length === C.SHOP.categories.length &&
+      merch.every((d) => C.shopCategory(d.of) && /Expertise$/.test(d.name)) &&
+      defs.find((d) => d.of === 'swords').name === 'Sword Expertise' &&
+      C.specialtyDefs('smith').every((d) => d.kind === 'item' || d.kind === 'material');
+  });
+  ok('the five Salesperson flaws are theirs alone, and a Smith keeps its own', () => {
+    const mine = C.flawsFor('salesperson').map((f) => f.id).sort().join();
+    const smith = C.flawsFor('smith').map((f) => f.id).sort().join();
+    return mine === 'forgetful,poornegotiator,pushy,unconvincing,undervaluing' &&
+      smith === 'careless,heavy,poorsmelter,shoddy,wasteful';
+  });
+  ok('Sales is discovered after 5 customers served, and not before', () => {
+    const s = counterShop(7001);
+    const h = salesHand(s, { rank: 'E' });
+    const people = [1, 2, 3, 4, 5].map(() => buyer(s));
+    for (let i = 0; i < 4; i++) serveOnce(s, people[i], h.seller);
+    const before = C.specialtiesFound(h.e).some((d) => d.id === 'sales:all');
+    serveOnce(s, people[4], h.seller);
+    return !before && (h.e.found['sales:all'] || 0) === 5 &&
+      C.specialtiesFound(h.e).some((d) => d.id === 'sales:all');
+  });
+  ok('accepting a line gives nothing until its first perk', () => {
+    const s = counterShop(7002);
+    const h = salesHand(s, { specs: [spec('sales:all'), spec('merch:swords')] });
+    const n = C.readNeeds(h.e);
+    return C.sellerStat(h.e, 'haggleOdds', 'swords') === 0 && C.sellerStat(h.e, 'altOdds', 'swords') === 0 &&
+      C.sellerStat(h.e, 'payout', 'swords') === 0 && C.sellerStat(h.e, 'loyalty', null) === 0 &&
+      n.wealth === R.wealth[0] && n.like === R.like[0] && n.dislike === R.dislike[0];
+  });
+  ok('three slots, and a flaw takes one of them', () => {
+    const s = counterShop(7003);
+    const h = salesHand(s, { flaw: 'pushy' });
+    h.e.found = { 'sales:all': 5, 'merch:swords': 5, 'merch:axes': 5 };
+    const a = C.acceptSpecialty(s, h.e.id, 'sales:all').ok;
+    const b = C.acceptSpecialty(s, h.e.id, 'merch:swords').ok;
+    const c = C.acceptSpecialty(s, h.e.id, 'merch:axes');
+    return a && b && !c.ok && C.slotsUsed(h.e) === 3;
+  });
+  ok('an applicant Salesperson may arrive with one of the five flaws, never two', () => {
+    const s = counterShop(7004);
+    let flawed = 0;
+    for (let i = 0; i < 60; i++) {
+      const a = C.makeApplicant(s, 'salesperson');
+      if (a.flaw) {
+        flawed++;
+        if (!C.flawsFor('salesperson').some((f) => f.id === a.flaw)) return false;
+      }
+    }
+    return flawed > 0;
+  });
+  ok('perks branch between paths, and a higher level replaces the lower', () => {
+    const s = counterShop(7005);
+    const h = salesHand(s, { rank: 'A', specs: [spec('sales:all')] });
+    const rec = C.handSpecialty(h.e, 'sales:all');
+    const pick = (path, xp) => { rec.xp = xp; return C.chooseSpecialtyPerk(s, h.e.id, 'sales:all', path).ok; };
+    const ok1 = pick('wealth', 10) && pick('loyalty', 20) && pick('wealth', 30);
+    const fourth = (rec.xp = 99, C.chooseSpecialtyPerk(s, h.e.id, 'sales:all', 'loyalty'));
+    return ok1 && !fourth.ok && rec.paths.wealth === 2 && rec.paths.loyalty === 1 &&
+      C.readNeeds(h.e).wealth === R.wealth[2] && C.sellerStat(h.e, 'loyalty', null) === 1;
+  });
+  ok('no perk XP is earned until the rank for it is held', () => {
+    const s = counterShop(7006);
+    const h = salesHand(s, { rank: 'E', specs: [spec('sales:all', { wealth: 1 })] });
+    serveOnce(s, buyer(s), h.seller);
+    serveOnce(s, buyer(s), h.seller);
+    return C.handSpecialty(h.e, 'sales:all').xp === 0;     // perk 2 waits on C-rank
+  });
+  ok('Sales XP: one for every customer served, whatever came of it', () => {
+    const s = counterShop(7007);
+    const h = salesHand(s, { rank: 'C', specs: [spec('sales:all', { wealth: 1 })] });
+    const people = [buyer(s), buyer(s), buyer(s)];
+    serveOnce(s, people[0], h.seller, 'accept');
+    serveOnce(s, people[1], h.seller, 'reject');
+    serveOnce(s, people[2], h.seller);
+    return C.handSpecialty(h.e, 'sales:all').xp === 3;
+  });
+  ok('Merchandise XP: 2 to the craft for a sale, 1 for an offer that did not sell', () => {
+    const s = counterShop(7008, C.lineKey('shortsword', 'bronze'), 1);
+    const h = salesHand(s);
+    serveOnce(s, buyer(s), h.seller, 'accept');
+    const sold = h.e.found['merch:swords'] || 0;
+    const s2 = counterShop(7008, C.lineKey('shortsword', 'bronze'), 1);
+    const h2 = salesHand(s2);
+    serveOnce(s2, buyer(s2), h2.seller, 'reject');
+    // a refusal is sometimes paid in full anyway; either way it is one award
+    const tried = h2.e.found['merch:swords'] || 0;
+    return sold === 2 && (tried === 1 || tried === 2) &&
+      Object.keys(h.e.found).every((id) => id === 'sales:all' || id === 'merch:swords');
+  });
+  ok('haggling twice over one sale earns that sale once', () => {
+    const s = counterShop(7009, C.lineKey('shortsword', 'bronze'), 400);
+    const h = salesHand(s);
+    const one = buyer(s);
+    one.gold = 300;
+    const session = C.openCounter(s, h.seller, [one.id]);
+    let e = C.counterNext(session, s);
+    if (!e || e.kind !== 'offer' || e.full) return true;   // nothing to haggle over on this seed
+    s.rnd = seq(0.99, 0.99, 0.0);                          // no risk, refused, they hold their offer
+    e = C.counterRespond(session, s, 'haggle', e.price);
+    if (!e || e.kind !== 'offer') return true;
+    s.rnd = () => 0.5;
+    const done = C.counterRespond(session, s, 'accept');
+    return done.kind === 'sale' && h.e.found['merch:swords'] === 2 && h.e.found['sales:all'] === 1;
+  });
+  ok('Merchandise perks touch only their own craft', () => {
+    const s = counterShop(7010);
+    const h = salesHand(s, { specs: [spec('merch:swords', { salesmanship: 3 })] });
+    return C.sellerStat(h.e, 'haggleOdds', 'swords') === 15 && C.sellerStat(h.e, 'haggleOdds', 'maces') === 0;
+  });
+
+  section('Salesperson rework: Sales perks');
+  ok('Wealth Assessment: wealth after 8, 6, 4, 2 visits', () => [0, 1, 2, 3].every((t) =>
+    visitsToWealth(7100 + t, null, t ? (s) => salesHand(s, { specs: [spec('sales:all', { wealth: t })] }).seller : null) ===
+      R.wealth[t]));
+  ok('the player serving uses the no-perk figure', () => visitsToWealth(7104, null, null) === 8);
+  const prefRun = (seed, tier, flaw) => {
+    const s = counterShop(seed);
+    const h = salesHand(s, { specs: tier ? [spec('sales:all', { preferences: tier })] : [], flaw: flaw });
+    const one = buyer(s);
+    one.want = null;
+    const likes = [], dislikes = [];
+    for (let v = 1; v <= 24; v++) {
+      const before = C.knownOf(one);
+      const l = before.likes.length, d = before.dislikes.length;
+      serveOnce(s, one, h.seller);
+      if (C.knownOf(one).likes.length > l) likes.push(v);
+      if (C.knownOf(one).dislikes.length > d) dislikes.push(v);
+    }
+    return { likes, dislikes };
+  };
+  ok('Preferences: first like after 8/6/4/2 visits, first dislike after 12/9/6/3', () => [0, 1, 2, 3].every((t) => {
+    const r = prefRun(7110 + t, t);
+    return r.likes[0] === R.like[t] && r.dislikes[0] === R.dislike[t];
+  }));
+  ok('and each further one 2 visits after the one before', () => {
+    const r = prefRun(7114, 1);
+    const n = C.customerTaste('knight');
+    return r.likes.join() === [6, 8, 10].slice(0, n.likes.length).join() &&
+      r.dislikes.join() === [9, 11, 13].slice(0, n.dislikes.length).join();
+  });
+  ok('at most one like and one dislike a visit, however long the history', () => {
+    const s = counterShop(7115);
+    const h = salesHand(s);
+    const one = buyer(s);
+    C.knownOf(one).talks = 40;                             // a long history, nothing yet known
+    const first = serveOnce(s, one, h.seller).report.learned;
+    const k = { likes: C.knownOf(one).likes.length, dislikes: C.knownOf(one).dislikes.length };
+    serveOnce(s, one, h.seller);
+    const second = C.knownOf(one);
+    return k.likes === 1 && k.dislikes === 1 && first.length === 3 &&
+      second.likes.length === 2 && second.dislikes.length === 2;
+  });
+  ok('progress is the shop’s: one hand’s visits count for the next', () => {
+    const s = counterShop(7116);
+    const plain = salesHand(s);
+    const sharp = salesHand(s, { specs: [spec('sales:all', { wealth: 3 })] });
+    const one = buyer(s);
+    serveOnce(s, one, plain.seller);
+    const before = C.knowsWealth(one);
+    serveOnce(s, one, sharp.seller);                       // 2 interactions now: Wealth III's figure
+    return !before && C.knowsWealth(one) && C.talksWith(one) === 2;
+  });
+  ok('a better hand learns at once what earlier visits already earned', () => {
+    const s = counterShop(7117);
+    const plain = salesHand(s);
+    const sharp = salesHand(s, { specs: [spec('sales:all', { wealth: 2 })] });
+    const one = buyer(s);
+    for (let i = 0; i < 4; i++) serveOnce(s, one, plain.seller);
+    const before = C.knowsWealth(one);
+    serveOnce(s, one, sharp.seller);
+    return !before && C.knowsWealth(one);
+  });
+  ok('what they came for is the preference told first, if it is one of theirs', () => {
+    const s = counterShop(7118);
+    const one = buyer(s, 'knight');
+    const taste = C.customerTaste('knight');
+    const want = taste.likes[taste.likes.length - 1];
+    one.want = { cat: want, item: null };
+    C.knownOf(one).talks = R.like[0] - 1;
+    serveOnce(s, one, null);
+    return C.knownOf(one).likes.length === 1 && C.knownOf(one).likes[0] === want;
+  });
+  ok('only a real taste is ever revealed', () => {
+    const r = prefRun(7119, 3);
+    const s = counterShop(7119);
+    return r.likes.length === C.customerTaste('knight').likes.length && s && true;
+  });
+  ok('Customer Loyalty perk: +1/+2/+3 Loyalty on a sale, on top of the sale’s own', () => [1, 2, 3].every((t) => {
+    const s = counterShop(7120 + t, C.lineKey('pan', 'bronze'), 1);
+    const h = salesHand(s, { specs: [spec('sales:all', { loyalty: t })] });
+    const one = buyer(s, 'knight');                        // a knight does not like pans
+    const r = serveOnce(s, one, h.seller, 'accept');
+    return r.event.kind === 'sale' && r.event.loyalty.change === L.sale + t;
+  }));
+  ok('Product Knowledge: +5/+10/+15 points on an alternative of its craft', () => {
+    const s = counterShop(7124, C.lineKey('mace', 'bronze'), 30);
+    stock(s, C.lineKey('shortsword', 'bronze'), 10, 100, 30);
+    const one = buyer(s, 'knight');
+    const pend = { type: 'knight', who: one.id, key: C.lineKey('mace', 'bronze'), spread: 1 };
+    // against a hand of the same rank with no perk, so rank's own skill is in both
+    const base = C.alternativeOdds(s, { seller: salesHand(s).seller, pending: pend }, C.lineKey('shortsword', 'bronze'));
+    return base > 0 && [1, 2, 3].every((t) => {
+      const h = salesHand(s, { specs: [spec('merch:swords', { knowledge: t })] });
+      const v = C.alternativeOdds(s, { seller: h.seller, pending: pend }, C.lineKey('shortsword', 'bronze'));
+      return Math.abs(v - Math.min(1, base + t * 0.05)) < 1e-9;
+    });
+  });
+  ok('Salesmanship: +5/+10/+15 points on a haggle over its craft', () => {
+    const s = counterShop(7125);
+    const p = { type: 'knight', key: C.lineKey('shortsword', 'bronze'), offer: 40, price: 100, budget: 70 };
+    const base = C.counterOdds(s, { seller: salesHand(s).seller }, p, 75);
+    return [1, 2, 3].every((t) => {
+      const h = salesHand(s, { specs: [spec('merch:swords', { salesmanship: t })] });
+      return Math.abs(C.counterOdds(s, { seller: h.seller }, p, 75) - (base + t * 0.05)) < 1e-9;
+    });
+  });
+  // priced where a knight pays in full, so the sale goes through at the price
+  const fair = (item) => C.recommendedPrice(item, 'bronze', 100);
+  ok('Valuation: +3/+6/+9% on the payout of a sale of its craft; the price and the item are untouched', () => [1, 2, 3].every((t) => {
+    const key = C.lineKey('shortsword', 'bronze');
+    const s = counterShop(7126 + t, key, fair('shortsword'));
+    const h = salesHand(s, { specs: [spec('merch:swords', { valuation: t })] });
+    const one = buyer(s);
+    const price = C.shelfLine(s, key).price;
+    const gold = s.gold;
+    const r = serveOnce(s, one, h.seller, 'accept');
+    if (r.event.kind !== 'sale') return false;
+    const extra = Math.round(r.event.price * t * 3 / 100);
+    return r.event.valuation === extra && s.gold === gold + r.event.price + extra &&
+      C.shelfLine(s, key).price === price && one.spent === r.event.price;
+  }));
+  ok('and nothing on a sale of another craft', () => {
+    const key = C.lineKey('mace', 'bronze');
+    const s = counterShop(7130, key, fair('mace'));
+    const h = salesHand(s, { specs: [spec('merch:swords', { valuation: 3 })] });
+    const r = serveOnce(s, buyer(s), h.seller, 'accept');
+    return r.event.kind === 'sale' && r.event.valuation === 0;
+  });
+
+  section('Salesperson rework: flaws');
+  ok('Pushy: haggling and alternatives risk Loyalty 50% of the time, not 35%', () => {
+    const s = counterShop(7200);
+    return C.loyaltyRisk(salesHand(s, { flaw: 'pushy' }).e) === 50 && C.loyaltyRisk(salesHand(s).e) === 35 &&
+      C.loyaltyRisk(null) === 35;
+  });
+  ok('Forgetful: 2 more visits for wealth, likes and dislikes', () => {
+    const s = counterShop(7201);
+    const f = C.readNeeds(salesHand(s, { flaw: 'forgetful' }).e);
+    const f3 = C.readNeeds(salesHand(s, { flaw: 'forgetful', specs: [spec('sales:all', { wealth: 3 })] }).e);
+    const f1 = C.readNeeds(salesHand(s, { flaw: 'forgetful', specs: [spec('sales:all', { preferences: 1 })] }).e);
+    return f.wealth === 10 && f.like === 10 && f.dislike === 14 && f3.wealth === 4 &&
+      f1.like === 8 && f1.dislike === 11 && f1.next === 2 &&
+      visitsToWealth(7202, null, (s2) => salesHand(s2, { flaw: 'forgetful' }).seller) === 10;
+  });
+  ok('Poor Negotiator: -10 points haggling, so with Salesmanship III +5 net', () => {
+    const s = counterShop(7203);
+    const p = { type: 'knight', key: C.lineKey('shortsword', 'bronze'), offer: 40, price: 100, budget: 70 };
+    const base = C.counterOdds(s, { seller: salesHand(s).seller }, p, 75);
+    const poor = salesHand(s, { flaw: 'poornegotiator' });
+    const both = salesHand(s, { flaw: 'poornegotiator', specs: [spec('merch:swords', { salesmanship: 3 })] });
+    return Math.abs(C.counterOdds(s, { seller: poor.seller }, p, 75) - (base - 0.10)) < 1e-9 &&
+      Math.abs(C.counterOdds(s, { seller: both.seller }, p, 75) - (base + 0.05)) < 1e-9;
+  });
+  ok('Unconvincing: -10 points on alternatives, so with Product Knowledge II nothing net', () => {
+    const s = counterShop(7204, C.lineKey('mace', 'bronze'), 30);
+    stock(s, C.lineKey('shortsword', 'bronze'), 10, 100, 30);
+    const one = buyer(s, 'knight');
+    const pend = { type: 'knight', who: one.id, key: C.lineKey('mace', 'bronze'), spread: 1 };
+    const key = C.lineKey('shortsword', 'bronze');
+    const base = C.alternativeOdds(s, { seller: salesHand(s).seller, pending: pend }, key);
+    const bad = salesHand(s, { flaw: 'unconvincing' });
+    const both = salesHand(s, { flaw: 'unconvincing', specs: [spec('merch:swords', { knowledge: 2 })] });
+    return base > 0.10 &&
+      Math.abs(C.alternativeOdds(s, { seller: bad.seller, pending: pend }, key) - (base - 0.10)) < 1e-9 &&
+      Math.abs(C.alternativeOdds(s, { seller: both.seller, pending: pend }, key) - base) < 1e-9;
+  });
+  ok('Undervaluing: -5% on every payout, so with Valuation III +4%', () => {
+    const key = C.lineKey('shortsword', 'bronze');
+    const run = (seed, opts) => {
+      const s = counterShop(seed, key, fair('shortsword'));
+      const h = salesHand(s, opts);
+      const r = serveOnce(s, buyer(s), h.seller, 'accept');
+      return r.event.kind === 'sale' ? r.event.valuation === Math.round(r.event.price * (opts.pct) / 100) : false;
+    };
+    return run(7205, { flaw: 'undervaluing', pct: -5 }) &&
+      run(7206, { flaw: 'undervaluing', specs: [spec('merch:swords', { valuation: 3 })], pct: 4 });
+  });
+
+  section('Salesperson rework: Customer Loyalty');
+  ok('a new customer starts at 50, and so does the whole first town', () => {
+    const s = counterShop(7300);
+    return C.loyaltyOf(buyer(s)) === 50 && s.town.every((one) => one.loyalty === 50);
+  });
+  ok('Loyalty never leaves 0 to 100', () => {
+    const s = counterShop(7301);
+    const one = buyer(s);
+    const up = C.changeLoyalty(one, 500).to, down = C.changeLoyalty(one, -500).to;
+    return up === 100 && down === 0;
+  });
+  ok('a sale: +1, and +1 more if it is something they like', () => {
+    const taste = C.customerTaste('knight');
+    const liked = C.SHOP.items.find((it) => it.cat === taste.likes[0] && !it.special);
+    const s1 = counterShop(7302, C.lineKey(liked.id, 'bronze'), 1);
+    const a = serveOnce(s1, buyer(s1, 'knight'), null, 'accept').event;
+    const s2 = counterShop(7303, C.lineKey('pan', 'bronze'), 1);
+    const b = serveOnce(s2, buyer(s2, 'knight'), null, 'accept').event;
+    return a.kind === 'sale' && a.loyalty.change === L.sale + L.liked &&
+      b.kind === 'sale' && b.loyalty.change === L.sale;
+  });
+  ok('a visit that ends without a purchase costs 3', () => {
+    const s = counterShop(7304, C.lineKey('shortsword', 'bronze'), 1);
+    s.rnd = () => 0.5;                                      // a refusal they do not overrule
+    const one = buyer(s);
+    const r = serveOnce(s, one, null, 'reject');
+    const bare = C.createShop({ rnd: C.mulberry32(7305) });
+    const two = buyer(bare);
+    const r2 = serveOnce(bare, two, null);
+    return r.event.kind === 'leave' && r.event.loyalty.change === L.unfulfilled &&
+      r2.event.kind === 'leave' && r2.event.loyalty.change === L.unfulfilled;
+  });
+  ok('somebody only browsing, with no request, leaves without a mark', () => {
+    const bare = C.createShop({ rnd: C.mulberry32(7307) });
+    const one = buyer(bare);
+    one.want = null;
+    const r = serveOnce(bare, one, null);
+    return r.event.kind === 'leave' && r.event.loyalty.change === 0;
+  });
+  ok('a commission put across the counter is free either way', () => {
+    const s = C.createShop({ rnd: C.mulberry32(7306) });
+    apprenticed(s, 'swords', 'farming', 'household');
+    s.reputation = 60;
+    const one = C.makeTownsfolk(s, 'farmer');
+    one.gold = 4000;
+    const session = C.openCounter(s, null, [one.id]);
+    s.rnd = () => 0;                                       // something is put to you
+    const e = C.counterNext(session, s);
+    if (!e || (e.kind !== 'commission' && e.kind !== 'special')) return false;
+    s.rnd = () => 0.5;
+    const res = e.kind === 'commission' ? C.counterAnswerCommission(session, s, false)
+      : C.counterAnswerSpecial(session, s, false);
+    return res.kind === 'leave' && res.loyalty.change === 0;
+  });
+  ok('haggling and an alternative each risk 1 Loyalty, rolled apart, even on a sale', () => {
+    const key = C.lineKey('shortsword', 'bronze');
+    const s = counterShop(7307, key, 400);
+    stock(s, C.lineKey('pan', 'bronze'), 5, 100, 400);
+    const one = buyer(s, 'knight');
+    one.gold = 300;
+    const session = C.openCounter(s, null, [one.id]);
+    const e = C.counterNext(session, s);
+    if (!e || e.kind !== 'offer') return true;
+    s.rnd = seq(0.0, 0.99);                                // alternative: Loyalty lost, refused
+    const alt = C.counterOfferAlternative(session, s, C.lineKey('pan', 'bronze'));
+    s.rnd = seq(0.0, 0.0);                                 // haggle: Loyalty lost, accepted
+    const done = C.counterRespond(session, s, 'haggle', e.offer + 1);
+    const liked = C.customerTaste('knight').likes.indexOf('swords') >= 0 ? L.liked : 0;
+    return alt.kind === 'refused' && alt.pressed && done.kind === 'sale' && done.pressed &&
+      done.loyalty.change === L.sale + liked + 2 * L.riskLoss;
+  });
+  ok('and neither costs anything when its roll is missed', () => {
+    const s = counterShop(7308, C.lineKey('shortsword', 'bronze'), 400);
+    const one = buyer(s, 'knight');
+    one.gold = 300;
+    const session = C.openCounter(s, null, [one.id]);
+    const e = C.counterNext(session, s);
+    if (!e || e.kind !== 'offer') return true;
+    s.rnd = seq(0.5, 0.0);                                 // 50 is past 35: no loss; accepted
+    const done = C.counterRespond(session, s, 'haggle', e.offer + 1);
+    return done.kind === 'sale' && !done.pressed;
+  });
+  ok('at 0 Loyalty a customer is never drawn, and their page is kept', () => {
+    const s = counterShop(7309);
+    const one = buyer(s);
+    one.loyalty = 0;
+    for (let i = 0; i < 30; i++) {
+      C.scheduleDay(s, 0);
+      if (C.arrivalsToday(s).some((a) => a.id === one.id)) return false;
+    }
+    return !C.canVisit(s, one, s.day) && !!C.townsfolkById(s, one.id);
+  });
+  ok('Loyalty and knowledge stay with the customer when the hand who earned them goes', () => {
+    const s = counterShop(7310);
+    const h = salesHand(s, { specs: [spec('sales:all', { wealth: 3 })] });
+    const one = buyer(s);
+    serveOnce(s, one, h.seller); serveOnce(s, one, h.seller);
+    const was = { l: one.loyalty, t: C.talksWith(one), w: C.knowsWealth(one) };
+    C.shopFire(s, h.e.id);
+    const back = C.restoreShop(JSON.parse(JSON.stringify(C.serializeShop(s))), C.mulberry32(1));
+    const got = back.town.find((p) => p.id === one.id);
+    return was.w && got.loyalty === was.l && C.talksWith(got) === was.t && C.knowsWealth(got) &&
+      !back.staff.some((e) => e.id === h.e.id);
+  });
+
+  section('Salesperson rework: the daily schedule');
+  const loyalTown = (seed, n) => {
+    const s = counterShop(seed);
+    while (s.town.length < (n || 40)) C.makeTownsfolk(s, 'adventurer');
+    for (const one of s.town) { one.loyalty = 100; one.gold = 1e6; }
+    return s;
+  };
+  ok('every day is drawn anew, at the turn of the day', () => {
+    const s = loyalTown(7400);
+    const d = s.day;
+    const res = C.shopEndDay(s);
+    return s.arrivals.day === d + 1 && typeof res.visitors === 'number';
+  });
+  ok('3 customers a phase by default, and never more than a phase holds', () => {
+    for (let seed = 0; seed < 25; seed++) {
+      const s = loyalTown(7401 + seed, 60);
+      C.scheduleDay(s, 0);
+      for (const ph of C.SHOP.phases) {
+        if (C.arrivalsToday(s).filter((a) => a.phase === ph).length > C.phaseCapacity(s)) return false;
+      }
+    }
+    return C.phaseCapacity(counterShop(7426)) === 3;
+  });
+  ok('a Painted Signboard level adds a place to every phase, and more draws', () => {
+    const s = counterShop(7427);
+    const before = C.dailyDraws(s);
+    s.upgrades.signage = 2;
+    return C.phaseCapacity(s) === 5 && C.dailyDraws(s) > before;
+  });
+  ok('the draw rate follows the Store Rank', () => {
+    const s = counterShop(7428);
+    const at = [5, 25, 45, 65, 95].map((rep) => { s.reputation = rep; return C.dailyDraws(s); });
+    return at.every((v, i) => !i || v > at[i - 1]) &&
+      at[0] === Math.round(3 * 3 * T.drawsPerStar[0]);
+  });
+  ok('Loyalty is the chance of coming', () => {
+    const s = counterShop(7429);
+    s.town = s.town.slice(0, 8);
+    let came = 0, drawn = 0;
+    for (const one of s.town) one.loyalty = 25;
+    for (let i = 0; i < 400; i++) {
+      const plan = C.scheduleDay(s, 0);
+      drawn += plan.draws; came += plan.came;
+    }
+    const rate = came / drawn;
+    return rate > 0.19 && rate < 0.31;
+  });
+  ok('a job’s phases are weights: farmers mostly come in the morning, but not only', () => {
+    const s = counterShop(7430);
+    s.town = [];
+    for (let i = 0; i < 4; i++) { const one = C.makeTownsfolk(s, 'farmer'); one.loyalty = 100; one.gold = 1e6; }
+    const n = { morning: 0, afternoon: 0, evening: 0 };
+    for (let i = 0; i < 300; i++) { C.scheduleDay(s, 0); for (const a of C.arrivalsToday(s)) n[a.phase]++; }
+    return n.morning > n.afternoon && n.afternoon > n.evening && n.evening > 0;
+  });
+  ok('a visit starts the job’s cooldown, and the cooldown keeps them away', () => {
+    const s = counterShop(7431);
+    const one = buyer(s, 'knight');
+    serveOnce(s, one, null);
+    const cd = C.customerJob('knight').cooldown;
+    return one.nextVisit === s.day + cd && !C.canVisit(s, one, s.day + cd - 1) && C.canVisit(s, one, s.day + cd);
+  });
+  ok('somebody with a short cooldown can come several times a week', () => {
+    const s = counterShop(7432);
+    s.town = [];
+    const one = C.makeTownsfolk(s, 'adventurer');
+    one.loyalty = 100; one.gold = 1e6;
+    for (let d = 0; d < 7; d++) {
+      C.scheduleDay(s, 0);
+      for (const ph of C.SHOP.phases) {
+        const ids = C.arrivalsToday(s).filter((a) => a.phase === ph && a.state === 'due').map((a) => a.id);
+        if (ids.length) C.runCounter(s, null, ids);
+      }
+      s.day += 1;
+      one.gold = 1e6;
+    }
+    return one.visits >= 3;
+  });
+  ok('a full phase turns them away for the day: no penalty, no cooldown, nobody instead', () => {
+    const keep = T.jobs.farmer;
+    T.jobs.farmer = { cooldown: 2, phases: [1, 0, 0] };
+    try {
+      const s = counterShop(7433);
+      s.town = [];
+      for (let i = 0; i < 9; i++) { const one = C.makeTownsfolk(s, 'farmer'); one.loyalty = 100; one.gold = 1e6; }
+      const plan = C.scheduleDay(s, 0);
+      const turned = s.town.filter((one) => !plan.list.some((a) => a.id === one.id));
+      return plan.list.length === 3 && plan.full === 6 && plan.list.every((a) => a.phase === 'morning') &&
+        turned.every((one) => one.loyalty === 100 && one.nextVisit === 0);
+    } finally { T.jobs.farmer = keep; }
+  });
+  ok('an unattended phase still has its arrivals: they leave, -2 Loyalty, cooldown, nothing learned or earned', () => {
+    for (let seed = 0; seed < 20; seed++) {
+      const s = loyalTown(7440 + seed);
+      C.scheduleDay(s, 0);
+      const due = C.dueArrivals(s, 'morning').map((a) => a.id);
+      if (!due.length) continue;
+      const people = due.map((id) => C.townsfolkById(s, id));
+      const talks = people.map((one) => C.talksWith(one));
+      const res = C.shopAdvancePhase(s);
+      const r = res.reports.find((x) => x.kind === 'unattended');
+      return !!r && r.people.length === due.length && people.every((one, i) =>
+        one.loyalty === 100 + L.closed && one.nextVisit > 0 && C.talksWith(one) === talks[i] && one.bought === 0);
+    }
+    return false;
+  });
+  ok('a staffed phase can see nobody at all', () => {
+    const s = counterShop(7460);
+    for (const one of s.town) one.loyalty = 0;
+    C.scheduleDay(s, 0);
+    const h = salesHand(s);
+    C.shopAssign(s, h.e.id, {}, 'morning');
+    const res = C.shopAdvancePhase(s);
+    const r = res.reports.find((x) => x.kind === 'sales');
+    return !!r && r.customers === 0 && !res.reports.some((x) => x.kind === 'unattended');
+  });
+  ok('two Salespeople in a phase share its arrivals', () => {
+    for (let seed = 0; seed < 20; seed++) {
+      const s = loyalTown(7461 + seed);
+      C.scheduleDay(s, 0);
+      const n = C.dueArrivals(s, 'morning').length;
+      if (n < 2) continue;
+      const a = salesHand(s), b = salesHand(s);
+      C.shopAssign(s, a.e.id, {}, 'morning', 0);
+      C.shopAssign(s, b.e.id, {}, 'morning', 1);
+      if (!C.assignmentFor(s, b.e.id)) return true;         // one seat only in this shop
+      const res = C.shopAdvancePhase(s);
+      const r = res.reports.filter((x) => x.kind === 'sales');
+      return r.length === 2 && r[0].customers + r[1].customers === n &&
+        Math.abs(r[0].customers - r[1].customers) <= 1;
+    }
+    return false;
+  });
+  ok('the player at the counter takes their share when a Salesperson is booked too', () => {
+    for (let seed = 0; seed < 20; seed++) {
+      const s = loyalTown(7481 + seed);
+      C.scheduleDay(s, 0);
+      const n = C.dueArrivals(s, 'morning').length;
+      if (n < 2) continue;
+      const h = salesHand(s);
+      C.shopAssign(s, h.e.id, {}, 'morning');
+      const mine = C.openCounter(s, { kind: 'player', power: 2, name: 'You' });
+      return mine.queue.length === Math.ceil(n / 2) && C.dueArrivals(s, 'morning').length === n - mine.queue.length;
+    }
+    return false;
+  });
+
+  section('Salesperson rework: saves');
+  ok('Loyalty, cooldowns, interactions and today’s arrivals survive a save', () => {
+    const s = loyalTown(7500);
+    C.scheduleDay(s, 0);
+    const one = s.town[0];
+    one.loyalty = 77; one.nextVisit = 9; C.knownOf(one).talks = 5;
+    const back = C.restoreShop(JSON.parse(JSON.stringify(C.serializeShop(s))), C.mulberry32(1));
+    const got = back.town.find((p) => p.id === one.id);
+    return got.loyalty === 77 && got.nextVisit === 9 && C.talksWith(got) === 5 &&
+      JSON.stringify(C.arrivalsToday(back)) === JSON.stringify(C.arrivalsToday(s).map((a) => ({ id: a.id, phase: a.phase, state: a.state })));
+  });
+  ok('an older save: everyone at 50 Loyalty, nothing known lost, and only today’s phases still to come drawn', () => {
+    const s = loyalTown(7501);
+    const one = s.town[0];
+    C.learnFact(one, { kind: 'wealth' });
+    s.phaseIndex = 2;
+    const data = JSON.parse(JSON.stringify(C.serializeShop(s)));
+    delete data.arrivals;
+    for (const p of data.town) { delete p.loyalty; delete p.nextVisit; delete p.visits; delete p.known.talks; }
+    const back = C.restoreShop(data, C.mulberry32(3));
+    const got = back.town.find((p) => p.id === one.id);
+    return back.town.every((p) => p.loyalty === 50 && C.talksWith(p) === 0) && C.knowsWealth(got) &&
+      C.arrivalsToday(back).every((a) => a.phase === 'evening');
+  });
+  ok('a saved schedule is not trusted past what a phase can hold or who is in town', () => {
+    const s = loyalTown(7502);
+    const data = JSON.parse(JSON.stringify(C.serializeShop(s)));
+    const ids = s.town.slice(0, 6).map((p) => p.id);
+    data.arrivals = { day: s.day, list: ids.map((id) => ({ id: id, phase: 'morning', state: 'due' }))
+      .concat([{ id: 99999, phase: 'morning', state: 'due' }, { id: ids[0], phase: 'evening', state: 'due' }]) };
+    const back = C.restoreShop(data, C.mulberry32(3));
+    const list = C.arrivalsToday(back);
+    return list.length === 3 && list.every((a) => a.phase === 'morning' && ids.indexOf(a.id) >= 0);
+  });
+  ok('a Salesperson’s lines from a save are checked like a Smith’s', () => {
+    const s = counterShop(7503);
+    const h = salesHand(s);
+    const data = JSON.parse(JSON.stringify(C.serializeShop(s)));
+    const raw = data.staff.find((e) => e.id === h.e.id);
+    raw.specs = [{ id: 'sales:all', picks: 9, paths: { wealth: 3, loyalty: 3 }, xp: 5 },
+      { id: 'sales:all', paths: { wealth: 1 } }, { id: 'item:swords', paths: { value: 1 } },
+      { id: 'merch:swords', paths: { valuation: 2 } }];
+    raw.flaw = 'careless';
+    const back = C.restoreShop(data, C.mulberry32(1));
+    const e = back.staff.find((x) => x.id === h.e.id);
+    const sales = C.handSpecialty(e, 'sales:all');
+    return e.specs.length === 2 && sales.picks <= 3 && !C.handSpecialty(e, 'item:swords') &&
+      C.handSpecialty(e, 'merch:swords').paths.valuation === 2 && e.flaw === null;
   });
 }
 

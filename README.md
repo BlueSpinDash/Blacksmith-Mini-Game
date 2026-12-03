@@ -1186,13 +1186,12 @@ comfortable, merchants and knights wealthy, nobles and collectors affluent.
 Likes and dislikes come from `customerTaste`, read off the same `likes` table
 the shop floor already uses, so the book and the customer can never drift.
 
-`learnAboutCustomer` runs on every visit, sale or no sale. `readSkill` turns the
-seller into odds and attempts: the player has their own eye, and a salesperson's
-rank buys both better odds and more chances to use them. Measured over 56 visits:
-an E-rank finds 9 facts, the player 18, a C-rank 49, an S-rank 66 — which is the
-point of the feature, since a salesperson was previously only worth their haggle.
-Discoveries are permanent, never repeated, and restored only where they could
-really have been made (a category the trade was never cold on is dropped).
+Since 1.55 nothing is rolled: every visit served adds one to the customer's
+shared count (`one.known.talks`), and `discoverOnVisit` learns a fact when the
+count reaches the serving hand's threshold - see "Salespeople, Loyalty and the
+daily door (1.55)". Discoveries are permanent, never repeated, and restored only
+where they could really have been made (a category the trade was never cold on
+is dropped).
 
 ### Commissions: a lot, a deadline and a price
 
@@ -2667,6 +2666,91 @@ ring on orange metal, and were hard to pick out. Now:
 The board carries `data-choosing` while this is so; nothing about which
 squares are legal changed.
 
+## Salespeople, Loyalty and the daily door (1.55)
+
+A Salesperson now grows like a Smith, every customer has a Loyalty of their
+own, what the shop learns about people is counted rather than rolled, and
+customers arrive on a daily schedule instead of being drawn when the counter
+is tended. The Smith's traits and flaws, the forge and the other trades are
+unchanged.
+
+**A Salesperson's lines.** The same three slots, one permanent flaw at most,
+5 XP to discover a line and the player's acceptance to take it, then three
+perk choices (10 XP at E-rank, 20 at C, 30 at A; no XP towards a choice is
+earned before its rank) spread over three paths, a higher level replacing
+the lower. Neither line gives anything until its first perk.
+
+| Line | XP | Paths (I / II / III) |
+|---|---|---|
+| **Sales** (one line, any customer) | 1 per customer served, however the visit went | Wealth Assessment: wealth after 6 / 4 / 2 visits (8 without) · Preferences: first like after 6 / 4 / 2, first dislike after 9 / 6 / 3 (8 and 12 without) · Customer Loyalty: +1 / +2 / +3 Loyalty per sale |
+| **Expertise**, one per craft (Sword Expertise, Armor Expertise...) | 2 for a sale of that craft in a visit, 1 for an offer of it that did not sell; once a visit | Product Knowledge: +5 / +10 / +15 points on an alternative of that craft being taken · Salesmanship: +5 / +10 / +15 points on a haggle over it · Valuation: +3 / +6 / +9% on a sale of it, paid to the shop on top of the agreed price |
+
+Flaws: **Pushy** (haggling and alternatives each risk Loyalty 50% of the
+time, not 35%), **Forgetful** (+2 visits on every discovery threshold),
+**Poor Negotiator** (-10 points haggling), **Unconvincing** (-10 points on
+alternatives), **Undervaluing** (-5% on every payout). Perks and flaws on the
+same figure add: Salesmanship III and Poor Negotiator are +5 points;
+Valuation III and Undervaluing are +4%. A haggle or alternative chance is the
+existing figure plus the points, kept between 0 and 100%. Valuation never
+changes what the customer pays or what the item is worth.
+
+**What the shop knows.** Each customer's page keeps a count of the visits
+served at the counter, one per visit however many offers or haggles it held,
+shared by everyone who serves them and never reset. A fact is learned on the
+visit that count reaches the serving hand's threshold (the player uses the
+no-perk figures): wealth, then each like and dislike, each further one 2
+visits after the one before, at most one new like and one new dislike a
+visit. The preference told first is the one the visit was about: what they
+came for, then what was offered or bought, then any still unknown. A
+customer's real tastes only; nothing twice. The old random reads are gone.
+
+**Loyalty.** 0 to 100, new customers 50, apart from Reputation. A sale +1,
++1 more if they like what they bought, plus the serving hand's Customer
+Loyalty perk, once per transaction. Leaving without what they came for or a
+substitute -3 (somebody only browsing, with no request, loses nothing).
+Arriving to an unattended counter -2. Haggling and offering an
+alternative each roll their own 35% (Pushy 50%) chance of -1, whatever the
+outcome. The net change is applied once, clamped. A commission or special
+commission put across the counter leaves Loyalty unchanged, as answering one
+was always free. At 0 a customer stops coming; their page is kept. The
+customer's page shows a Loyalty bar, and every stamp at the counter says what
+the visit did to it.
+
+**The daily door.** Every morning the day's visitors are decided:
+
+- each phase holds 3 customers, plus 1 per Painted Signboard level;
+- the day rolls for `places x 3 phases x rate` customers, the rate set by
+  the star rating (the Store Rank): 1.2, 1.35, 1.5, 1.65, 1.8;
+- customers are drawn, no one twice, weighted as the queue always was (what is
+  on the stands, and their want being there), from everyone with Loyalty, off
+  their cooldown and with money to spend;
+- each comes with a chance equal to their Loyalty, at a phase picked from
+  their job's weights (a guard leans to the evening, a farmer to the morning);
+- a phase already full turns them away for the day, with no penalty, no
+  cooldown and nobody drawn instead; nothing ever fills a phase for its own sake.
+
+A visit starts the job's cooldown (1 to 5 days). Whoever serves the phase
+serves its arrivals: the player tending the store (sharing evenly with any
+Salesperson also booked), or the phase's Salespeople, sharing them in turn. A
+phase nobody serves still has its arrivals: they leave without buying, -2
+Loyalty each, and their cooldown starts. Nothing is learned and no XP is
+earned; the shop is told in a line at the end of the phase and in the phase
+summary. The counter window says how many a phase holds and how the phases
+gone by went, never who is still to come. A Special Commission that has
+waited out its patience (now counted in days) still brings somebody of its
+trade in without their Loyalty roll, if their phase has room.
+
+**Balancing assumptions.** The design fixed every number above except the
+draw rates by star rating and each job's cooldown and phase weights. Those
+are set in one place, `SHOP.traffic`, and are ours to tune.
+
+**Saves.** Older saves load with every customer at 50 Loyalty (a saved value
+is kept), no visit history, no cooldown and everything already known still
+known. A day saved before the daily draw has its remaining phases drawn on
+load. Today's arrivals are saved, checked against the town and held to a
+phase's capacity. A Salesperson's lines and flaw are checked on load like a
+Smith's; anything of another trade is dropped.
+
 ## Fair boards
 
 Symbols are never scattered at random. Generation is solution-first: a bounded
@@ -2809,7 +2893,7 @@ terms, with the numbers the code actually uses (1.37 audit). The conventions:
 ## Tests
 
 ```sh
-node tools/verify-core.mjs                                  # 1143 rule/generation checks
+node tools/verify-core.mjs                                  # 1200 rule/generation checks
 node tools/verify-ui.mjs                                    # 1107 browser checks (Playwright)
 node tools/design-specials.mjs <id> [seeds]                 # lay out a special commission's puzzle
 PW_PATH=/path/to/playwright node tools/verify-ui.mjs        # if Playwright is installed globally
